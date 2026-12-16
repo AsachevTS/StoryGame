@@ -1,0 +1,48 @@
+{
+  "name": "storygame-builder",
+  "productName": "StoryGame Builder",
+  "version": "1.1.0",
+  "description": "Инструмент для ваших игровых идей — конструктор интерактивных сюжетных игр",
+  "author": "StoryGame Builder",
+  "license": "MIT",
+  "main": "main.js",
+  "scripts": {
+    "sync": "node sync-web.js",
+    "start": "npm run sync && electron .",
+    "dist:win": "npm run sync && electron-builder --win --x64",
+    "dist:portable": "npm run sync && electron-builder --win portable --x64",
+    "dist:linux": "npm run sync && electron-builder --linux AppImage",
+    "dist:mac": "npm run sync && electron-builder --mac dmg"
+  },
+  "devDependencies": {
+    "electron": "^32.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "ai.syntx.storygamebuilder",
+    "productName": "StoryGame Builder",
+    "copyright": "Инструмент для ваших игровых идей (с) 2026",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "web/**/*", "build/**/*"],
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "StoryGameBuilder-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "StoryGame Builder",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico"
+    },
+    "portable": { "artifactName": "StoryGameBuilder-portable-${version}.exe" },
+    "linux": { "target": ["AppImage"], "icon": "build/icon.png", "category": "Development" },
+    "mac": { "target": ["dmg"], "icon": "build/icon.png", "category": "public.app-category.developer-tools" }
+  }
+}

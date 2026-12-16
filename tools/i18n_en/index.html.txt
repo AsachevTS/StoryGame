@@ -1,0 +1,32 @@
+StoryGame Builder — story builder
+Groups
+Quit
+Quit: save and close the app (Ctrl+Q)
+AI
+A tool for your game ideas (c) 2026
+Interface
+Map
+Folder
+Project folder: save and move to another PC
+Backup
+Media
+Menu
+Game title
+New
+New project
+Open
+Open .json or .storygame
+Parameters
+Support the developer
+Items
+Check
+Download a project backup
+Save
+Save in the browser (Ctrl+S)
+Build the .storygame release
+Build the game as a .storygame file — for the player, without map and builder scene data
+Scene
+Test
+Export
+Export: build options, password, standalone HTML
+Builder interface language (not the game language)

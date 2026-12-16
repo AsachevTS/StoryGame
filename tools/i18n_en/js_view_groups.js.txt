@@ -1,0 +1,18 @@
++ action group
+«get a coin and write it to the journal» — then insert it with the «Run action group» action
+No action groups yet. Click «+ action group».
+Action group
+Action groups
+Note (only you can see it)
+It is used in
+Delete
+Delete the group "
+entry of
+group "
+what this group is for
+button "
+places — the check will report an error there.
+group name
+nothing will happen — add some actions
+persistent event #
+delete

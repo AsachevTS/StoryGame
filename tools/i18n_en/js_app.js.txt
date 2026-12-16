@@ -1,0 +1,68 @@
+(build
++ chapter
++ scene
+· errors:
+· parameters:
+· warnings:
+· files:
+· items:
+· languages:
+"? Transitions to it will become errors.
+No chapter
+Restored draft from
+Chapter
+If the project is linked to a folder, the files are already on disk.
+Quit without saving
+Quit
+Interface — v
+GAME MENU
+Chapter name
+Could not open the file:
+Could not save the draft
+New chapter
+New game
+The new exe did not take effect: the port is held by a previous instance, or a file from another folder is running.
+Stop the previous instance
+Cancel
+Cancelled
+Password
+Search: title, id, tag
+Got it
+Fixed block, cannot be deleted
+The app has stopped. If the browser window is still open, you can close it.
+Project opened: "
+Project saved in the browser
+The process did not exit
+Stopped
+The previous build is still running.
+Create
+Create a new project? The current project will be lost if it is not saved.
+Saved
+Save and quit
+Scene
+Scene added
+Delete
+Delete the scene "
+The file is encrypted
+OK
+The draft will be saved and the app will close completely — including the process in Task Manager.
+and the local server reports v
+untitled
+all chapters
+=
+there are unsaved changes
+quitting…
+then start the new exe
+folder not linked
+folder:
+tag
+unknown
+=
+stopping…
+stopped — start the new exe
+=
+saved
+scenes:
+language
+=
+languages

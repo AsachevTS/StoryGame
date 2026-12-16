@@ -1,0 +1,82 @@
++ group
++ action
++ condition
+, weight
+. In the game the transition only fires
+=
+=
+· compressed to
+The browser would not play the file
+Fit
+Add anyway
+Above
+Volume, 0 to 1
+No actions.
+Long audio
+Bold (**text**)
+Files loaded:
+Upload an audio file
+Upload a file
+Close
+Fill
+AND (all)
+OR (any)
+As is
+How to show the image
+The image sits in the centre at the chosen height, with its blurred edges fading into the dark on both sides. The height is set by «Height of the centred background» on the Interface tab.
+Large video
+Italic (*text*)
+Better to shrink it to 800 px on the long side or lower the bitrate.
+Do not add
+A 1–3 second phrase in mp3 or ogg is usually enough.
+Cancel
+Upload error:
+Transition off: the scene changes at once
+Transition:
+Centred, blurred edges
+Confirm
+Underline (__text__)
+Show again
+Got it
+Play
+Stretch
+Message
+Delete
+No conditions — the element is always available.
+avatar
+pick a group or create one on the Groups tab
+give
+volume 0…1
+yes
+actions
+detail
+duration unknown
+take
+the game will end
+name
+flag name
+click the background or press Esc to close
+face
+unknown resolution
+no
+new scene
+new value
+clothing
+parameter
+pixels, weight
+full look
+scene visit
+item
+flag
+role
+s
+the scene we leave
+no text needed — the description from «Character» comes back
+delete the group
+— no chapter —
+— no folder —
+— group —
+— parameter —
+— item —
+— asset —
+— scene —

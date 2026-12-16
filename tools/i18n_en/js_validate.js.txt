@@ -1,0 +1,126 @@
+" in
+" in the scene
+" is unreachable: no incoming transitions
+The group has no actions — add some on the «Actions» tab.
+Video in
+Pick another file in this field or bring the file back to the media library.
+Pick an image or delete the action.
+Pick an existing scene or create the one you need.
+Pick the target scene in the «Target scene» field.
+Pick a file or delete the action.
+Action group
+The action group was deleted: pick an existing group.
+The «run group» action refers to a deleted group (
+The «show image» action has no file (
+The «show image» action refers to a file of another type: «
+The «play sound» action has no file (
+The «play sound» action refers to a file of another type: «
+The action changes a deleted parameter (
+The action switches the look to a deleted image (
+The action changes the character description, but there is no text (
+The transition action leads to a scene that does not exist (
+The action shows a deleted image (
+The action plays a deleted sound (
+The action refers to a deleted item (
+Add a button with a transition or mark the scene as an ending.
+Add a transition into this scene or delete it.
+Add the title translation on the «Parameters» tab.
+Add the title translation on the «Items» tab.
+Duplicate scene title:
+Duplicate button id:
+Duplicate parameter id:
+Duplicate item id:
+Duplicate asset id:
+Duplicate scene id:
+Upload a PNG with a transparent background.
+Fill in the title in the «Items and attributes» block.
+The game will start, but the portrait frame will stay empty.
+Description change without a translation into «
+The item icon
+Button without a target scene:
+Button without text in the language «
+Element title without a translation into the language
+The start scene does not exist:
+No start scene selected
+No game language set
+Unknown marker colour on the parameter
+Invalid button colour:
+No text in the language «
+The item volume
+Element description without a translation into the language
+The main language is missing from the language list:
+Open «Interface» → «Player portrait» and pick an existing file, or bring the file back to the media library.
+Open «Interface» → «Player portrait» and pick an existing file: an empty frame does not block the export.
+Open the block named in the message and pick an existing file.
+Negative item weight
+Parameter
+The parameter was deleted: pick an existing one or create a new one.
+Transition into a scene that does not exist:
+Subtitle
+Interface labels without a translation into the language
+Author credit
+The player portrait refers to a deleted file (
+Persistent event #
+Item
+The item was deleted: pick an existing one or create a new one.
+Empty message — the player will see nothing (
+Empty button text (main language):
+Asset is not used:
+Asset not found:
+The asset refers to a deleted folder
+Message without a translation into «
+Scene
+The scene «
+Scene without an id: «
+Trigger
+The scene has
+The element has
+The condition refers to a scene that does not exist (
+The condition refers to a deleted scene — pick another one or remove the condition.
+The condition refers to a deleted parameter (
+The condition refers to a deleted item (
+The file is not used anywhere — you can delete it from the media library.
+The file was deleted from the media library: pick another one or upload it again.
+no exits and is not marked as an ending
+no actions
+without a translation into «
+no scene — it will run into nothing
+no condition — it fires immediately
+more than the inventory volume limit — the player will not be able to take it
+in the menu without a translation into the language
+leads into a scene that does not exist
+video in
+calls itself — the game will loop
+character gallery
+group "
+actions
+actions on entry of
+detail "
+ends the game — it fires after the very first step
+and others
+and other languages
+illustration in
+button "
+character face
+no title in any language
+no description
+no text in any language
+character clothing
+marked as an ending but contains buttons
+character full look
+player portrait
+after the ending it leads into a scene that does not exist
+persistent event #
+brought into the 1…10 range
+empty — pasting it does nothing
+empty (no text in the main language and no media)
+fallback image in
+refers to a chapter that does not exist
+refers to a deleted file (
+trigger #
+trigger condition
+conditions
+conditions on entry of
+scene background
+— a PNG with a transparent background is required
+— the main language will be shown

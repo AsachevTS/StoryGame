@@ -1,0 +1,39 @@
+, media
+1) copy this folder as a whole (or as an archive);
+2) in the builder click «Folder» → «Open from a folder» and pick the folder;
+3) if the browser does not allow folder access — «Folder» → «Import folder»,
+StoryGame Builder — project folder
+game/ — the built .storygame file for the platform
+media/ — images and video (project.json refers to them by path)
+pages/ — standalone HTML pages of the game
+project.json — the whole script, settings, languages, texts
+· media folders:
+· media:
+· saving to the browser draft
+· files
+» updated
+»: files
+Author:
+This browser does not support choosing a folder
+The chosen folder has no project.json
+The folder has no project.json — pick the project folder
+Game:
+How to move it to another computer:
+No folder chosen
+No permission to write into the folder
+No permission to read the folder
+Saved:
+Scenes:
+The project.json file also opens with the «Open» button (✱.project.json),
+Folder format:
+What is inside:
+Languages:
+untitled
+pick the same folder: the project and all media come back by path.
+folder
+folder "
+folder:
+could not write the folder
+but then the media will not be linked — use opening the folder instead.
+project
+project

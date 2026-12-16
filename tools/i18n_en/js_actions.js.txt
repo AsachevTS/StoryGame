@@ -1,0 +1,65 @@
+(separately)
+Look:
+Show a message
+Run action group
+Action groups are nested too deeply — stopped
+The «play sound» action has no file
+The action refers to a deleted action group:
+The action refers to a deleted sound:
+The action refers to a deleted parameter:
+The action refers to a deleted item:
+Detail "
+End the game
+Sound: "
+Description change without text — skipped
+Change the character's look
+Change the character's description
+Change a parameter
+Change an item
+Image
+Character description:
+Parameter "
+Go to the scene
+Showing an image without a file — skipped
+Show an image
+Item "
+Flag "
+Play a sound
+The message is empty — there is nothing to show
+Message: "
+Set a flag
+avatar
+without an image
+restore the original
+alongside
+alongside the other actions
+look:
+give "
+group "
+yes
+actions)
+detail
+detail "
+appended
+append
+take "
+end the game
+replaced
+replace
+sound
+name
+the original
+image
+face
+no
+clothing
+character description → original
+character description:
+separately
+separately: it waits to be closed, nothing further runs
+transition →
+full look
+flag
+empty
+role
+message "

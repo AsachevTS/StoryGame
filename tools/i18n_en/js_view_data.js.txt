@@ -1,0 +1,163 @@
++ upload
++ folder
++ parameter
++ element
+. A PNG with a transparent background is needed — the file was added to media but not picked as the icon.
+· visible
+· freed
+· compressed to
+" is used in
+"? It is used in
+Author
+Accent
+This folder is empty.
+Weight of one piece in grams
+Weight, grams
+Appearance in the interface
+All
+All images are already no larger than
+Text alignment
+Height of the centred background, %
+Available (the player sees them)
+Files loaded:
+Upload an icon
+Values (comma separated)
+Icon
+The icon is not suitable:
+Player interface
+How it looks
+Folder
+A folder is needed to know which scene a file belongs to. A file used in several scenes lands in the «Common» folder.
+Category
+The category decides where the element appears for the player: «Items» — in the inventory, «Skills», «Achievements», «Status» — in the «Attributes» panel.
+Buttons
+Layout
+Max
+Maximum
+Media library
+Game menu
+Min
+Title
+Title · by language
+Game title (in the header)
+Folder name
+Bar direction
+Initial
+Initial count
+Could not compress:
+New folder
+General
+Common
+Volume (1…10)
+Description
+Game description
+Upload error:
+The «Character», «Journal» and «Attributes» panels are switched on in the «Game menu» block.
+No parameters yet.
+Game parameters
+Parameters are the player's characteristics and the state of the world: health, money, reputation, story flags.
+Translate the title and description from the main language into the others
+Translation failed:
+Model translation is unavailable: no API key set. The AI tab → Connection.
+Nothing to translate: the title and description of this element already exist in every language.
+Recompress every project image down to 1024 px on the long side? Files that are already smaller stay untouched.
+Recompress all images down to 1024 px on the long side
+Rename the folder
+Rename the file
+Nothing matches this filter.
+Empty for now.
+Portrait in the side panel
+Player portrait
+The character portrait for the «Character» menu is set in the «Game menu» block.
+Persistent elements
+Items and attributes
+Preview
+Interface preview
+Text size
+Files compressed:
+Compress
+Hidden (system)
+Save slots
+Scene:
+Theme
+Type
+Delete
+Delete "
+Delete the folder? The files stay, just without a folder.
+Delete the parameter "
+Conditional volume of one piece: 1…10. The sum of volumes is limited by the inventory setting
+File "
+No files yet. Upload images or video — they can be picked as a scene background right away.
+Files are arranged by scene folders
+Scene background (sound)
+Colour marker
+Font
+sans-serif
+no folder
+no marker
+no scenes
+blocks
+inline
+visible to the player
+video
+all files
+all colours
+character gallery
+yes
+yes/no
+button action "
+action on entry
+detail "
+upload
+again
+sound
+sound in the scene
+value
+=
+icon "
+illustration
+name
+inventory
+character face
+places — the check will report errors there.
+places. Delete it?
+monospace
+game title
+settings
+no
+no translation
+not used anywhere
+character clothing
+one scene
+side panel
+translate
+translating…
+rename
+character full look
+bar
+player portrait
+arrange by scenes
+fallback image
+serif
+light
+s
+compress to 1024 px
+compressing…
+stored
+look change in «
+save
+list
+scenes:
+text
+dark
+delete
+entry condition
+button condition "
+files ·
+background
+characteristics
+number
+wide panel
+🎬 video
+📂 No folder
+🔊 sound

@@ -1,0 +1,35 @@
+, media
+, pages: yes
+. If the browser does not allow access, use «Import folder».
+· never saved yet
+· saved
+Autosave to the folder is on
+The browser allows direct folder access: saving happens without dialogs, and you only confirm again after a restart.
+Choose a folder…
+Import folder…
+Imported folder "
+Folder linked:
+Project folder
+Bundle saved: files
+Could not choose a folder:
+Could not open the folder:
+Could not save into the folder:
+Opened folder "
+Open from a folder…
+Import error:
+Error:
+Download the bundle (.zip)
+Saved into the folder:
+Save into the folder
+This browser does not give direct folder access — use «Download the bundle (.zip)» or «Import folder» (by picking the folder).
+folder
+folder linked:
+project folder
+no archiver
+save into the folder automatically (after edits)
+files)
+files, media
+📁 game/ — the built .storygame
+📁 pages/ — standalone HTML pages of the game
+📄 README.txt — how to move the project
+📄 project.json — script, languages, settings

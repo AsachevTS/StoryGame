@@ -1,0 +1,140 @@
+(all images and video),
+(game pages) and
++ author's Patreon
++ detail
++ add files
++ persistent event
++ link
++ trigger
++ language
+, folders
+. The transition only fires when the scene itself changes:
+: untranslated
+Author's Patreon
+«Attributes» collects skills, achievements and statuses — inventory elements with the matching category (the «Items» tab).
+«Settings»
+«No» closes the game and ends the player process. «Yes» leads to the first screen with the description and the «Start» button.
+«Continue»
+· files
+"? Its texts stay in the file but become unavailable for editing.
+Author
+Attributes
+Enter the detail name
+All labels —
+Choose a language
+Where the project is stored
+Yes
+Character details — the «Details» window in the game menu
+Details are hidden: the player sees neither the «Details» button nor the images. Switch it on to bring them back.
+Add a language
+Journal
+Name
+Inventory: volume and weight limits
+A tool for your game ideas (c) 2026
+How the scene changes
+Image
+Image for the description
+Project folder
+The folder keeps
+Media folders
+Categories and items
+Link buttons on the start screen
+Language code (for example nl)
+Copyright / menu caption · translation by language
+Where to go next
+Left
+Face
+Any detail can be swapped during the game with the «Change the character's look» action → the «detail» slot.
+Character media (portraits, art, outfits)
+Game menu
+Label on the «Yes» button
+Label on the «No» button
+Game title
+Set up the folder…
+No
+New language
+Clothing
+Game description (shown on the «Start» screen)
+Character description
+General
+The main language is the one shown when there is no translation. The switch in the scene editor sets which language you are writing text and buttons in.
+Interface appearance
+Strings translated:
+Translate from the main language into the others with the model
+Translation failed:
+Model translation is unavailable: no API key set. The AI tab → Connection.
+Nothing to translate
+Nothing to translate: every text in this block is already translated.
+Transition between scenes
+Character
+Menu subtitle · translation by language
+The subtitle and the author credit are set in the «General» section — that is also where they are translated into other languages.
+Labels for buttons and captions
+Full look
+Persistent events
+No persistent events.
+Right
+Weight limit, grams
+Volume limit
+Menu preview
+Warning on launch
+Translation check
+Role / class
+Custom detail
+Game menu contents
+Link
+Start scene
+Start screen
+Scene to switch to
+That language already exists
+Warning text
+Game theme
+Visual theme
+Trigger
+No triggers.
+Triggers
+Remove the image
+Delete
+Delete the language "
+Trigger condition
+These three images can be swapped during the game with the «Change the character's look» action — an outfit change, a new look, another face.
+This block cannot be deleted or moved: it holds the basic game settings, the languages and the game menu contents.
+Language added:
+Game languages
+show the choice made in the journal
+not saved to the folder yet
+all texts are translated into every language
+another code…
+what this event is for (only you can see it)
+the game is for people with a stable psyche only. Are you ready to continue?
+inventory in the side panel
+no folder chosen
+short game description
+button label
+trigger name
+for example, a scar on the shoulder
+no
+main
+translate into the other languages
+translate the labels into the other languages
+translating…
+language switch in the player menu
+write in it
+author credit
+empty for now
+show the transition
+show the «Details» button
+show the screen with the «Start» button before the game
+portrait in the side panel
+fixed block
+let the player switch the theme
+expand the list
+editable
+light
+saved
+no links
+only once
+dark
+delete
+characteristics in the side panel
+pcs.

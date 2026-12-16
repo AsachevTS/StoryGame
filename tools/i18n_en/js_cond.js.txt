@@ -1,0 +1,11 @@
+= yes
+= no
+OR
+yes
+true
+false
+no
+visited
+flag
+no conditions
+no conditions → available

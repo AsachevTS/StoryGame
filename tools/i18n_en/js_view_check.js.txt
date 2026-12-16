@@ -1,0 +1,7 @@
+Where is it? →
+Errors — block the export
+Warnings — the export can go ahead
+No problems found. The script can be exported.
+Check again
+Script check
+Export…

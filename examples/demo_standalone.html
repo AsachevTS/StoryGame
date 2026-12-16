@@ -1,0 +1,3282 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Тени над Порто-Веккьо</title>
+<style>/* Оформление игрока */
+.pg {
+  --p-bg: #101216; --p-panel: #171a1f; --p-fg: #ece9e2; --p-fg2: #a09c93;
+  --p-accent: #c8a24a; --p-line: #2c313a; --p-radius: 10px;
+  --p-font: Georgia, "Times New Roman", serif; --p-size: 17px;
+  position: relative; display: flex; flex-direction: column; height: 100%; min-height: 100%;
+  background: var(--p-bg); color: var(--p-fg); font-family: var(--p-font); font-size: var(--p-size);
+}
+.pg[data-theme="light"] {
+  --p-bg: #f4f1ea; --p-panel: #ffffff; --p-fg: #23211d; --p-fg2: #6d675d;
+  --p-line: #ddd6c9; --p-accent: #8a6f2c;
+}
+.pg * { box-sizing: border-box; }
+.pg-head { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--p-line); background: var(--p-panel); }
+.pg-title { font-size: 16px; font-weight: 600; letter-spacing: .3px; flex: 1; }
+.pg-menu { display: flex; gap: 6px; flex-wrap: wrap; }
+.pg-menu button, .pg button {
+  background: transparent; border: 1px solid var(--p-line); color: var(--p-fg2);
+  padding: 4px 10px; border-radius: 6px; cursor: pointer; font-family: inherit; font-size: 13px;
+}
+.pg-menu button:hover { color: var(--p-accent); border-color: var(--p-accent); }
+.pg-body { display: flex; flex: 1; min-height: 0; }
+.pg-main { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 14px; gap: 12px; overflow: auto; }
+.pg-side {
+  width: 240px; flex: 0 0 240px; border-left: 1px solid var(--p-line); background: var(--p-panel);
+  padding: 12px; display: flex; flex-direction: column; gap: 12px; overflow: auto;
+}
+.pg[data-layout="wide"] .pg-side { width: 280px; flex-basis: 280px; }
+.pg-portrait img { width: 100%; border-radius: var(--p-radius); display: block; }
+.pg-panel { border: 1px solid var(--p-line); border-radius: var(--p-radius); padding: 8px 10px; }
+.pg-panel h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .8px; color: var(--p-fg2); font-weight: 600; font-family: system-ui, sans-serif; }
+.pg-stat { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-family: system-ui, sans-serif; font-size: 13px; }
+.pg-stat .nm { flex: 1; color: var(--p-fg2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pg-stat .vl { color: var(--p-accent); font-variant-numeric: tabular-nums; }
+.pg-bar { height: 5px; background: var(--p-line); border-radius: 3px; overflow: hidden; margin-top: 2px; }
+.pg-bar i { display: block; height: 100%; background: var(--p-accent); }
+.pg-inv-item { display: flex; gap: 8px; align-items: center; font-family: system-ui, sans-serif; font-size: 13px; padding: 3px 0; }
+.pg-inv-item img { width: 22px; height: 22px; object-fit: contain; border-radius: 3px; }
+.pg-inv-item .cnt { margin-left: auto; color: var(--p-accent); }
+.pg-media { position: relative; border-radius: var(--p-radius); overflow: hidden; background: #0a0c0e; min-height: 260px; flex: 1 1 auto; }
+.pg-media video, .pg-media img.overlay { position: absolute; transform: translate(-50%, -50%); max-width: 92%; }
+.pg-media video { border-radius: 6px; background: #000; }
+.pg-text { white-space: pre-wrap; line-height: 1.6; }
+.pg-buttons { display: grid; gap: 8px; }
+.pg-buttons.inline { display: flex; flex-wrap: wrap; }
+.pg-buttons.inline button { flex: 1 1 auto; }
+.pg-buttons button {
+  padding: 10px 14px; border: 1px solid var(--p-line); border-radius: 8px; background: var(--p-panel);
+  color: var(--p-fg); text-align: left; font-family: inherit; font-size: 15px;
+}
+.pg-buttons button:hover:not(:disabled) { border-color: var(--p-accent); color: var(--p-accent); }
+.pg-buttons button:disabled { opacity: .45; cursor: not-allowed; }
+.pg-buttons .why { display: block; font-size: 12px; color: var(--p-fg2); margin-top: 3px; font-family: system-ui, sans-serif; }
+.pg-end { position: absolute; inset: 0; background: rgba(8,9,11,.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+.pg-end[hidden] { display: none; }
+.pg-end h2 { margin: 0; font-size: 26px; letter-spacing: 2px; text-transform: uppercase; color: var(--p-accent); }
+.pg-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; z-index: 5; }
+.pg-dialog { background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 12px; padding: 16px; max-width: 420px; width: 100%; font-family: system-ui, sans-serif; font-size: 14px; }
+.pg-dialog h3 { margin: 0 0 12px; font-size: 15px; }
+.pg-slot { display: flex; align-items: center; gap: 8px; padding: 8px; border: 1px solid var(--p-line); border-radius: 8px; margin-bottom: 8px; }
+.pg-slot .info { flex: 1; color: var(--p-fg2); font-size: 12px; }
+.pg-slot .info b { display: block; color: var(--p-fg); font-size: 13px; font-weight: 600; }
+.pg-note { color: var(--p-fg2); font-size: 12px; font-family: system-ui, sans-serif; }
+.pg-drop {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  height: 100%; min-height: 70vh; text-align: center; padding: 30px;
+}
+.pg-drop .big { font-size: 20px; color: var(--p-accent); }
+.pg-drop.drag { background: #1a2030; outline: 2px dashed var(--p-accent); outline-offset: -12px; }
+.pg-credit { margin-top: 18px; color: var(--p-fg2); font-size: 12px; font-family: system-ui, sans-serif; opacity: .8; }
+@media (max-width: 780px) {
+  .pg-body { flex-direction: column-reverse; }
+  .pg-side { width: 100%; flex: 0 0 auto; border-left: none; border-top: 1px solid var(--p-line); flex-direction: row; overflow-x: auto; }
+  .pg-side > * { min-width: 200px; }
+}
+
+/* ---------- меню, языки, панели ---------- */
+.pg-head-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.pg-lang {
+  background: transparent; border: 1px solid var(--p-line); color: var(--p-fg2);
+  border-radius: 6px; padding: 4px 8px; font-family: system-ui, sans-serif; font-size: 12px;
+}
+.pg-dialog.wide { max-width: 720px; }
+.pg-dialog h3 { display: flex; gap: 8px; align-items: center; }
+.pg-tag { font-size: 11px; padding: 1px 7px; border-radius: 10px; border: 1px solid var(--p-line); color: var(--p-fg2); font-weight: 400; }
+.pg-sub { margin: 12px 0 6px; font-size: 11px; letter-spacing: .8px; text-transform: uppercase; color: var(--p-fg2); }
+/* персонаж: лицо · полный образ · одежда — в строку, инвентарь ниже, описание под ним */
+.pg-char { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+.pg-char-media { display: flex; flex-wrap: wrap; gap: 10px; width: 100%; flex: 0 0 auto; align-items: flex-start; }
+.pg-char-portrait { width: 100%; border-radius: 10px; display: block; background: #0d0f12; }
+.pg-char-portrait.empty { height: 150px; display: flex; align-items: center; justify-content: center;
+  color: var(--p-fg2); font-size: 12px; border: 1px dashed var(--p-line); }
+.pg-char-gallery { display: flex; flex-wrap: wrap; gap: 4px; flex: 0 0 100%; }
+.pg-char-gallery img { width: 52px; height: 52px; object-fit: cover; border-radius: 4px; }
+.pg-char-info { flex: 1; min-width: 0; line-height: 1.55; }
+.pg-journal { max-height: 58vh; overflow: auto; }
+.pg-journal-row { display: flex; gap: 8px; padding: 5px 0; border-bottom: 1px dashed var(--p-line); font-size: 13px; }
+.pg-journal-row .ic { color: var(--p-accent); width: 14px; }
+.pg-journal-row.choice span:last-child { color: var(--p-fg2); }
+.pg-attr-row { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--p-line); font-size: 13px; flex-wrap: wrap; }
+.pg-attr-row img { width: 22px; height: 22px; object-fit: contain; border-radius: 3px; }
+.pg-attr-row .dotmark { width: 22px; text-align: center; color: var(--p-fg2); }
+.pg-attr-row.got .pg-attr-name { color: var(--p-fg); }
+.pg-attr-row:not(.got) { opacity: .5; }
+.pg-attr-name { flex: 1; }
+.pg-attr-val { color: var(--p-accent); font-variant-numeric: tabular-nums; }
+.pg-attr-desc { flex-basis: 100%; color: var(--p-fg2); font-size: 12px; padding-left: 30px; }
+.pg-end-credit { max-width: 70%; text-align: center; }
+.pg-text strong { color: #fff; }
+.pg-text em { opacity: .92; }
+.pg[data-theme="light"] .pg-text strong { color: #000; }
+@media (max-width: 780px) {
+  .pg-char-media { max-height: none; }
+  .pg-char-slot { flex: 1 1 30%; }
+}
+
+/* ---------- места под изображения ---------- */
+.pg-portrait-box { padding: 0; overflow: hidden; }
+.pg-char-slot { flex: 1 1 0; min-width: 0; margin-bottom: 0; }
+.pg-char-slot img { width: 100%; max-height: 260px; object-fit: contain; border-radius: 10px; display: block; background: #0d0f12; }
+.pg-char-slot-cap { font-size: 11px; color: var(--p-fg2); margin-top: 3px; text-align: center; letter-spacing: .3px; }
+.pg .img-empty {
+  min-height: 110px; color: var(--p-fg2); background: rgba(255, 255, 255, .02);
+  border: 1px dashed var(--p-line); border-radius: 10px;
+}
+.pg .img-empty-qbg { fill: var(--p-panel); stroke: currentColor; }
+.pg .img-empty-q { fill: var(--p-accent); }
+.pg .img-empty-text { color: var(--p-fg2); font-size: 12px; }
+.pg .img-empty-cap { color: var(--p-fg2); opacity: .7; }
+.pg .img-empty.tiny { min-height: 48px; }
+.pg .img-empty.tiny .img-empty-text { display: none; }
+.pg-char-media { max-height: 46vh; overflow-y: auto; }
+
+/* инвентарь в окне персонажа — строкой под картинками */
+.pg-char-inv { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-family: system-ui, sans-serif; }
+.pg-char-inv .cap { font-size: 11px; letter-spacing: .8px; text-transform: uppercase; color: var(--p-fg2); margin-right: 4px; }
+.pg-inv-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px;
+  border: 1px solid var(--p-line); border-radius: 999px; font-size: 12px; color: var(--p-fg); }
+.pg-inv-chip img { width: 20px; height: 20px; object-fit: contain; border-radius: 50%; }
+.pg-inv-chip .n { color: var(--p-accent); }
+
+
+/* ---------- стартовый экран ---------- */
+.pg.at-start .pg-body { display: none; }
+.pg-start { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(120% 90% at 50% 0%, rgba(200,162,74,.10), transparent 60%), var(--p-bg);
+  z-index: 6; padding: 24px; }
+.pg-start[hidden] { display: none; }
+.pg-start-inner { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; max-width: 660px;
+  max-height: calc(100% - 8px); overflow-y: auto; padding-right: 4px; }
+.pg-start-title { margin: 0; font-size: 34px; letter-spacing: 1px; color: var(--p-fg); font-weight: 600; }
+.pg-start-sub { color: var(--p-fg2); font-size: 15px; }
+.pg-start-btns { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; min-width: 220px; }
+.pg-start-btns button { padding: 11px 22px; font: inherit; font-size: 16px; color: var(--p-fg);
+  background: var(--p-panel); border: 1px solid var(--p-line); border-radius: var(--p-radius); cursor: pointer; }
+.pg-start-btns button:hover { border-color: var(--p-accent); color: var(--p-accent); }
+.pg-start-btns .pg-start-go { border-color: var(--p-accent); color: var(--p-accent);
+  background: color-mix(in srgb, var(--p-accent) 14%, transparent); font-size: 17px; }
+.pg-start-links { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
+.pg-start-link { padding: 7px 14px; border: 1px solid var(--p-line); border-radius: 999px;
+  color: var(--p-fg2); text-decoration: none; font-size: 13px; font-family: system-ui, sans-serif; }
+.pg-start-link:hover { border-color: var(--p-accent); color: var(--p-accent); }
+.pg-start-link.patreon { border-color: #9a6a4a; color: #d59a6e; }
+.pg-start-link.patreon:hover { background: rgba(213,154,110,.12); }
+.pg-start-credit { margin-top: 18px; color: var(--p-fg2); font-size: 12px; font-family: system-ui, sans-serif; opacity: .85; }
+
+/* описание игры на стартовом экране */
+.pg-start-about { display: flex; gap: 14px; align-items: flex-start; text-align: left; margin-top: 6px;
+  padding: 12px; border: 1px solid var(--p-line); border-radius: var(--p-radius); background: var(--p-panel); }
+.pg-start-about img { flex: 0 0 auto; width: 180px; max-height: 220px; object-fit: contain;
+  border-radius: 8px; background: #0d0f12; }
+.pg-start-desc { flex: 1; min-width: 0; font-size: 14px; line-height: 1.55; color: var(--p-fg); }
+.pg-start-desc p { margin: 0 0 6px; }
+@media (max-width: 780px) {
+  .pg-start-about { flex-direction: column; align-items: center; text-align: left; }
+  .pg-start-about img { width: 100%; max-width: 260px; }
+}
+
+/* ---------- окно «Детали» ---------- */
+.pg-details { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+.pg-detail { margin: 0; display: flex; flex-direction: column; gap: 5px; }
+.pg-detail img { width: 100%; border-radius: 10px; display: block; }
+.pg-detail figcaption { font-size: 12px; color: var(--p-fg2); text-align: center; letter-spacing: .3px;
+  font-family: system-ui, sans-serif; }
+.pg-detail .img-empty { min-height: 120px; }
+@media (max-width: 780px) {
+  .pg-start-title { font-size: 26px; }
+  .pg-details { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+}
+
+
+/* ---------- кликабельные картинки и полный размер ---------- */
+.zoomable, .pg-detail.zoomable, .pg-char-gallery img, .pg-portrait-box img[data-zoom] { cursor: zoom-in; }
+.pg-detail.zoomable:hover img, .pg-char-gallery img:hover { filter: brightness(1.08); }
+.pg-zoom { position: absolute; inset: 0; z-index: 40; background: rgba(6, 7, 9, .94);
+  display: flex; align-items: center; justify-content: center; padding: 18px; cursor: zoom-out; }
+.pg-zoom figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 100%; }
+.pg-zoom img { max-width: 96vw; max-height: 88vh; object-fit: contain; border-radius: 8px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .55); }
+.pg-zoom figcaption { color: var(--p-fg2); font-size: 13px; font-family: system-ui, sans-serif; }
+
+/* ---------- кнопки выхода из сцены без действий ---------- */
+.pg-deadend { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+.pg-deadend button { padding: 8px 18px; font: inherit; font-size: 15px; cursor: pointer;
+  color: var(--p-fg); background: var(--p-panel); border: 1px solid var(--p-line); border-radius: var(--p-radius); }
+.pg-deadend button:hover { border-color: var(--p-accent); color: var(--p-accent); }
+.pg-deadend button.go { border-color: var(--p-accent); color: var(--p-accent);
+  background: color-mix(in srgb, var(--p-accent) 14%, transparent); }
+.pg-end-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+
+/* ---------- сообщения, которые выводят действия ---------- */
+.pg-msgs {
+  position: absolute; left: 50%; top: 14px; transform: translateX(-50%);
+  display: flex; flex-direction: column; gap: 8px; align-items: center;
+  z-index: 45; width: max-content; max-width: min(600px, 88%); pointer-events: none;
+}
+.pg-msg {
+  background: rgba(12,14,18,.95); border: 1px solid var(--p-accent); color: var(--p-fg);
+  padding: 10px 16px; border-radius: 10px; font-family: system-ui, sans-serif; font-size: 14px;
+  line-height: 1.45; box-shadow: 0 10px 30px rgba(0,0,0,.45); white-space: pre-wrap;
+  opacity: 0; transform: translateY(-8px); transition: opacity .2s ease, transform .2s ease;
+  pointer-events: auto; cursor: pointer;
+}
+.pg-msg.shown { opacity: 1; transform: none; }
+.pg-msg.gone { opacity: 0; transform: translateY(-8px); }
+
+/* ---------- переходы между сценами ---------- */
+.pg-tr { position: absolute; inset: 0; z-index: 40; overflow: hidden; pointer-events: none; perspective: 1400px; }
+.pg-tr .dark {
+  position: absolute; inset: 0; opacity: 0; transition: opacity .33s ease;
+  background: radial-gradient(circle at 50% 48%, rgba(255,246,214,.20) 0%, rgba(0,0,0,.88) 46%, #000 72%);
+}
+.pg-tr.in .dark { opacity: 1; }
+.pg-tr.out .dark { opacity: 0; transition-duration: .37s; }
+
+.pg-tr .sheet {
+  position: absolute; inset: 0; transform: translateX(112%) rotateY(-16deg);
+  transition: transform .36s cubic-bezier(.45,0,.25,1);
+  box-shadow: -18px 0 40px rgba(0,0,0,.55);
+  background: linear-gradient(100deg, rgba(0,0,0,.94), var(--p-panel, #171a1f) 10%, var(--p-bg, #101216) 88%, rgba(0,0,0,.94));
+}
+.pg-tr.in .sheet { transform: translateX(0) rotateY(0); }
+.pg-tr.out .sheet { transform: translateX(-112%) rotateY(16deg); }
+
+.pg-tr .half {
+  position: absolute; top: 0; bottom: 0; width: 50.5%;
+  background: linear-gradient(90deg, #080a0d, #1b2029 55%, #080a0d);
+  transition: transform .25s ease-in; box-shadow: inset 0 0 60px rgba(0,0,0,.8);
+}
+.pg-tr .half.left { left: 0; transform: translateX(-103%); }
+.pg-tr .half.right { right: 0; transform: translateX(103%); }
+.pg-tr.in .half.left, .pg-tr.in .half.right { transform: translateX(0); }
+.pg-tr.out .half.left { transform: translateX(-103%); transition: transform .34s cubic-bezier(.3,0,.2,1); }
+.pg-tr.out .half.right { transform: translateX(103%); transition: transform .34s cubic-bezier(.3,0,.2,1); }
+
+/* сборка без анимаций: мгновенная смена сцены */
+@media (prefers-reduced-motion: reduce) {
+  .pg-tr:not(.tr-stage-over) { display: none; }
+  .pg-msg { transition: none; }
+}
+
+/* ---------- экран открытия игры: иконка, прогресс, загрузка с сервера ---------- */
+.pg-brand { margin-bottom: 4px; }
+.pg-brand img { width: 64px; height: 64px; border-radius: 14px; display: block;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .45); }
+.pg-drop button { padding: 9px 18px; font-size: 14px; cursor: pointer; }
+.pg-hint { max-width: 52ch; line-height: 1.5; }
+.pg-progress { width: min(420px, 88%); margin-top: 4px; }
+.pg-progress .pg-bar { height: 8px; border-radius: 5px; background: rgba(255, 255, 255, .08); }
+.pg-progress .pg-bar i { width: 0; background: var(--p-accent, #c8a24a); transition: width .2s ease; }
+.pg-progress .pg-note { margin-top: 6px; }
+.pg-progress.spin .pg-bar i { width: 100% !important; opacity: .3; animation: pg-pulse 1.1s linear infinite; }
+@keyframes pg-pulse { 0%, 100% { opacity: .12 } 50% { opacity: .5 } }
+.pg-server { margin-top: 4px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.pg-server-btn { border-color: var(--p-accent, #c8a24a) !important; color: var(--p-accent, #c8a24a) !important; }
+
+/* ---------- слоты сохранений ---------- */
+.pg-slot.auto { border-style: dashed; }
+.pg-slot.auto .info b { color: var(--p-accent); }
+.pg-slot.bad { border-color: #7d4a3a; }
+.pg-slot-warn { color: #e0a08a; margin-top: 3px; }
+.pg-warn { border: 1px solid #7d4a3a; background: rgba(160, 70, 40, .14); color: #f0c8b4;
+  border-radius: 8px; padding: 8px 10px; margin-bottom: 10px;
+  font-family: system-ui, sans-serif; font-size: 13px; line-height: 1.5; }
+.pg-warn b { color: #ffd9c6; }
+.pg-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 10px; }
+.pg-row button { padding: 6px 12px; }
+.pg-slot-tools { justify-content: flex-start; }
+.pg-check { display: flex; gap: 8px; align-items: center; }
+.pg-video-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 4;
+  padding: 10px 18px; font-size: 15px; }
+/* ---------- телефоны: до 520 px по ширине ---------- */
+@media (max-width: 520px) {
+  .pg-head { padding: 8px 10px; flex-wrap: wrap; }
+  .pg-title { font-size: 14px; flex: 1 0 100%; }
+  .pg-menu button { padding: 3px 8px; font-size: 12px; }
+  .pg-main { padding: 8px; gap: 8px; }
+  .pg-media { min-height: 170px; }
+  .pg-buttons button { font-size: 14px; padding: 9px 12px; }
+  .pg-drop { padding: 18px; min-height: 60vh; gap: 8px; }
+  .pg-brand img { width: 52px; height: 52px; }
+  .pg-dialog { padding: 12px; max-width: 100%; }
+  .pg-slot { flex-wrap: wrap; }
+  .pg-slot button { margin-left: auto; }
+  .pg-row button { flex: 1 1 auto; }
+  .pg-start-title { font-size: 22px; }
+  .pg-start-about img { max-width: 100%; }
+  .pg-progress { width: 100%; }
+}
+
+/* ---------- телефон в горизонте: сцена важнее полей ---------- */
+@media (max-height: 480px) and (orientation: landscape) {
+  .pg-head { padding: 4px 10px; }
+  .pg-media { min-height: 110px; }
+  .pg-main { padding: 8px; gap: 6px; }
+  .pg-side { max-height: 30vh; }
+}
+
+html, body { margin: 0; height: 100%; background: #101216; }
+#app { height: 100%; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* StoryGame Builder — утилиты */
+(function () {
+  const SG = (window.SG = window.SG || {});
+  const U = {};
+  let counter = 0;
+
+  U.uid = function (p) {
+    counter += 1;
+    return (p || 'id') + '_' + Date.now().toString(36) + counter.toString(36) + Math.random().toString(36).slice(2, 6);
+  };
+  U.clone = function (o) { return o == null ? o : JSON.parse(JSON.stringify(o)); };
+  U.esc = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+  U.bytes = function (n) {
+    if (n == null || isNaN(n)) return '—';
+    if (n < 1024) return n + ' Б';
+    if (n < 1048576) return (n / 1024).toFixed(1) + ' КБ';
+    if (n < 1073741824) return (n / 1048576).toFixed(2) + ' МБ';
+    return (n / 1073741824).toFixed(2) + ' ГБ';
+  };
+  U.download = function (name, blob) {
+    const a = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1500);
+  };
+  U.readFile = function (file, as) {
+    return new Promise(function (res, rej) {
+      const fr = new FileReader();
+      fr.onload = function () { res(fr.result); };
+      fr.onerror = function () { rej(fr.error); };
+      if (as === 'arraybuffer') fr.readAsArrayBuffer(file);
+      else if (as === 'text') fr.readAsText(file);
+      else fr.readAsDataURL(file);
+    });
+  };
+  U.nowIso = function () { return new Date().toISOString(); };
+  U.fmtDate = function (iso) {
+    if (!iso) return '—';
+    try { return new Date(iso).toLocaleString('ru-RU'); } catch (e) { return iso; }
+  };
+  U.slug = function (s) {
+    return String(s || 'game').toLowerCase().replace(/[^a-z0-9а-яё]+/gi, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'game';
+  };
+  U.debounce = function (fn, ms) {
+    let t = null;
+    return function () {
+      const args = arguments, self = this;
+      clearTimeout(t);
+      t = setTimeout(function () { fn.apply(self, args); }, ms || 300);
+    };
+  };
+  U.b64enc = function (u8) {
+    let s = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < u8.length; i += chunk) s += String.fromCharCode.apply(null, u8.subarray(i, i + chunk));
+    return btoa(s);
+  };
+  U.b64dec = function (str) {
+    const bin = atob(str);
+    const u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return u8;
+  };
+  U.bytesOfDataUrl = function (d) {
+    if (!d) return 0;
+    const i = d.indexOf(',');
+    return i < 0 ? d.length : Math.floor((d.length - i - 1) * 3 / 4);
+  };
+
+  U.rgba = function (hex, a) {
+    const h = String(hex || '').replace('#', '');
+    if (!/^[0-9a-f]{6}$/i.test(h)) return 'rgba(200,162,74,' + (a == null ? 1 : a) + ')';
+    const n = parseInt(h, 16);
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + (a == null ? 1 : a) + ')';
+  };
+
+
+  /* data-URL -> байты (для записи файлов в каталог и упаковки в архив) */
+  U.dataUrlBytes = function (d) {
+    if (!d) return null;
+    const comma = String(d).indexOf(',');
+    if (comma < 0) return null;
+    const head = d.slice(0, comma);
+    const body = d.slice(comma + 1);
+    try {
+      if (/;base64/i.test(head)) return U.b64dec(body);
+      return U.utf8(decodeURIComponent(body));
+    } catch (e) {
+      return null;
+    }
+  };
+  /* Заглушка для мест, где должно быть изображение. Одна на конструктор и плеер. */
+  U.NO_CONTENT = 'Нет контента';
+  U.imgPlaceholder = function (caption, cls) {
+    return '<div class="img-empty' + (cls ? ' ' + cls : '') + '" role="img" title="' + U.esc(U.NO_CONTENT) +
+      '" aria-label="' + U.esc(U.NO_CONTENT) + '">' +
+      '<svg class="img-empty-art" viewBox="0 0 64 64" aria-hidden="true">' +
+      '<rect x="7" y="12" width="50" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="5 4"/>' +
+      '<circle cx="20" cy="25" r="3" fill="currentColor" opacity="0.4"/>' +
+      '<path d="M11 46l12-12 8 8 6-6 14 14" fill="none" stroke="currentColor" stroke-width="2.2" opacity="0.4"/>' +
+      '<circle class="img-empty-qbg" cx="45" cy="40" r="12"/>' +
+      '<text class="img-empty-q" x="45" y="45.5" text-anchor="middle">?</text>' +
+      '</svg>' +
+      '<div class="img-empty-text">' + U.esc(U.NO_CONTENT) + '</div>' +
+      (caption ? '<div class="img-empty-cap">' + U.esc(caption) + '</div>' : '') +
+      '</div>';
+  };
+
+  U.bytesToDataUrl = function (bytes, mime) {
+    return 'data:' + (mime || 'application/octet-stream') + ';base64,' + U.b64enc(bytes);
+  };
+  U.utf8 = function (str) { return new TextEncoder().encode(String(str)); };
+  U.text = function (bytes) { return new TextDecoder().decode(bytes); };
+  U.safeName = function (name) {
+    let n = String(name == null ? 'file' : name).replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '_').trim();
+    if (!n) n = 'file';
+    if (n === '.' || n === '..') n = 'file';
+    if (n.length > 110) {
+      const dot = n.lastIndexOf('.');
+      n = dot > 0 ? n.slice(0, 100) + n.slice(dot) : n.slice(0, 110);
+    }
+    return n;
+  };
+  U.uniqueName = function (name, used) {
+    const base = U.safeName(name);
+    if (!used[base]) { used[base] = 1; return base; }
+    used[base]++;
+    const dot = base.lastIndexOf('.');
+    return dot > 0 ? base.slice(0, dot) + '-' + used[base] + base.slice(dot) : base + '-' + used[base];
+  };
+  U.crc32 = (function () {
+    let table = null;
+    return function (u8) {
+      if (!table) {
+        table = new Uint32Array(256);
+        for (let i = 0; i < 256; i++) {
+          let c = i;
+          for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+          table[i] = c >>> 0;
+        }
+      }
+      let crc = 0xFFFFFFFF;
+      for (let i = 0; i < u8.length; i++) crc = table[(crc ^ u8[i]) & 0xFF] ^ (crc >>> 8);
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    };
+  })();
+  U.num = function (v) { const n = Number(v); return isFinite(n) ? n : 0; };
+
+  SG.util = U;
+})();
+
+</script>
+<script>
+/* StoryGame Builder — мини-разметка текста сцен */
+(function () {
+  const SG = window.SG, U = SG.util;
+  const R = {};
+
+  R.HINTS = '**жирный** · *курсив* · __подчёркнутый__';
+
+  /* Экранирование выполняется до подстановки тегов, поэтому HTML из текста не исполняется. */
+  R.render = function (str) {
+    let s = U.esc(str == null ? '' : String(str));
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/(^|[^*])\*([^\s*](?:[^*\n]*[^\s*])?)\*(?!\*)/g, '$1<em>$2</em>');
+    s = s.replace(/__([^_]+)__/g, '<u>$1</u>');
+    s = s.replace(/\n/g, '<br>');
+    return s;
+  };
+
+  R.strip = function (str) {
+    return String(str == null ? '' : str)
+      .replace(/\*\*([^*]+)\*\*/g, '$1')
+      .replace(/\*([^\s*](?:[^*\n]*[^\s*])?)\*/g, '$1')
+      .replace(/__([^_]+)__/g, '$1');
+  };
+
+  R.hasMarkup = function (str) {
+    return /\*\*|__|(^|[^*])\*[^*\n]+\*/.test(String(str || ''));
+  };
+
+  /* Обёртка выделенного фрагмента маркерами (для панели инструментов редактора). */
+  R.wrap = function (text, start, end, kind) {
+    const markers = { bold: '**', italic: '*', underline: '__' };
+    const m = markers[kind] || '**';
+    const value = String(text || '');
+    const sel = value.slice(start, end) || 'текст';
+    const next = value.slice(0, start) + m + sel + m + value.slice(end);
+    return { value: next, caretStart: start + m.length, caretEnd: start + m.length + sel.length };
+  };
+
+  SG.richtext = R;
+})();
+
+</script>
+<script>
+/* StoryGame Builder — схема проекта */
+(function () {
+  const SG = window.SG, U = SG.util;
+  const M = {};
+
+  M.FORMAT = 'storygame';
+  M.FORMAT_VERSION = 2;
+  M.APP = 'StoryGame Builder 1.1';
+
+  M.ITEM_CATEGORIES = [
+    { id: 'item', label: 'Предметы', plural: 'предметы' },
+    { id: 'skill', label: 'Навыки', plural: 'навыки' },
+    { id: 'achievement', label: 'Достижения', plural: 'достижения' },
+    { id: 'status', label: 'Изменения', plural: 'изменения' }
+  ];
+
+  M.COLORS = [
+    { hex: '', label: 'по умолчанию' },
+    { hex: '#c8a24a', label: 'золото' },
+    { hex: '#6aa96b', label: 'зелёный' },
+    { hex: '#6b93c4', label: 'синий' },
+    { hex: '#a97bc4', label: 'сиреневый' },
+    { hex: '#d4655a', label: 'красный' },
+    { hex: '#d08a4a', label: 'оранжевый' },
+    { hex: '#8d97a5', label: 'серый' }
+  ];
+
+  M.LANG_PRESETS = [
+    { code: 'ru', name: 'Русский' }, { code: 'en', name: 'English' },
+    { code: 'de', name: 'Deutsch' }, { code: 'fr', name: 'Français' },
+    { code: 'es', name: 'Español' }, { code: 'it', name: 'Italiano' },
+    { code: 'pl', name: 'Polski' }, { code: 'uk', name: 'Українська' },
+    { code: 'ja', name: '日本語' }, { code: 'zh', name: '中文' },
+    { code: 'tr', name: 'Türkçe' }, { code: 'pt', name: 'Português' }
+  ];
+
+  M.defaultUI = function () {
+    return {
+      theme: 'dark', accent: '#c8a24a', fontFamily: 'serif', fontSize: 17, layout: 'side',
+      showTitle: true, showStats: true, showInventory: true, showPortrait: true,
+      portraitAsset: null, textAlign: 'left',
+      menu: { save: true, load: true, settings: true, restart: true },
+      slots: 3, buttonsStyle: 'blocks'
+    };
+  };
+
+  M.defaultMenu = function () {
+    return {
+      subtitle: {},          /* локализовано: { ru: '…', en: '…' } */
+      credits: {},           /* локализовано */
+      showLangSwitch: true,
+      panels: { character: true, journal: true, attributes: true },
+      journalIncludeChoices: true,
+      /* стартовый экран: заголовок, «Начать», «Продолжить», «Настройки», ссылки */
+      start: { enabled: true, showContinue: true, showSettings: true, showCredits: true },
+      transition: 'none',    /* переход между разными сценами: none | torch | page | doors */
+      links: [],
+      labels: {}             /* перевод подписей кнопок меню: key -> { ru: '…', en: '…' } */
+    };
+  };
+
+  /* ---------- подписи интерфейса игры ---------- */
+  /* Значения по умолчанию — русские. Автор может перевести любую подпись
+     в разделе «Меню» → «Подписи кнопок». */
+  M.LABEL_DEFAULTS = {
+    start: 'Начать',
+    continue: 'Продолжить',
+    settings: 'Настройки',
+    character: 'Персонаж',
+    journal: 'Журнал',
+    attributes: 'Атрибуты',
+    details: 'Детали',
+    save: 'Сохранить',
+    load: 'Загрузить',
+    restart: 'Заново',
+    close: 'Закрыть',
+    backToMenu: 'В меню',
+    startOver: 'Начать заново',
+    noActions: 'Нет доступных действий.',
+    endTitle: 'Конец',
+    endNote: 'Это финальная сцена.',
+    statsTitle: 'Характеристики',
+    invTitle: 'Инвентарь',
+    charFace: 'Лицо',
+    charFull: 'Полный образ',
+    charClothing: 'Одежда',
+    detailsTitle: 'Детали персонажа',
+    detailsEmpty: 'Детали не заданы.',
+    journalTitle: 'Журнал',
+    attrsTitle: 'Атрибуты',
+    attrsEmpty: 'Автор ещё не добавил навыки, достижения или изменения.',
+    settingsTitle: 'Настройки',
+    fontSize: 'Размер текста',
+    theme: 'Тема',
+    themeDark: 'тёмная',
+    themeLight: 'светлая',
+    language: 'Язык',
+    done: 'Готово',
+    saveTitle: 'Сохранить игру',
+    loadTitle: 'Загрузить игру',
+    slotEmpty: 'пусто'
+  };
+  M.LABEL_KEYS = Object.keys(M.LABEL_DEFAULTS);
+
+  /* ---------- переходы между сценами ---------- */
+  M.TRANSITIONS = [
+    { id: 'none', label: 'без перехода', hint: 'сцена сменяется сразу' },
+    { id: 'torch', label: 'свет фонарика', hint: 'свет плавно гаснет, всё уходит во тьму и снова появляется — уже новая сцена' },
+    { id: 'page', label: 'перелистывание страницы', hint: 'старая сцена уезжает влево, как перевёрнутая страница' },
+    { id: 'doors', label: 'двери', hint: 'экран сходится и разъезжается, открывая новую сцену' }
+  ];
+  M.transitionId = function (p) {
+    const id = p && p.menu && p.menu.transition;
+    return M.TRANSITIONS.some(function (t) { return t.id === id; }) ? id : 'none';
+  };
+  M.transitionLabel = function (id) {
+    const t = M.TRANSITIONS.find(function (x) { return x.id === id; });
+    return t ? t.label : id;
+  };
+
+  /* ---------- детали персонажа ---------- */
+  M.DETAIL_SLOTS = [
+    { id: 'face', label: 'Лицо' },
+    { id: 'chest', label: 'Грудь' },
+    { id: 'belly', label: 'Живот' },
+    { id: 'groin', label: 'Пах' },
+    { id: 'butt', label: 'Зад' },
+    { id: 'arms', label: 'Руки' },
+    { id: 'legs', label: 'Ноги' }
+  ];
+
+  M.defaultDetails = function () {
+    return M.DETAIL_SLOTS.map(function (d) { return { id: d.id, label: d.label, asset: null }; });
+  };
+
+  M.defaultCharacter = function () {
+    return {
+      name: 'Герой', role: '', description: '',
+      portraitAsset: null,   /* лицо / аватар */
+      fullAsset: null,       /* полный образ */
+      clothingAsset: null,   /* одежда */
+      detailsEnabled: true,  /* кнопка «Детали» в меню игры */
+      details: M.defaultDetails(),  /* лицо, грудь, живот, пах, зад, руки, ноги */
+      images: []
+    };
+  };
+
+  M.newScene = function (title) {
+    return {
+      id: U.uid('scene'), title: title || 'Новая сцена', chapter: null, tags: [], notes: '',
+      texts: {}, pos: { x: 80, y: 80 }, isEnd: false,
+      media: { bg: { asset: null, fit: 'cover', opacity: 1 }, audio: { asset: null, volume: 1, loop: true }, images: [], videos: [] },
+      entry: { conditions: null, actions: [] }, buttons: [],
+      display: { textAlign: 'inherit', hideText: false }
+    };
+  };
+
+  M.newButton = function (text) {
+    return {
+      id: U.uid('btn'), texts: text ? { ru: text } : {}, action: 'goto', target: null,
+      visibility: 'always', conditions: { op: 'and', items: [] }, actions: [], reason: '',
+      color: '', style: 'default'
+    };
+  };
+
+  M.newParam = function () {
+    return {
+      id: U.uid('p'), name: 'Новый параметр', type: 'number', initial: 0,
+      min: null, max: null, options: [], visible: true, widget: 'bar'
+    };
+  };
+
+  M.newItem = function (category) {
+    return {
+      id: U.uid('it'), names: {}, descriptions: {}, icon: null,
+      category: category || 'item', stackable: true, initial: 0, max: null, visible: true
+    };
+  };
+
+  M.newChapter = function (name) { return { id: U.uid('ch'), name: name || 'Новая глава' }; };
+  M.newGroup = function (name) { return { id: U.uid('grp'), name: name || 'Новый каталог' }; };
+
+  M.newProject = function (title) {
+    const p = {
+      format: M.FORMAT, formatVersion: M.FORMAT_VERSION, projectVersion: 2, app: M.APP,
+      meta: { id: U.uid('game'), title: title || 'Новая игра', description: '', author: '', created: U.nowIso(), modified: U.nowIso(), lastScene: null, descriptionAsset: null },
+      start: null,
+      languages: [{ code: 'ru', name: 'Русский' }], defaultLang: 'ru',
+      chapters: [], params: [], items: [], assets: [], mediaGroups: [],
+      menu: M.defaultMenu(), character: M.defaultCharacter(),
+      folder: { name: '', autosave: true, savedAt: null, files: 0 },
+      ui: M.defaultUI(), scenes: []
+    };
+    const s = M.newScene('Начальная сцена');
+    s.texts = { ru: 'Текст первой сцены.' };
+    s.pos = { x: 120, y: 100 };
+    p.scenes.push(s);
+    p.start = s.id;
+    return p;
+  };
+
+  /* ---------- языки ---------- */
+  M.langList = function (p) {
+    const list = (p && Array.isArray(p.languages)) ? p.languages.filter(function (l) { return l && l.code; }) : [];
+    return list.length ? list : [{ code: 'ru', name: 'Русский' }];
+  };
+  M.langCodes = function (p) { return M.langList(p).map(function (l) { return l.code; }); };
+  M.langName = function (p, code) {
+    const l = M.langList(p).find(function (x) { return x.code === code; });
+    return l ? l.name : code;
+  };
+  M.defaultLang = function (p) {
+    const codes = M.langCodes(p);
+    if (p && p.defaultLang && codes.indexOf(p.defaultLang) >= 0) return p.defaultLang;
+    return codes[0];
+  };
+
+  /* Текст узла (сцены или кнопки) на нужном языке с откатом на основной и первый непустой. */
+  M.localized = function (node, field, p, lang) {
+    if (!node) return '';
+    const texts = node[field];
+    if (!texts || typeof texts !== 'object') return '';
+    const order = [lang, M.defaultLang(p)].concat(Object.keys(texts));
+    for (let i = 0; i < order.length; i++) {
+      const c = order[i];
+      if (c && texts[c] != null && String(texts[c]).trim() !== '') return String(texts[c]);
+    }
+    return '';
+  };
+  /* точное значение без отката на другие языки (для проверки переводов) */
+  M.localizedExact = function (node, field, code) {
+    const texts = (node && node[field]) || {};
+    const v = texts[code];
+    return v == null ? '' : String(v);
+  };
+  M.sceneText = function (p, scene, lang) { return M.localized(scene, 'texts', p, lang); };
+  M.buttonText = function (p, button, lang) { return M.localized(button, 'texts', p, lang); };
+  /* название и описание элемента (предмет, навык, достижение, изменение) */
+  M.itemName = function (p, item, lang) {
+    return M.localized(item, 'names', p, lang) || (item && item.id) || '';
+  };
+  M.itemDesc = function (p, item, lang) { return M.localized(item, 'descriptions', p, lang); };
+  M.setLocalized = function (node, field, lang, value) {
+    if (!node[field] || typeof node[field] !== 'object') node[field] = {};
+    node[field][lang] = value == null ? '' : String(value);
+  };
+  M.filledLangs = function (node, field) {
+    const out = [];
+    const texts = (node && node[field]) || {};
+    Object.keys(texts).forEach(function (c) {
+      if (texts[c] != null && String(texts[c]).trim() !== '') out.push(c);
+    });
+    return out;
+  };
+
+  /* ---------- поиск ---------- */
+  M.assetById = function (p, id) { return (!p || !id) ? null : (p.assets || []).find(function (a) { return a.id === id; }) || null; };
+  M.sceneById = function (p, id) { return (!p || !id) ? null : (p.scenes || []).find(function (s) { return s.id === id; }) || null; };
+  M.paramById = function (p, id) { return (!p || !id) ? null : (p.params || []).find(function (x) { return x.id === id; }) || null; };
+  M.itemById = function (p, id) { return (!p || !id) ? null : (p.items || []).find(function (x) { return x.id === id; }) || null; };
+  M.groupById = function (p, id) { return (!p || !id) ? null : (p.mediaGroups || []).find(function (g) { return g.id === id; }) || null; };
+
+  M.categoryLabel = function (id) {
+    const c = M.ITEM_CATEGORIES.find(function (x) { return x.id === id; });
+    return c ? c.label : 'Предметы';
+  };
+
+  /* ---------- нормализация ---------- */
+  M.normalize = function (raw) {
+    const p = U.clone(raw || {});
+    p.format = p.format || M.FORMAT;
+    p.formatVersion = p.formatVersion || M.FORMAT_VERSION;
+    p.app = p.app || M.APP;
+    p.projectVersion = p.projectVersion || 2;
+    p.meta = Object.assign({
+      id: U.uid('game'), title: 'Без названия', description: '', author: '',
+      created: U.nowIso(), modified: U.nowIso(), lastScene: null, descriptionAsset: null
+    }, p.meta || {});
+    if (p.meta.descriptionAsset == null) p.meta.descriptionAsset = null;
+    ['languages', 'chapters', 'params', 'items', 'assets', 'mediaGroups', 'scenes'].forEach(function (k) {
+      if (!Array.isArray(p[k])) p[k] = [];
+    });
+
+    /* языки */
+    p.languages = p.languages.filter(function (l) { return l && l.code; }).map(function (l) {
+      return { code: String(l.code).toLowerCase(), name: l.name || String(l.code) };
+    });
+    if (!p.languages.length) p.languages = [{ code: 'ru', name: 'Русский' }];
+    p.defaultLang = (p.defaultLang || p.languages[0].code).toLowerCase();
+    if (!p.languages.some(function (l) { return l.code === p.defaultLang; })) {
+      p.languages.unshift({ code: p.defaultLang, name: p.defaultLang.toUpperCase() });
+    }
+
+    p.menu = Object.assign(M.defaultMenu(), p.menu || {});
+    p.menu.panels = Object.assign({ character: true, journal: true, attributes: true }, p.menu.panels || {});
+    p.menu.start = Object.assign({ enabled: true, showContinue: true, showSettings: true, showCredits: true }, p.menu.start || {});
+    p.menu.transition = M.transitionId(p);
+    /* локализованные строки меню: старое одиночное значение переезжает в основной язык */
+    ['subtitle', 'credits'].forEach(function (f) {
+      const v = p.menu[f];
+      if (typeof v === 'string') {
+        const o = {};
+        if (v.trim()) o[p.defaultLang] = v;
+        p.menu[f] = o;
+      } else if (!v || typeof v !== 'object' || Array.isArray(v)) {
+        p.menu[f] = {};
+      }
+    });
+    const labelsIn = (p.menu.labels && typeof p.menu.labels === 'object') ? p.menu.labels : {};
+    const labelsOut = {};
+    Object.keys(labelsIn).forEach(function (k) {
+      const v = labelsIn[k];
+      if (typeof v === 'string') {
+        const o = {};
+        if (v.trim()) o[p.defaultLang] = v;
+        labelsOut[k] = o;
+      } else if (v && typeof v === 'object' && !Array.isArray(v)) {
+        labelsOut[k] = v;
+      }
+    });
+    p.menu.labels = labelsOut;
+    p.menu.links = (Array.isArray(p.menu.links) ? p.menu.links : []).map(function (l) {
+      return { id: l.id || U.uid('link'), label: l.label || '', url: l.url || '', kind: l.kind || 'link' };
+    });
+    p.folder = Object.assign({ name: '', autosave: true, savedAt: null, files: 0 }, p.folder || {});
+    if (p.folder.autosave == null) p.folder.autosave = true;
+    p.character = Object.assign(M.defaultCharacter(), p.character || {});
+    ['portraitAsset', 'fullAsset', 'clothingAsset'].forEach(function (k) {
+      if (p.character[k] == null) p.character[k] = null;
+    });
+    if (!Array.isArray(p.character.images)) p.character.images = [];
+    if (p.character.detailsEnabled == null) p.character.detailsEnabled = true;
+    /* детали: недостающие слоты добавляем, порядок и подписи пользователя сохраняем */
+    const detIn = Array.isArray(p.character.details) ? p.character.details : [];
+    const seen = {};
+    const det = detIn.filter(function (d) {
+      if (!d || !d.id || seen[d.id]) return false;
+      seen[d.id] = true;
+      return true;
+    }).map(function (d) {
+      return { id: d.id, label: d.label || d.id, asset: d.asset || null };
+    });
+    M.DETAIL_SLOTS.forEach(function (d) {
+      if (!seen[d.id]) det.push({ id: d.id, label: d.label, asset: null });
+    });
+    p.character.details = det;
+    p.ui = Object.assign(M.defaultUI(), p.ui || {});
+    p.ui.menu = Object.assign({ save: true, load: true, settings: true, restart: true }, p.ui.menu || {});
+
+    p.mediaGroups.forEach(function (g) {
+      g.id = g.id || U.uid('grp');
+      g.name = g.name || 'Каталог';
+    });
+
+    p.assets.forEach(function (a) {
+      a.id = a.id || U.uid('media');
+      a.kind = (a.kind === 'video' || a.kind === 'audio') ? a.kind : 'image';
+      if (a.duration != null) a.duration = U.num(a.duration) || 0;
+      a.group = a.group || null;
+      a.name = a.name || a.id;
+      a.path = a.path || null;
+    });
+
+    p.params.forEach(function (x) {
+      x.id = x.id || U.uid('p');
+      x.name = x.name || x.id;
+      x.type = x.type || 'number';
+      if (!Array.isArray(x.options)) x.options = [];
+      if (x.initial === undefined) x.initial = x.type === 'boolean' ? false : (x.type === 'number' ? 0 : '');
+      x.visible = x.visible !== false;
+      x.widget = x.widget || (x.type === 'number' ? 'bar' : 'value');
+    });
+
+    p.items.forEach(function (x) {
+      x.id = x.id || U.uid('it');
+      /* старое одиночное название/описание переезжает в основной язык, как у сцен */
+      [['names', 'name'], ['descriptions', 'description']].forEach(function (pair) {
+        const field = pair[0], legacy = pair[1];
+        const old = x[legacy];
+        delete x[legacy];
+        if (!x[field] || typeof x[field] !== 'object' || Array.isArray(x[field])) x[field] = {};
+        if (typeof old === 'string' && old.trim() !== '' && !x[field][p.defaultLang]) {
+          x[field][p.defaultLang] = old;
+        }
+        Object.keys(x[field]).forEach(function (c) {
+          if (x[field][c] == null) delete x[field][c];
+          else x[field][c] = String(x[field][c]);
+        });
+      });
+      x.category = M.ITEM_CATEGORIES.some(function (c) { return c.id === x.category; }) ? x.category : 'item';
+      if (x.stackable === undefined) x.stackable = x.category === 'item';
+      x.initial = U.num(x.initial);
+      x.visible = x.visible !== false;
+    });
+
+    const legacyLangs = {};
+    p.scenes.forEach(function (s) {
+      s.id = s.id || U.uid('scene');
+      s.title = s.title || 'Сцена';
+      s.tags = Array.isArray(s.tags) ? s.tags : [];
+      s.notes = s.notes || '';
+
+      /* миграция текста в карту языков */
+      if (!s.texts || typeof s.texts !== 'object') s.texts = {};
+      if (typeof s.text === 'string' && s.text.trim() !== '') {
+        if (!s.texts[p.defaultLang]) s.texts[p.defaultLang] = s.text;
+        legacyLangs[p.defaultLang] = true;
+      }
+      delete s.text;
+      Object.keys(s.texts).forEach(function (c) {
+        if (s.texts[c] == null) delete s.texts[c];
+        else s.texts[c] = String(s.texts[c]);
+      });
+
+      s.isEnd = !!s.isEnd;
+      s.pos = Object.assign({ x: 80, y: 80 }, s.pos || {});
+      s.display = Object.assign({ textAlign: 'inherit', hideText: false }, s.display || {});
+      s.media = Object.assign({ bg: {}, audio: {}, images: [], videos: [] }, s.media || {});
+      s.media.bg = Object.assign({ asset: null, fit: 'cover', opacity: 1 }, s.media.bg || {});
+      s.media.audio = Object.assign({ asset: null, volume: 1, loop: true }, s.media.audio || {});
+      s.media.audio.volume = Math.max(0, Math.min(1, U.num(s.media.audio.volume)));
+      if (s.media.audio.asset === '') s.media.audio.asset = null;
+      s.media.images = (s.media.images || []).map(function (im) {
+        return Object.assign({ asset: null, x: 50, y: 50, w: 40, fit: 'contain' }, im);
+      });
+      s.media.videos = (s.media.videos || []).map(function (v) {
+        return Object.assign({ asset: null, x: 50, y: 50, w: 80, loop: false, muted: true, autoplay: true, onEnd: 'stop', target: null, fallback: null }, v);
+      });
+      s.entry = Object.assign({ conditions: null, actions: [] }, s.entry || {});
+
+      s.buttons.forEach(function (b) {
+        b.id = b.id || U.uid('btn');
+        if (!b.texts || typeof b.texts !== 'object') b.texts = {};
+        if (typeof b.text === 'string' && b.text.trim() !== '' && !b.texts[p.defaultLang]) {
+          b.texts[p.defaultLang] = b.text;
+        }
+        delete b.text;
+        Object.keys(b.texts).forEach(function (c) {
+          if (b.texts[c] == null) delete b.texts[c];
+          else b.texts[c] = String(b.texts[c]);
+        });
+        b.action = b.action || 'goto';
+        b.visibility = b.visibility || 'always';
+        b.conditions = b.conditions || { op: 'and', items: [] };
+        b.actions = Array.isArray(b.actions) ? b.actions : [];
+        b.target = b.target || null;
+        b.reason = b.reason || '';
+        b.color = typeof b.color === 'string' ? b.color : '';
+      });
+    });
+
+    if (!p.start && p.scenes.length) p.start = p.scenes[0].id;
+    if (p.meta.lastScene && !p.scenes.some(function (s) { return s.id === p.meta.lastScene; })) p.meta.lastScene = null;
+    return p;
+  };
+
+  /* Сборка версии для игрока: только то, что нужно игре.
+     Убирает данные карты, позиции сцен, заметки, каталог проекта и служебные поля. */
+  M.toRelease = function (project, opts) {
+    opts = opts || {};
+    const g = M.toGame(project, { authorData: false });
+    (g.scenes || []).forEach(function (s) {
+      delete s.pos;
+      delete s.notes;
+      delete s.style;
+      (s.buttons || []).forEach(function (b) { delete b.style; });
+      (s.media && s.media.images || []).forEach(function (im) { delete im.x; delete im.y; delete im.w; });
+    });
+    delete g.folder;
+    delete g.view;
+    delete g.app;
+    delete g.mediaGroups;
+    delete g.meta.lastScene;
+    delete g.meta.modified;
+    g.mode = 'player';
+    g.runtimeOnly = true;
+    if (opts.password) g.protected = true;
+    return g;
+  };
+
+  M.toGame = function (project, opts) {
+    opts = opts || {};
+    const g = U.clone(project);
+    g.format = M.FORMAT;
+    g.formatVersion = M.FORMAT_VERSION;
+    g.exportedAt = U.nowIso();
+    if (!opts.authorData) {
+      (g.scenes || []).forEach(function (s) {
+        delete s.notes;
+        delete s.pos;
+        (s.buttons || []).forEach(function (b) { delete b.style; });
+      });
+      delete g.app;
+      delete g.meta.lastScene;
+    }
+    return g;
+  };
+
+  SG.model = M;
+})();
+
+</script>
+<script>
+/* StoryGame Builder — условия (дерево И/ИЛИ) */
+(function () {
+  const SG = window.SG;
+  const C = {};
+
+  C.OPS = [
+    { id: '==', label: '=' }, { id: '!=', label: '≠' }, { id: '>', label: '>' },
+    { id: '>=', label: '≥' }, { id: '<', label: '<' }, { id: '<=', label: '≤' }
+  ];
+
+  const CMP = {
+    '==': function (a, b) { return a === b; },
+    '!=': function (a, b) { return a !== b; },
+    '>': function (a, b) { return a > b; },
+    '>=': function (a, b) { return a >= b; },
+    '<': function (a, b) { return a < b; },
+    '<=': function (a, b) { return a <= b; }
+  };
+
+  function num(v) { const n = Number(v); return isFinite(n) ? n : 0; }
+  function isNumLike(v) { return typeof v === 'number' || (typeof v === 'string' && v.trim() !== '' && isFinite(Number(v))); }
+  function compare(a, b, op) {
+    if (isNumLike(a) && isNumLike(b)) return CMP[op](num(a), num(b));
+    if (op === '==' || op === '!=') {
+      const eq = String(a == null ? '' : a) === String(b == null ? '' : b);
+      return op === '==' ? eq : !eq;
+    }
+    return CMP[op](num(a), num(b));
+  }
+
+  C.empty = function () { return { op: 'and', items: [] }; };
+
+  C.evaluate = function (cond, state, project) {
+    if (!cond || !cond.items || !cond.items.length) return true;
+    const res = cond.items.map(function (it) { return C.evaluateItem(it, state, project); });
+    return cond.op === 'or' ? res.some(Boolean) : res.every(Boolean);
+  };
+
+  C.evaluateItem = function (it, state, project) {
+    if (!it) return true;
+    if (it.op) return C.evaluate(it, state, project);
+    const cmp = CMP[it.cmp] || CMP['=='];
+    if (it.t === 'param') {
+      const p = SG.model.paramById(project, it.id);
+      if (!p) return false;
+      const cur = state.params && state.params[it.id] != null ? state.params[it.id] : p.initial;
+      if (p.type === 'boolean') { const want = it.value !== false; return (cur === true || cur === 'true' || cur === 1) === want; }
+      return compare(cur, it.value, it.cmp || '==');
+    }
+    if (it.t === 'item') return cmp(num((state.items && state.items[it.id]) || 0), it.value === undefined || it.value === '' ? 1 : num(it.value));
+    if (it.t === 'visited') return cmp(num((state.visited && state.visited[it.id]) || 0), it.value === undefined || it.value === '' ? 1 : num(it.value));
+    if (it.t === 'flag') {
+      const cur = !!(state.flags && state.flags[it.id]);
+      return it.value === false ? !cur : cur;
+    }
+    return true;
+  };
+
+  C.describeItem = function (it, project) {
+    if (!it) return '?';
+    if (it.op) return '(' + C.describe(it, project) + ')';
+    const opLabel = (C.OPS.find(function (o) { return o.id === (it.cmp || '=='); }) || C.OPS[0]).label;
+    if (it.t === 'param') {
+      const p = SG.model.paramById(project, it.id);
+      const name = p ? p.name : '[' + it.id + ']';
+      if (p && p.type === 'boolean') return name + (it.value === false ? ' = нет' : ' = да');
+      return name + ' ' + opLabel + ' ' + it.value;
+    }
+    if (it.t === 'item') {
+      const i = SG.model.itemById(project, it.id);
+      return (i ? i.name : '[' + it.id + ']') + ' ' + opLabel + ' ' + (it.value === undefined || it.value === '' ? 1 : it.value);
+    }
+    if (it.t === 'visited') {
+      const s = SG.model.sceneById(project, it.id);
+      return 'посещена ' + (s ? '«' + s.title + '»' : '[' + it.id + ']') + ' ' + opLabel + ' ' + (it.value === undefined || it.value === '' ? 1 : it.value);
+    }
+    if (it.t === 'flag') return 'признак ' + it.id + ' = ' + (it.value === false ? 'нет' : 'да');
+    return '?';
+  };
+
+  C.describe = function (cond, project) {
+    if (!cond || !cond.items || !cond.items.length) return 'условий нет';
+    return cond.items.map(function (it) { return C.describeItem(it, project); }).join(cond.op === 'or' ? ' ИЛИ ' : ' И ');
+  };
+
+  C.explain = function (cond, state, project) {
+    if (!cond || !cond.items || !cond.items.length) return { value: true, lines: ['условий нет → доступно'] };
+    const lines = cond.items.map(function (it) {
+      return (C.evaluateItem(it, state, project) ? '✔ ' : '✘ ') + C.describeItem(it, project);
+    });
+    const value = C.evaluate(cond, state, project);
+    lines.push((cond.op === 'or' ? 'ИЛИ' : 'И') + ' → ' + (value ? 'истина' : 'ложь'));
+    return { value: value, lines: lines };
+  };
+
+  SG.cond = C;
+})();
+
+</script>
+<script>
+/* StoryGame Builder — действия над состоянием */
+(function () {
+  const SG = window.SG, U = SG.util;
+  const M = SG.model;
+  const A = {};
+
+  A.types = [
+    { id: 'param', label: 'Изменить параметр' },
+    { id: 'item', label: 'Изменить предмет' },
+    { id: 'flag', label: 'Установить признак' },
+    { id: 'look', label: 'Изменить внешность персонажа' },
+    { id: 'msg', label: 'Вывести сообщение' },
+    { id: 'sound', label: 'Проиграть звук' },
+    { id: 'goto', label: 'Перейти в сцену' },
+    { id: 'end', label: 'Завершить игру' }
+  ];
+
+  A.LOOK_SLOTS = ['portrait', 'full', 'clothing', 'name', 'role', 'detail'];
+  A.LOOK_LABELS = {
+    portrait: 'лицо', full: 'полный образ', clothing: 'одежда', name: 'имя', role: 'роль',
+    detail: 'деталь'
+  };
+
+  A.template = function (type) {
+    if (type === 'item') return { t: 'item', id: null, op: 'give', value: 1 };
+    if (type === 'flag') return { t: 'flag', id: 'flag', value: true };
+    if (type === 'look') return { t: 'look', slot: 'portrait', asset: null };
+    if (type === 'msg') return { t: 'msg', texts: {} };
+    if (type === 'sound') return { t: 'sound', asset: null, volume: 1 };
+    if (type === 'goto') return { t: 'goto', id: null };
+    if (type === 'end') return { t: 'end' };
+    return { t: 'param', id: null, op: 'add', value: 1 };
+  };
+
+  /* Текст сообщения: основной язык проекта, иначе первый заполненный */
+  A.textOf = function (a, project) {
+    const texts = (a && a.texts) || {};
+    const def = project ? M.defaultLang(project) : null;
+    const order = def ? [def] : [];
+    const keys = order.concat(Object.keys(texts));
+    for (let i = 0; i < keys.length; i++) {
+      const v = texts[keys[i]];
+      if (v != null && String(v).trim()) return String(v);
+    }
+    return '';
+  };
+
+  A.apply = function (a, rt) {
+    if (!a || !a.t) return;
+    if (a.t === 'param') {
+      const p = rt.paramById(a.id);
+      if (!p) { rt.note('warn', 'Действие ссылается на удалённый параметр: ' + a.id); return; }
+      if (a.op === 'add' || a.op === 'sub' || a.op === 'mul') {
+        const cur = U.num(rt.state.params[a.id]);
+        const x = U.num(a.value);
+        rt.setParam(a.id, a.op === 'add' ? cur + x : a.op === 'sub' ? cur - x : cur * x);
+        rt.note('info', 'Параметр «' + p.name + '»: ' + cur + ' → ' + rt.state.params[a.id] +
+          ' (' + (a.op === 'add' ? '+' : a.op === 'sub' ? '−' : '×') + a.value + ')');
+      } else {
+        let v = a.value;
+        if (p.type === 'boolean') v = (a.value === true || a.value === 'true' || a.value === 1);
+        if (p.type === 'text' || p.type === 'enum') v = a.value == null ? '' : String(a.value);
+        rt.setParam(a.id, v);
+        rt.note('info', 'Параметр «' + p.name + '» = ' + rt.state.params[a.id]);
+      }
+      return;
+    }
+    if (a.t === 'item') {
+      const it = rt.itemById(a.id);
+      if (!it) { rt.note('warn', 'Действие ссылается на удалённый предмет: ' + a.id); return; }
+      const before = rt.itemCount(a.id);
+      if (a.op === 'take') rt.takeItem(a.id, U.num(a.value) || 1);
+      else if (a.op === 'set') rt.setItem(a.id, U.num(a.value));
+      else rt.giveItem(a.id, U.num(a.value) || 1);
+      rt.note('info', 'Предмет «' + M.itemName(rt.project, it) + '»: ' + before + ' → ' + rt.itemCount(a.id));
+      return;
+    }
+    if (a.t === 'look') {
+      const slot = a.slot || 'portrait';
+      if (slot === 'detail') {
+        const det = (rt.project.character && rt.project.character.details || []).find(function (d) { return d.id === a.detail; });
+        const dl = det ? det.label : (a.detail || '—');
+        const as0 = a.asset ? SG.model.assetById(rt.project, a.asset) : null;
+        rt.setDetail(a.detail, a.asset || null);
+        rt.note('info', 'Деталь «' + dl + '» → ' + (as0 ? '«' + as0.name + '»' : 'без изображения'));
+        return;
+      }
+      const label = A.LOOK_LABELS[slot] || slot;
+      if (slot === 'name' || slot === 'role') {
+        const v = a.text == null ? '' : String(a.text);
+        rt.setLook(slot, v);
+        rt.note('info', 'Внешность: ' + label + ' → ' + (v || 'пусто'));
+      } else {
+        rt.setLook(slot, a.asset || null);
+        const as = a.asset ? SG.model.assetById(rt.project, a.asset) : null;
+        rt.note('info', 'Внешность: ' + label + ' → ' + (as ? '«' + as.name + '»' : 'без изображения'));
+      }
+      return;
+    }
+    if (a.t === 'msg') {
+      const txt = A.textOf(a, rt.project);
+      if (!txt) { rt.note('warn', 'Сообщение пустое — выводить нечего'); return; }
+      rt.message(a.texts || {});
+      rt.note('info', 'Сообщение: «' + txt + '»');
+      return;
+    }
+    if (a.t === 'sound') {
+      if (!a.asset) { rt.note('warn', 'Действие «проиграть звук» без файла'); return; }
+      const as = SG.model.assetById(rt.project, a.asset);
+      if (!as) { rt.note('warn', 'Действие ссылается на удалённый звук: ' + a.asset); return; }
+      rt.sound(a.asset, a.volume);
+      rt.note('info', 'Звук: «' + (as.name || as.id) + '»');
+      return;
+    }
+    if (a.t === 'flag') {
+      rt.state.flags[a.id] = a.value !== false;
+      rt.note('info', 'Признак «' + a.id + '» = ' + (a.value !== false ? 'да' : 'нет'));
+    }
+  };
+
+  A.describe = function (a, project) {
+    if (!a || !a.t) return '—';
+    if (a.t === 'param') {
+      const p = SG.model.paramById(project, a.id);
+      const nm = p ? p.name : '[' + a.id + ']';
+      if (a.op === 'set') return nm + ' = ' + a.value;
+      return nm + ' ' + (a.op === 'add' ? '+' : a.op === 'sub' ? '−' : '×') + ' ' + a.value;
+    }
+    if (a.t === 'item') {
+      const it = SG.model.itemById(project, a.id);
+      const nm = it ? SG.model.itemName(project, it) : '[' + a.id + ']';
+      if (a.op === 'take') return 'забрать «' + nm + '» × ' + (a.value || 1);
+      if (a.op === 'set') return '«' + nm + '» = ' + (a.value || 0);
+      return 'выдать «' + nm + '» × ' + (a.value || 1);
+    }
+    if (a.t === 'flag') return 'признак ' + a.id + ' = ' + (a.value !== false ? 'да' : 'нет');
+    if (a.t === 'look') {
+      const slot = a.slot || 'portrait';
+      if (slot === 'detail') {
+        const det = ((project.character && project.character.details) || []).find(function (d) { return d.id === a.detail; });
+        const as2 = a.asset ? SG.model.assetById(project, a.asset) : null;
+        return 'деталь «' + (det ? det.label : (a.detail || '—')) + '» → ' + (as2 ? '«' + as2.name + '»' : 'без изображения');
+      }
+      const label = A.LOOK_LABELS[slot] || slot;
+      if (slot === 'name' || slot === 'role') return 'внешность: ' + label + ' = «' + (a.text || '—') + '»';
+      const as = a.asset ? SG.model.assetById(project, a.asset) : null;
+      return 'внешность: ' + label + ' → ' + (as ? '«' + as.name + '»' : 'без изображения');
+    }
+    if (a.t === 'goto') {
+      const s = SG.model.sceneById(project, a.id);
+      return 'переход → ' + (s ? '«' + s.title + '»' : '[' + (a.id || '—') + ']');
+    }
+    if (a.t === 'msg') {
+      const t = A.textOf(a, project);
+      return 'сообщение «' + (t || '—') + '»';
+    }
+    if (a.t === 'sound') {
+      const as = a.asset ? SG.model.assetById(project, a.asset) : null;
+      const vol = a.volume == null ? 1 : Number(a.volume);
+      return 'звук ' + (as ? '«' + as.name + '»' : '[—]') + (vol < 1 ? ' (' + Math.round(vol * 100) + '%)' : '');
+    }
+    if (a.t === 'end') return 'завершить игру';
+    return '—';
+  };
+
+  A.describeList = function (list, project) {
+    if (!list || !list.length) return 'нет';
+    return list.map(function (a) { return A.describe(a, project); }).join('; ');
+  };
+
+  SG.act = A;
+})();
+
+</script>
+<script>
+/* StoryGame Builder — игровой рантайм (без DOM) */
+(function () {
+  const SG = window.SG, U = SG.util;
+  const MAX_REDIRECT = 32;
+
+  function clampParam(p, v) {
+    if (!p) return v;
+    if (p.type === 'number') {
+      let n = U.num(v);
+      if (p.min != null && p.min !== '' && n < U.num(p.min)) n = U.num(p.min);
+      if (p.max != null && p.max !== '' && n > U.num(p.max)) n = U.num(p.max);
+      return n;
+    }
+    if (p.type === 'boolean') return v === true || v === 'true' || v === 1;
+    if (p.type === 'enum') {
+      const opts = p.options || [];
+      if (!opts.length) return v == null ? '' : String(v);
+      return opts.indexOf(v) >= 0 ? v : opts[0];
+    }
+    return v == null ? '' : String(v);
+  }
+
+  function Runtime(project, opts) {
+    opts = opts || {};
+    this.project = project;
+    this.sceneMap = {};
+    this.paramMap = {};
+    this.itemMap = {};
+    (project.scenes || []).forEach(function (s) { this.sceneMap[s.id] = s; }, this);
+    (project.params || []).forEach(function (p) { this.paramMap[p.id] = p; }, this);
+    (project.items || []).forEach(function (i) { this.itemMap[i.id] = i; }, this);
+    this.state = this.freshState();
+    if (opts.state) this.applyUserState(opts.state);
+    this.history = [];
+    this.log = [];
+    this.listeners = [];
+    this.ended = false;
+    this.current = null;
+    /* очереди для проигрывателя: сообщения и звуки, которые нужно показать/сыграть */
+    this.out = { messages: [], sounds: [] };
+  }
+  const R = Runtime.prototype;
+
+  R.freshState = function () {
+    /* look — внешность героя, переопределяемая в ходе игры:
+       { portrait, full, clothing, name, role }. Пустой объект = как в проекте. */
+    const st = { params: {}, items: {}, visited: {}, flags: {}, look: {}, scene: null };
+    (this.project.params || []).forEach(function (p) { st.params[p.id] = clampParam(p, p.initial); });
+    (this.project.items || []).forEach(function (i) { st.items[i.id] = U.num(i.initial); });
+    return st;
+  };
+
+  R.applyUserState = function (user) {
+    if (!user) return;
+    Object.assign(this.state.params, user.params || {});
+    Object.assign(this.state.items, user.items || {});
+    Object.assign(this.state.visited, user.visited || {});
+    Object.assign(this.state.flags, user.flags || {});
+  };
+
+  R.on = function (fn) {
+    this.listeners.push(fn);
+    const self = this;
+    return function () { self.listeners = self.listeners.filter(function (f) { return f !== fn; }); };
+  };
+  R.emit = function () {
+    this.listeners.forEach(function (f) { try { f(); } catch (e) { console.error(e); } });
+  };
+  R.note = function (level, msg) {
+    this.log.push({ level: level, msg: msg, t: Date.now() });
+    if (this.log.length > 600) this.log.shift();
+  };
+
+  R.scene = function (id) { return this.sceneMap[id] || null; };
+  R.paramById = function (id) { return this.paramMap[id] || null; };
+  R.itemById = function (id) { return this.itemMap[id] || null; };
+
+  /* Текущая внешность: свои значения из состояния, иначе — из проекта. */
+  R.lookOf = function () {
+    const ch = this.project.character || {};
+    const L = this.state.look || {};
+    const pick = function (key, fallback) {
+      return Object.prototype.hasOwnProperty.call(L, key) ? L[key] : (fallback == null ? null : fallback);
+    };
+    const details = {};
+    (ch.details || []).forEach(function (d) { details[d.id] = d.asset || null; });
+    const Ld = (L && L.details) || {};
+    Object.keys(Ld).forEach(function (k) { details[k] = Ld[k]; });
+    return {
+      name: pick('name', ch.name || ''),
+      role: pick('role', ch.role || ''),
+      portrait: pick('portrait', ch.portraitAsset),
+      full: pick('full', ch.fullAsset),
+      clothing: pick('clothing', ch.clothingAsset),
+      details: details
+    };
+  };
+
+  /* Детали персонажа: подписи и порядок берём из проекта. */
+  R.detailsList = function () {
+    const ch = this.project.character || {};
+    const cur = this.lookOf().details || {};
+    return (ch.details || []).map(function (d) {
+      return { id: d.id, label: d.label, asset: cur[d.id] || null };
+    });
+  };
+
+  /* Сменить часть внешности. value = null снимает изображение.
+     slot === 'detail' — конкретная деталь (второй аргумент — её id в key). */
+  R.setLook = function (slot, value, key) {
+    if (slot === 'detail') return this.setDetail(key, value);
+    if (!this.state.look) this.state.look = {};
+    this.state.look[slot] = value;
+    this.emit();
+  };
+
+  R.setDetail = function (id, value) {
+    if (!id) return;
+    if (!this.state.look) this.state.look = {};
+    if (!this.state.look.details) this.state.look.details = {};
+    this.state.look.details[id] = value;
+    this.emit();
+  };
+
+  R.resetLook = function () { this.state.look = {}; this.emit(); };
+
+  R.setParam = function (id, v) { this.state.params[id] = clampParam(this.paramMap[id], v); };
+  R.itemCount = function (id) { return U.num(this.state.items[id]); };
+  R.setItem = function (id, n) {
+    const it = this.itemMap[id];
+    let v = Math.max(0, U.num(n));
+    if (it && !it.stackable) v = v > 0 ? 1 : 0;
+    if (it && it.max != null && it.max !== '' && v > U.num(it.max)) v = U.num(it.max);
+    this.state.items[id] = v;
+  };
+  R.giveItem = function (id, n) {
+    const it = this.itemMap[id];
+    this.setItem(id, it && !it.stackable ? 1 : this.itemCount(id) + (U.num(n) || 1));
+  };
+  R.takeItem = function (id, n) {
+    const it = this.itemMap[id];
+    this.setItem(id, it && !it.stackable ? 0 : this.itemCount(id) - (U.num(n) || 1));
+  };
+
+  /* Сообщение для игрока: текст по языкам, показывает проигрыватель */
+  R.message = function (texts) {
+    this.out.messages.push({ texts: texts || {}, at: Date.now() });
+  };
+  R.drainMessages = function () {
+    const list = this.out.messages;
+    this.out.messages = [];
+    return list;
+  };
+  /* Короткий звук во время действия: файл и громкость 0…1 */
+  R.sound = function (assetId, volume) {
+    if (!assetId) return;
+    let v = volume == null ? 1 : Number(volume);
+    if (!isFinite(v)) v = 1;
+    this.out.sounds.push({ asset: assetId, volume: Math.max(0, Math.min(1, v)), at: Date.now() });
+  };
+  R.drainSounds = function () {
+    const list = this.out.sounds;
+    this.out.sounds = [];
+    return list;
+  };
+
+  R.reset = function (userState) {
+    this.out = { messages: [], sounds: [] };
+    this.state = this.freshState();
+    this.applyUserState(userState);
+    this.history = [];
+    this.log = [];
+    this.ended = false;
+    this.current = null;
+  };
+
+  R.start = function (sceneId) {
+    const id = sceneId || this.project.start;
+    if (!id) { this.note('error', 'Не задана начальная сцена'); this.emit(); return false; }
+    if (!this.sceneMap[id]) { this.note('error', 'Начальная сцена не найдена: ' + id); this.emit(); return false; }
+    this.ended = false;
+    this.history = [];
+    this.log = [];
+    this.out = { messages: [], sounds: [] };
+    this.note('info', 'Старт: ' + (this.sceneMap[id].title || id));
+    return this.enter(id, { via: 'start' });
+  };
+
+  R.enter = function (id, ctx) {
+    ctx = ctx || {};
+    const sc = this.sceneMap[id];
+    if (!sc) { this.note('error', 'Переход на несуществующую сцену: ' + id); this.emit(); return false; }
+    if (this._guard == null) this._guard = 0;
+    if (++this._guard > MAX_REDIRECT) {
+      this.note('error', 'Слишком много последовательных переходов — возможен цикл в действиях при входе');
+      this._guard = 0;
+      this.emit();
+      return false;
+    }
+    this.state.scene = id;
+    this.state.visited[id] = (this.state.visited[id] || 0) + 1;
+    this.current = sc;
+    this.history.push({ t: Date.now(), type: 'enter', scene: id, via: ctx.via || null });
+    this.note('info', 'Вход в сцену: ' + (sc.title || id));
+
+    const res = this.runActions(sc.entry && sc.entry.actions, 'вход в сцену');
+    if (res.end) {
+      this.ended = true;
+      this._guard = 0;
+      this.note('info', 'Игра завершена действием при входе');
+      this.emit();
+      return true;
+    }
+    if (res.goto && res.goto !== id) return this.enter(res.goto, { via: 'entry-action' });
+    if (res.goto === id) this.note('warn', 'Сцена перенаправляет сама на себя при входе — пропущено');
+    this._guard = 0;
+    this.emit();
+    return true;
+  };
+
+  R.runActions = function (list, source) {
+    const out = { goto: null, end: false };
+    (list || []).forEach(function (a) {
+      if (!a || !a.t) return;
+      if (a.t === 'goto') {
+        if (a.id) {
+          out.goto = a.id;
+          const s = this.sceneMap[a.id];
+          this.note('info', 'Действие: переход → ' + (s ? s.title : a.id));
+        }
+        return;
+      }
+      if (a.t === 'end') { out.end = true; this.note('info', 'Действие: завершение игры'); return; }
+      SG.act.apply(a, this);
+    }, this);
+    return out;
+  };
+
+  R.buttons = function (sc) {
+    sc = sc || this.current;
+    if (!sc) return [];
+    const self = this;
+    return (sc.buttons || []).map(function (b) {
+      const ok = SG.cond.evaluate(b.conditions, self.state, self.project);
+      const mode = b.visibility || 'always';
+      return {
+        btn: b, ok: ok,
+        visible: mode === 'conditional' ? ok : true,
+        enabled: mode === 'disabled' ? ok : true,
+        reason: b.reason || 'Условия не выполнены'
+      };
+    });
+  };
+
+  R.choose = function (btnId) {
+    const sc = this.current;
+    if (!sc) return { ok: false, msg: 'Нет активной сцены' };
+    const b = (sc.buttons || []).find(function (x) { return x.id === btnId; });
+    if (!b) return { ok: false, msg: 'Кнопка не найдена' };
+    const ok = SG.cond.evaluate(b.conditions, this.state, this.project);
+    const mode = b.visibility || 'always';
+    if (!ok && mode !== 'always') {
+      this.note('warn', 'Кнопка недоступна: «' + this.buttonLabel(b) + '» — ' + (b.reason || 'условия не выполнены'));
+      this.emit();
+      return { ok: false, msg: b.reason || 'Кнопка недоступна' };
+    }
+    if (this.ended) return { ok: false, msg: 'Игра уже завершена' };
+
+    this.history.push({ t: Date.now(), type: 'choice', scene: sc.id, button: b.id, text: b.text || '' });
+    this.note('info', 'Выбор: «' + this.buttonLabel(b) + '»');
+
+    const res = this.runActions(b.actions, 'кнопка');
+    if (res.end || b.action === 'end') {
+      this.ended = true;
+      this.note('info', 'Игра завершена');
+      this.emit();
+      return { ok: true };
+    }
+    const target = res.goto || b.target;
+    if (target) this.enter(target, { via: 'button:' + b.id });
+    else { this.note('warn', 'У кнопки «' + this.buttonLabel(b) + '» не задана сцена назначения'); this.emit(); }
+    return { ok: true };
+  };
+
+  R.buttonLabel = function (b) {
+    if (!b) return '';
+    const M = SG.model;
+    return M.buttonText(this.project, b, M.defaultLang(this.project)) || b.id;
+  };
+
+  R.videoEnded = function (videoIndex) {
+    const sc = this.current;
+    if (!sc) return;
+    const v = ((sc.media && sc.media.videos) || [])[videoIndex];
+    if (!v) return;
+    if (v.onEnd === 'goto' && v.target) {
+      this.note('info', 'Видео завершено → переход');
+      this.enter(v.target, { via: 'video' });
+    } else if (v.onEnd === 'end') {
+      this.ended = true;
+      this.note('info', 'Видео завершено → конец игры');
+      this.emit();
+    } else {
+      this.note('info', 'Видео завершено (остановка)');
+    }
+  };
+
+  R.snapshot = function () {
+    return { state: U.clone(this.state), history: U.clone(this.history), ended: this.ended, log: U.clone(this.log.slice(-100)) };
+  };
+
+  R.restore = function (snap) {
+    if (!snap) return false;
+    this.state = Object.assign(this.freshState(), snap.state || {});
+    this.state.params = Object.assign({}, (snap.state && snap.state.params) || {});
+    this.state.items = Object.assign({}, (snap.state && snap.state.items) || {});
+    this.state.visited = Object.assign({}, (snap.state && snap.state.visited) || {});
+    this.state.flags = Object.assign({}, (snap.state && snap.state.flags) || {});
+    this.state.look = Object.assign({}, (snap.state && snap.state.look) || {});
+    this.history = snap.history || [];
+    this.ended = !!snap.ended;
+    this.current = this.state.scene ? this.sceneMap[this.state.scene] : null;
+    this.emit();
+    return !!this.current;
+  };
+
+  SG.Runtime = Runtime;
+  SG.createRuntime = function (project, opts) { return new Runtime(project, opts); };
+})();
+
+</script>
+<script>
+/* StoryGame Builder — контейнер .storygame */
+(function () {
+  const SG = window.SG, U = SG.util;
+  const C = {};
+  const MAGIC = [0x53, 0x47, 0x46, 0x31];
+
+  C.EXT = '.storygame';
+  C.MIME = 'application/x-storygame';
+  /* максимальная версия формата, которую понимает эта сборка; конструктор пишет 1 */
+  C.MAX_FORMAT = 2;
+
+  function hasCompression() {
+    return typeof CompressionStream !== 'undefined' && typeof DecompressionStream !== 'undefined';
+  }
+  async function gzip(u8) {
+    const st = new Blob([u8]).stream().pipeThrough(new CompressionStream('gzip'));
+    return new Uint8Array(await new Response(st).arrayBuffer());
+  }
+  async function gunzip(u8) {
+    const st = new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return new Uint8Array(await new Response(st).arrayBuffer());
+  }
+  async function deriveKey(password, salt, iterations) {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: salt, iterations: iterations, hash: 'SHA-256' },
+      base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']
+    );
+  }
+
+  C.pack = async function (game, opts) {
+    opts = opts || {};
+    const header = {
+      format: 'storygame', formatVersion: 1, app: 'StoryGame Builder 1.0',
+      createdAt: U.nowIso(), encoding: 'json', encryption: null,
+      title: (game.meta && game.meta.title) || 'game'
+    };
+    let payload = new TextEncoder().encode(JSON.stringify(game));
+    if (opts.compress) {
+      if (!hasCompression()) throw new Error('Браузер не поддерживает сжатие (CompressionStream)');
+      payload = await gzip(payload);
+      header.encoding = 'gzip';
+    }
+    if (opts.password) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const iterations = 200000;
+      const key = await deriveKey(opts.password, salt, iterations);
+      const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, payload));
+      header.encryption = { alg: 'AES-GCM', kdf: 'PBKDF2-SHA256', iterations: iterations, salt: U.b64enc(salt), iv: U.b64enc(iv) };
+      payload = ct;
+    }
+    const hb = new TextEncoder().encode(JSON.stringify(header));
+    const out = new Uint8Array(4 + 4 + hb.length + payload.length);
+    out.set(MAGIC, 0);
+    new DataView(out.buffer).setUint32(4, hb.length, true);
+    out.set(hb, 8);
+    out.set(payload, 8 + hb.length);
+    return { bytes: out, header: header, blob: new Blob([out], { type: C.MIME }) };
+  };
+
+  C.unpack = async function (buffer, password) {
+    const u8 = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
+    if (u8.length < 12) throw new Error('Файл слишком мал или повреждён');
+    if (!(u8[0] === MAGIC[0] && u8[1] === MAGIC[1] && u8[2] === MAGIC[2] && u8[3] === MAGIC[3])) {
+      throw new Error('Это не файл .storygame (неверная сигнатура)');
+    }
+    const headerLen = new DataView(u8.buffer, u8.byteOffset).getUint32(4, true);
+    if (headerLen <= 0 || 8 + headerLen > u8.length) throw new Error('Повреждён заголовок контейнера');
+    let header;
+    try {
+      header = JSON.parse(new TextDecoder().decode(u8.subarray(8, 8 + headerLen)));
+    } catch (e) {
+      throw new Error('Повреждён заголовок контейнера: не читается JSON');
+    }
+    if (!header || header.format !== 'storygame') throw new Error('Заголовок не от формата storygame');
+    if (header.formatVersion && Number(header.formatVersion) > C.MAX_FORMAT) {
+      const err = new Error('Формат файла версии ' + header.formatVersion + ', эта версия плеера поддерживает до ' + C.MAX_FORMAT);
+      err.code = 'format-newer';
+      throw err;
+    }
+    let payload = u8.subarray(8 + headerLen);
+
+    if (header.encryption) {
+      if (!password) {
+        const err = new Error('Файл зашифрован, требуется пароль');
+        err.needPassword = true;
+        throw err;
+      }
+      const e = header.encryption;
+      const key = await deriveKey(password, U.b64dec(e.salt), e.iterations || 200000);
+      try {
+        payload = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: U.b64dec(e.iv) }, key, payload));
+      } catch (ex) {
+        const err = new Error('Неверный пароль или повреждённый файл');
+        err.needPassword = true;
+        err.wrongPassword = true;
+        throw err;
+      }
+    }
+    if (header.encoding === 'gzip') {
+      if (!hasCompression()) throw new Error('Браузер не поддерживает распаковку (DecompressionStream)');
+      payload = await gunzip(payload);
+    }
+    return { game: JSON.parse(new TextDecoder().decode(payload)), header: header };
+  };
+
+  /* заголовок без распаковки: имя игры и версия формата для предпросмотра */
+  C.headerOf = function (buffer) {
+    const u8 = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
+    if (!C.isContainer(u8)) return null;
+    const headerLen = new DataView(u8.buffer, u8.byteOffset).getUint32(4, true);
+    if (headerLen <= 0 || 8 + headerLen > u8.length) return null;
+    try { return JSON.parse(new TextDecoder().decode(u8.subarray(8, 8 + headerLen))); } catch (e) { return null; }
+  };
+
+  C.isContainer = function (u8) {
+    return !!u8 && u8.length > 9 && u8[0] === MAGIC[0] && u8[1] === MAGIC[1] && u8[2] === MAGIC[2] && u8[3] === MAGIC[3];
+  };
+
+  SG.container = C;
+})();
+
+</script>
+<script>
+/* StoryGame Builder — проигрыватель сцены */
+(function () {
+  const SG = window.SG, U = SG.util, M = SG.model;
+  const P = {};
+  const SETTINGS_KEY = 'sgb:player-settings';
+
+  function loadSettings() {
+    try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); } catch (e) { return {}; }
+  }
+  function saveSettings(s) { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch (e) { } }
+
+  P.create = function (opts) {
+    const project = opts.project;
+    const rt = opts.rt;
+    const ui = Object.assign(M.defaultUI(), project.ui || {});
+    const menuCfg = Object.assign(M.defaultMenu(), project.menu || {});
+    const panels = menuCfg.panels || {};
+    const state = {
+      root: opts.root, project: project, rt: rt, mode: opts.mode || 'play',
+      settings: loadSettings(),
+      savePrefix: 'sgb:save:' + (project.meta.id || 'game') + (opts.mode === 'test' ? ':test:' : ':'),
+      _lastScene: '__init__', overlay: null, userState: opts.userState || null,
+      animating: false, audio: [], videoWarned: false,
+      /* фоновый звук сцены: assetId — какой файл сейчас играет */
+      sceneAudio: { assetId: null, snd: null },
+      /* стартовый экран с кнопкой «Начать»: в тесте конструктора не мешает */
+      started: !(opts.startScreen !== false && opts.mode !== 'test' && menuCfg.start && menuCfg.start.enabled !== false)
+    };
+
+    function langCodes() { return M.langCodes(project); }
+    function currentLang() {
+      const l = state.settings.lang;
+      return (l && langCodes().indexOf(l) >= 0) ? l : M.defaultLang(project);
+    }
+    function L(node, field) { return M.localized(node, field, project, currentLang()); }
+
+    /* подпись интерфейса игры: перевод автора или значение по умолчанию */
+    function t(key) {
+      const vals = (menuCfg.labels || {})[key] || {};
+      const pick = function (code) {
+        const v = vals[code];
+        return v == null ? '' : String(v);
+      };
+      /* откат только на основной язык проекта и на встроенный русский вариант:
+         иначе однократно переведённая подпись показывалась бы всем языкам */
+      return pick(currentLang()) || pick(M.defaultLang(project)) || M.LABEL_DEFAULTS[key] || key;
+    }
+
+    /* строка меню от автора: новый формат — перевод по языкам, старый — просто текст */
+    function menuText(field) {
+      const v = menuCfg[field];
+      if (typeof v === 'string') return v;
+      return M.localized(menuCfg, field, project, currentLang());
+    }
+
+    state.root.innerHTML =
+      '<div class="pg">' +
+      '<header class="pg-head"><div class="pg-title"></div>' +
+      '<div class="pg-head-right"><select class="pg-lang" title="Язык"></select><div class="pg-menu"></div></div></header>' +
+      '<div class="pg-body">' +
+      '<main class="pg-main"><div class="pg-media"></div><div class="pg-text"></div><div class="pg-buttons"></div></main>' +
+      '<aside class="pg-side"><div class="pg-portrait"></div>' +
+      '<div class="pg-stats pg-panel" hidden><h4>Характеристики</h4><div class="list"></div></div>' +
+      '<div class="pg-inv pg-panel" hidden><h4>Инвентарь</h4><div class="list"></div></div></aside>' +
+      '</div>' +
+      '<div class="pg-start" hidden></div>' +
+      '<div class="pg-end" hidden><h2>Конец</h2><div class="pg-note pg-end-credit"></div>' +
+      '<div class="pg-end-btns"><button class="pg-restart">Начать заново</button><button class="pg-end-menu" hidden>В меню</button></div></div>' +
+      '</div>';
+
+    const el = {
+      pg: state.root.querySelector('.pg'),
+      title: state.root.querySelector('.pg-title'),
+      menu: state.root.querySelector('.pg-menu'),
+      lang: state.root.querySelector('.pg-lang'),
+      media: state.root.querySelector('.pg-media'),
+      text: state.root.querySelector('.pg-text'),
+      buttons: state.root.querySelector('.pg-buttons'),
+      portrait: state.root.querySelector('.pg-portrait'),
+      stats: state.root.querySelector('.pg-stats'),
+      statsList: state.root.querySelector('.pg-stats .list'),
+      inv: state.root.querySelector('.pg-inv'),
+      invList: state.root.querySelector('.pg-inv .list'),
+      end: state.root.querySelector('.pg-end'),
+      start: state.root.querySelector('.pg-start'),
+      body: state.root.querySelector('.pg-body')
+    };
+
+    /* контейнер для сообщений: живёт вне перерисовки сцены */
+    const msgsBox = document.createElement('div');
+    msgsBox.className = 'pg-msgs';
+    el.pg.appendChild(msgsBox);
+
+    function applyUi() {
+      const s = state.settings;
+      el.pg.dataset.theme = s.theme || ui.theme || 'dark';
+      el.pg.dataset.layout = ui.layout || 'side';
+      el.pg.style.setProperty('--p-size', (s.fontSize || ui.fontSize || 17) + 'px');
+      const f = ui.fontFamily;
+      el.pg.style.setProperty('--p-font', f === 'sans' ? 'system-ui, "Segoe UI", sans-serif'
+        : f === 'mono' ? 'ui-monospace, monospace' : 'Georgia, "Times New Roman", serif');
+      el.pg.style.setProperty('--p-accent', ui.accent || '#c8a24a');
+      el.buttons.className = 'pg-buttons' + (ui.buttonsStyle === 'inline' ? ' inline' : '');
+      el.pg.querySelector('.pg-end-credit').textContent = menuText('credits') || 'Инструмент для ваших игровых идей (с) 2026';
+      const stHead = el.stats.querySelector('h4');
+      if (stHead) stHead.textContent = t('statsTitle');
+      const invHead = el.inv.querySelector('h4');
+      if (invHead) invHead.textContent = t('invTitle');
+    }
+
+    /* ---------- медиа ---------- */
+    /* ---------- медиа сцены ----------
+       Перед перерисовкой старое медиа освобождается: у видео снимается src и вызывается load(),
+       картинки теряют ссылки. Иначе при переходах между сценами в памяти копятся все ролики игры. */
+    const VIDEO_OK = (function () {
+      try {
+        const v = document.createElement('video');
+        if (!v.canPlayType) return false;
+        return !!(v.canPlayType('video/mp4; codecs="avc1.42E01E"') ||
+          v.canPlayType('video/mp4') ||
+          v.canPlayType('video/webm; codecs="vp9"') ||
+          v.canPlayType('video/webm; codecs="vp8"'));
+      } catch (e) { return false; }
+    })();
+
+    function releaseMedia() {
+      const vids = el.media.querySelectorAll('video');
+      for (let i = 0; i < vids.length; i++) {
+        const v = vids[i];
+        try {
+          v.onended = null;
+          v.pause();
+          v.removeAttribute('src');
+          while (v.firstChild) v.removeChild(v.firstChild);
+          v.load();
+        } catch (e) { }
+        v.remove();
+      }
+      const imgs = el.media.querySelectorAll('img');
+      for (let i = 0; i < imgs.length; i++) {
+        imgs[i].removeAttribute('src');
+        imgs[i].remove();
+      }
+      el.media.innerHTML = '';
+      el.media.style.backgroundImage = '';
+      el.media.style.opacity = '';
+    }
+
+    function renderMedia(sc) {
+      releaseMedia();
+      el.media.className = 'pg-media';
+      const media = sc.media || {};
+      const bg = media.bg || {};
+      let has = false;
+
+      if (bg.asset) {
+        const a = M.assetById(project, bg.asset);
+        if (a && a.data) {
+          el.media.style.backgroundImage = 'url("' + a.data + '")';
+          el.media.style.backgroundSize = bg.fit === 'stretch' ? '100% 100%' : (bg.fit || 'cover');
+          el.media.style.backgroundPosition = 'center';
+          el.media.style.backgroundRepeat = 'no-repeat';
+          el.media.style.opacity = bg.opacity == null ? 1 : bg.opacity;
+          has = true;
+        }
+      }
+      (media.images || []).forEach(function (im) {
+        const a = M.assetById(project, im.asset);
+        if (!a || !a.data) return;
+        const img = document.createElement('img');
+        img.className = 'overlay';
+        img.src = a.data;
+        img.alt = '';
+        img.style.left = (im.x == null ? 50 : im.x) + '%';
+        img.style.top = (im.y == null ? 50 : im.y) + '%';
+        img.style.width = (im.w == null ? 40 : im.w) + '%';
+        img.style.objectFit = im.fit || 'contain';
+        el.media.appendChild(img);
+        has = true;
+      });
+      (media.videos || []).forEach(function (v, idx) {
+        const a = M.assetById(project, v.asset);
+        if (!a || !a.data) return;
+
+        function showFallback(reason) {
+          if (v.fallback) {
+            const fa = M.assetById(project, v.fallback);
+            if (fa && fa.data) {
+              const img = document.createElement('img');
+              img.className = 'overlay';
+              img.src = fa.data;
+              img.alt = '';
+              img.style.left = (v.x == null ? 50 : v.x) + '%';
+              img.style.top = (v.y == null ? 50 : v.y) + '%';
+              img.style.width = (v.w == null ? 80 : v.w) + '%';
+              img.style.objectFit = 'contain';
+              el.media.appendChild(img);
+            }
+          }
+          if (!state.videoWarned) {
+            state.videoWarned = true;
+            showMessage({ ru: 'Браузер не может воспроизвести видео (' + (reason || 'кодек не поддерживается') + ') — ' +
+              (v.fallback ? 'показано резервное изображение' : 'видео пропущено') });
+          }
+        }
+
+        if (!VIDEO_OK) { showFallback('нет поддержки видео'); has = true; return; }
+
+        const vid = document.createElement('video');
+        vid.src = a.data;
+        vid.loop = !!v.loop;
+        vid.muted = !!v.muted;
+        vid.playsInline = true;
+        vid.setAttribute('playsinline', '');
+        vid.style.left = (v.x == null ? 50 : v.x) + '%';
+        vid.style.top = (v.y == null ? 50 : v.y) + '%';
+        vid.style.width = (v.w == null ? 80 : v.w) + '%';
+        vid.addEventListener('error', function () {
+          try { vid.pause(); vid.removeAttribute('src'); vid.load(); } catch (e) { }
+          vid.remove();
+          showFallback('файл не открылся');
+        });
+        vid.addEventListener('ended', function () { if (!v.loop) rt.videoEnded(idx); });
+        el.media.appendChild(vid);
+        if (v.autoplay !== false) {
+          const pr = vid.play();
+          if (pr && pr.catch) pr.catch(function () {
+            /* автозапуск со звуком браузер может запретить — даём кнопку */
+            if (el.media.querySelector('.pg-video-play')) return;
+            const btn = document.createElement('button');
+            btn.className = 'pg-video-play';
+            btn.textContent = '▶ Воспроизвести видео';
+            btn.onclick = function () { vid.play(); btn.remove(); };
+            el.media.appendChild(btn);
+          });
+        }
+        has = true;
+      });
+      el.media.style.display = has ? '' : 'none';
+    }
+
+    /* ---------- боковые панели ---------- */
+    function renderStats() {
+      if (ui.showStats === false) { el.stats.hidden = true; return; }
+      const params = (project.params || []).filter(function (p) { return p.visible !== false; });
+      if (!params.length) { el.stats.hidden = true; return; }
+      el.stats.hidden = false;
+      el.statsList.innerHTML = params.map(function (p) {
+        const v = rt.state.params[p.id];
+        if (p.type === 'boolean') {
+          return '<div class="pg-stat"><span class="nm">' + U.esc(p.name) + '</span><span class="vl">' + (v ? 'да' : 'нет') + '</span></div>';
+        }
+        if (p.type === 'number' && p.widget === 'bar') {
+          const min = p.min == null ? 0 : U.num(p.min);
+          const max = p.max == null ? Math.max(10, U.num(v)) : U.num(p.max);
+          const pct = max > min ? Math.max(0, Math.min(100, (U.num(v) - min) / (max - min) * 100)) : 0;
+          return '<div class="pg-stat"><div style="flex:1"><div class="nm">' + U.esc(p.name) + '</div>' +
+            '<div class="pg-bar"><i style="width:' + pct.toFixed(0) + '%"></i></div></div>' +
+            '<div class="vl">' + U.esc(v) + '</div></div>';
+        }
+        return '<div class="pg-stat"><span class="nm">' + U.esc(p.name) + '</span><span class="vl">' + U.esc(v) + '</span></div>';
+      }).join('');
+    }
+
+    function invItems(category) {
+      return (project.items || []).filter(function (i) {
+        return i.visible !== false && i.category === (category || 'item') && U.num(rt.state.items[i.id]) > 0;
+      });
+    }
+
+    function renderInventory() {
+      if (ui.showInventory === false) { el.inv.hidden = true; return; }
+      const items = invItems('item');
+      el.inv.hidden = false;
+      if (!items.length) { el.invList.innerHTML = '<div class="pg-note">пусто</div>'; return; }
+      el.invList.innerHTML = items.map(function (i) {
+        const a = i.icon ? M.assetById(project, i.icon) : null;
+        const cnt = U.num(rt.state.items[i.id]);
+        return '<div class="pg-inv-item" title="' + U.esc(M.itemDesc(project, i, currentLang())) + '">' +
+          (a && a.data ? '<img src="' + a.data + '">' : '') +
+          '<span>' + U.esc(M.itemName(project, i, currentLang())) + '</span>' +
+          '<span class="cnt">' + (i.stackable && cnt > 1 ? '×' + cnt : '') + '</span></div>';
+      }).join('');
+    }
+
+    function renderPortrait() {
+      if (ui.showPortrait === false) { el.portrait.innerHTML = ''; return; }
+      const look = rt.lookOf();
+      const portrait = look.portrait || ui.portraitAsset;
+      const a = portrait ? M.assetById(project, portrait) : null;
+      el.portrait.innerHTML = '<div class="pg-panel pg-portrait-box">' +
+        (a && a.data ? '<img src="' + a.data + '" alt="' + U.esc(a.name || '') + '" class="zoomable"' +
+            ' data-zoom="' + U.esc(portrait) + '" data-zoom-label="' + U.esc(a.name || '') + '" title="Открыть в полном размере">'
+                     : U.imgPlaceholder('Портрет', 'pg-img-empty')) +
+        '</div>';
+      const pimg = el.portrait.querySelector('img[data-zoom]');
+      if (pimg) pimg.onclick = function () { openZoom(pimg.getAttribute('data-zoom'), pimg.getAttribute('data-zoom-label')); };
+    }
+
+    /* место под изображение с подписью: картинка или заглушка */
+    function lookBox(assetId, label, cls) {
+      const a = assetId ? M.assetById(project, assetId) : null;
+      return '<div class="pg-char-slot">' +
+        (a && a.data
+          ? '<img class="' + cls + '" src="' + a.data + '" alt="' + U.esc(a.name || label) + '"' +
+            ' data-zoom="' + U.esc(assetId) + '" data-zoom-label="' + U.esc(label) + '" title="Открыть в полном размере">'
+          : U.imgPlaceholder(label, 'pg-img-empty ' + cls)) +
+        '<div class="pg-char-slot-cap">' + U.esc(label) + '</div></div>';
+    }
+
+    function toast(msg, kind) {
+      if (SG.ui && SG.ui.toast) SG.ui.toast(msg, kind);
+      else console.log(msg);
+    }
+
+    function closeOverlay() { if (state.overlay) { state.overlay.remove(); state.overlay = null; } }
+
+    /* картинка на весь экран: клик по любому изображению в панели */
+    function openZoom(assetId, label) {
+      const a = assetId ? M.assetById(project, assetId) : null;
+      if (!a || !a.data) return;
+      if (el.pg.querySelector('.pg-zoom')) el.pg.querySelector('.pg-zoom').remove();
+      const back = document.createElement('div');
+      back.className = 'pg-zoom';
+      const cap = label || a.name || '';
+      back.innerHTML = '<figure><img src="' + a.data + '" alt="' + U.esc(cap) + '">' +
+        (cap ? '<figcaption>' + U.esc(cap) + '</figcaption>' : '') + '</figure>';
+      const close = function () {
+        back.remove();
+        document.removeEventListener('keydown', onKey);
+      };
+      function onKey(e) { if (e.key === 'Escape') close(); }
+      back.addEventListener('click', close);
+      document.addEventListener('keydown', onKey);
+      el.pg.appendChild(back);
+    }
+
+    function openOverlay(html, cls) {
+      closeOverlay();
+      const back = document.createElement('div');
+      back.className = 'pg-overlay';
+      back.innerHTML = '<div class="pg-dialog' + (cls ? ' ' + cls : '') + '">' + html + '</div>';
+      back.addEventListener('click', function (e) {
+        const z = e.target.closest('[data-zoom]');
+        if (z) { openZoom(z.getAttribute('data-zoom'), z.getAttribute('data-zoom-label') || ''); return; }
+        if (e.target === back || e.target.hasAttribute('data-close')) closeOverlay();
+      });
+      el.pg.appendChild(back);
+      state.overlay = back;
+      return back;
+    }
+
+    /* ---------- панели меню ---------- */
+    function openCharacter() {
+      const ch = project.character || {};
+      const look = rt.lookOf();
+      let html = '<h3>' + U.esc(look.name || 'Персонаж') + (look.role ? ' <span class="pg-tag">' + U.esc(look.role) + '</span>' : '') + '</h3>';
+      /* лицо · образ · одежда — одной строкой слева направо, инвентарь — под ними */
+      html += '<div class="pg-char">';
+      html += '<div class="pg-char-media">' +
+        lookBox(look.portrait, t('charFace'), 'pg-char-portrait') +
+        lookBox(look.full, t('charFull'), 'pg-char-full') +
+        lookBox(look.clothing, t('charClothing'), 'pg-char-clothing') +
+        ((ch.images || []).length ? '<div class="pg-char-gallery">' + (ch.images || []).map(function (im) {
+          const a = M.assetById(project, im.asset);
+          return a && a.data
+            ? '<img src="' + a.data + '" title="' + U.esc(a.name) + '" data-zoom="' + U.esc(im.asset) + '" data-zoom-label="' + U.esc(a.name || '') + '">'
+            : '';
+        }).join('') + '</div>' : '') +
+        '</div>';
+      if (ui.showInventory !== false) {
+        const inv = invItems('item');
+        html += '<div class="pg-char-inv"><span class="cap">' + U.esc(t('invTitle')) + '</span>' +
+          (inv.length ? inv.map(function (i) {
+            const a = i.icon ? M.assetById(project, i.icon) : null;
+            const cnt = U.num(rt.state.items[i.id]);
+            return '<span class="pg-inv-chip" title="' + U.esc(M.itemDesc(project, i, currentLang())) + '">' +
+              (a && a.data ? '<img src="' + a.data + '">' : '') +
+              '<span>' + U.esc(M.itemName(project, i, currentLang())) + '</span>' +
+              (i.stackable && cnt > 1 ? '<span class="n">×' + cnt + '</span>' : '') + '</span>';
+          }).join('') : '<span class="pg-note">пусто</span>') + '</div>';
+      }
+      html += '<div class="pg-char-info">' + (ch.description ? SG.richtext.render(ch.description) : '<span class="pg-note">описание не задано</span>');
+      const own = invItems('skill').concat(invItems('status'));
+      if (own.length) {
+        html += '<div class="pg-sub">Навыки и состояния</div>' + own.map(function (i) {
+          return '<div class="pg-attr-row"><span>' + U.esc(M.itemName(project, i, currentLang())) + '</span><span class="pg-attr-val">' + U.num(rt.state.items[i.id]) + '</span></div>';
+        }).join('');
+      }
+      html += '</div></div>' +
+        '<div style="margin-top:10px;text-align:right"><button data-close>' + U.esc(t('close')) + '</button></div>';
+      openOverlay(html, 'wide');
+    }
+
+    function openDetails() {
+      /* автор выключил детали — окно не открываем даже из сохранённой сессии */
+      if ((project.character || {}).detailsEnabled === false) return;
+      const list = rt.detailsList();
+      let html = '<h3>' + U.esc(t('detailsTitle')) + '</h3>';
+      if (!list.length) html += '<div class="pg-note">' + U.esc(t('detailsEmpty')) + '</div>';
+      else {
+        html += '<div class="pg-details">' + list.map(function (d) {
+          const a = d.asset ? M.assetById(project, d.asset) : null;
+          return '<figure class="pg-detail' + (a && a.data ? ' zoomable' : '') + '"' +
+            (a && a.data ? ' data-zoom="' + U.esc(d.asset) + '" data-zoom-label="' + U.esc(d.label) + '" title="Открыть в полном размере"' : '') + '>' +
+            (a && a.data ? '<img src="' + a.data + '" alt="' + U.esc(d.label) + '">'
+                         : U.imgPlaceholder(d.label, 'pg-img-empty')) +
+            '<figcaption>' + U.esc(d.label) + '</figcaption></figure>';
+        }).join('') + '</div>';
+      }
+      html += '<div style="margin-top:10px;text-align:right"><button data-close>' + U.esc(t('close')) + '</button></div>';
+      openOverlay(html, 'wide');
+    }
+
+    function openJournal() {
+      const entries = rt.history.slice().reverse();
+      let html = '<h3>' + U.esc(t('journalTitle')) + '</h3>';
+      if (!entries.length) html += '<div class="pg-note">Записей пока нет.</div>';
+      else {
+        html += '<div class="pg-journal">';
+        entries.forEach(function (h) {
+          const sc = M.sceneById(project, h.scene);
+          if (h.type === 'choice') {
+            if (menuCfg.journalIncludeChoices === false) return;
+            const btn = sc ? (sc.buttons || []).find(function (b) { return b.id === h.button; }) : null;
+            const text = btn ? (M.buttonText(project, btn, currentLang()) || btn.id) : (h.text || '');
+            html += '<div class="pg-journal-row choice"><span class="ic">→</span><span>' + U.esc(text) + '</span></div>';
+          } else {
+            html += '<div class="pg-journal-row scene"><span class="ic">◆</span><span>' + U.esc(sc ? sc.title : h.scene) + '</span></div>';
+            if (h.via && h.via !== 'start' && h.via.indexOf('button:') !== 0) {
+              html += '<div class="pg-journal-row note"><span class="ic"></span><span class="pg-note">' + U.esc(h.via) + '</span></div>';
+            }
+          }
+        });
+        html += '</div>';
+      }
+      html += '<div style="margin-top:10px;text-align:right"><button data-close>' + U.esc(t('close')) + '</button></div>';
+      openOverlay(html, 'wide');
+    }
+
+    function openAttributes() {
+      let html = '<h3>' + U.esc(t('attrsTitle')) + '</h3>';
+      const cats = M.ITEM_CATEGORIES.filter(function (c) { return c.id !== 'item'; });
+      let any = false;
+      cats.forEach(function (cat) {
+        const list = (project.items || []).filter(function (i) { return i.visible !== false && i.category === cat.id; });
+        if (!list.length) return;
+        any = true;
+        html += '<div class="pg-sub">' + U.esc(cat.label) + '</div>';
+        list.forEach(function (i) {
+          const cnt = U.num(rt.state.items[i.id]);
+          const icon = i.icon ? M.assetById(project, i.icon) : null;
+          html += '<div class="pg-attr-row' + (cnt > 0 ? ' got' : '') + '">' +
+            (icon && icon.data ? '<img src="' + icon.data + '">' : '<span class="dotmark">' + (cnt > 0 ? '●' : '○') + '</span>') +
+            '<span class="pg-attr-name">' + U.esc(M.itemName(project, i, currentLang())) + '</span>' +
+            '<span class="pg-attr-val">' + (i.stackable && cnt > 1 ? '×' + cnt : (cnt > 0 ? 'есть' : '—')) + '</span>' +
+            (M.itemDesc(project, i, currentLang()) ? '<span class="pg-attr-desc">' + U.esc(M.itemDesc(project, i, currentLang())) + '</span>' : '') +
+            '</div>';
+        });
+      });
+      if (!any) html += '<div class="pg-note">' + U.esc(t('attrsEmpty')) + '</div>';
+      html += '<div style="margin-top:10px;text-align:right"><button data-close>' + U.esc(t('close')) + '</button></div>';
+      openOverlay(html);
+    }
+
+    /* ---------- сохранения ----------
+       Запись: { kind: 'storygame-save', version, savedAt, gameId, gameTitle, formatVersion, app, state }.
+       Игра и версия формата пишутся вместе с прохождением: по ним видно, что слот от другой игры. */
+    const SAVE_KIND = 'storygame-save';
+    const SAVE_VERSION = 'savesave-2';
+
+    function slotKey(n) { return state.savePrefix + n; }
+    function autoKey() { return state.savePrefix + 'auto'; }
+    function readSlot(n) { try { return JSON.parse(localStorage.getItem(slotKey(n)) || 'null'); } catch (e) { return null; } }
+    function readAuto() { try { return JSON.parse(localStorage.getItem(autoKey()) || 'null'); } catch (e) { return null; } }
+
+    function makeSave() {
+      return {
+        kind: SAVE_KIND, savesave: SAVE_VERSION,
+        savedAt: U.nowIso(),
+        gameId: project.meta.id || '',
+        gameTitle: project.meta.title || '',
+        formatVersion: (SG.container && SG.container.MAX_FORMAT) || 2,
+        app: (SG.VERSION || '') + (SG.BUILD ? '/' + SG.BUILD : ''),
+        state: rt.snapshot()
+      };
+    }
+
+    /* почему сохранение нельзя грузить как есть; null — всё в порядке */
+    function saveProblem(d) {
+      if (!d || !d.state) return 'Сохранение повреждено';
+      if (d.kind && d.kind !== SAVE_KIND) return 'Файл не похож на сохранение StoryGame';
+      if (d.gameId && project.meta.id && d.gameId !== project.meta.id) {
+        return 'Сохранение от другой игры' + (d.gameTitle ? ' — «' + d.gameTitle + '»' : '');
+      }
+      if (d.formatVersion && Number(d.formatVersion) > ((SG.container && SG.container.MAX_FORMAT) || 2)) {
+        return 'Сохранение создано в более новой версии формата (' + d.formatVersion + ')';
+      }
+      const st = d.state.state || {};
+      if (st.scene && !M.sceneById(project, st.scene)) {
+        return 'Сохранение несовместимо с этой версией игры: сцены «' + st.scene + '» больше нет';
+      }
+      return null;
+    }
+
+    function slotImg(n) {
+      const d = n === 'auto' ? readAuto() : readSlot(n);
+      if (!d) return null;
+      const st = d.state && d.state.state ? d.state.state : {};
+      return M.sceneById(project, st.scene);
+    }
+
+    function slotLabel(d) {
+      if (!d) return '';
+      const st = d.state && d.state.state ? d.state.state : {};
+      const sc = M.sceneById(project, st.scene);
+      return U.fmtDate(d.savedAt) + (sc ? ' · ' + sc.title : '') + (d.gameTitle && d.gameId !== project.meta.id ? ' · ' + d.gameTitle : '');
+    }
+
+    function writeAuto() {
+      if (state.settings.autosave === false || !state.started || state.mode === 'test') return;
+      try { localStorage.setItem(autoKey(), JSON.stringify(makeSave())); } catch (e) { }
+    }
+
+    function downloadSave() {
+      const data = JSON.stringify(makeSave(), null, 2);
+      const name = U.slug(project.meta.title) + '-save-' + U.nowIso().slice(0, 19).replace(/[:T]/g, '-') + '.storysave';
+      try {
+        const blob = new Blob([data], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+        toast('Файл сохранения: ' + name, 'ok');
+      } catch (e) {
+        toast('Не удалось выгрузить сохранение: ' + e.message, 'err');
+      }
+    }
+
+    function openSlots(mode, opts) {
+      opts = opts || {};
+      const count = ui.slots || 3;
+      const pending = opts.pending || null;      /* слот, который ждёт подтверждения перезаписи */
+      const force = opts.force || null;          /* слот, который грузим несмотря на предупреждение */
+      let html = '<h3>' + U.esc(mode === 'save' ? t('saveTitle') : t('loadTitle')) + '</h3>';
+
+      if (pending) {
+        const d = readSlot(pending);
+        html += '<div class="pg-warn"><b>Перезаписать слот ' + pending + '?</b><br>' +
+          'Там уже есть сохранение: ' + U.esc(slotLabel(d)) + '. Прежнее прохождение пропадёт.</div>';
+      }
+      if (opts.error) html += '<div class="pg-warn">' + U.esc(opts.error) + '</div>';
+      if (force) {
+        const d = readSlot(force);
+        html += '<div class="pg-warn"><b>Загрузить всё равно?</b><br>' + U.esc(saveProblem(d) || '') +
+          '</div>';
+      }
+
+      if (mode === 'load') {
+        const a = readAuto();
+        if (a) {
+          html += '<div class="pg-slot auto"><div class="info"><b>Автосохранение</b>' + U.esc(slotLabel(a)) + '</div>' +
+            '<button data-slot="auto">' + U.esc(t('load')) + '</button></div>';
+        }
+      }
+
+      for (let i = 1; i <= count; i++) {
+        const d = readSlot(i);
+        const bad = d ? saveProblem(d) : null;
+        html += '<div class="pg-slot' + (bad ? ' bad' : '') + '"><div class="info"><b>Слот ' + i + '</b>' +
+          (d ? U.esc(slotLabel(d)) : U.esc(t('slotEmpty'))) +
+          (bad ? '<div class="pg-slot-warn">' + U.esc(bad) + '</div>' : '') + '</div>' +
+          '<button data-slot="' + i + '"' + (mode === 'save' && d ? ' data-overwrite="1"' : '') + '>' +
+          U.esc(mode === 'save' ? t('save') : t('load')) + '</button></div>';
+      }
+
+      if (pending) {
+        html += '<div class="pg-row"><button data-do="overwrite">Перезаписать</button>' +
+          '<button data-cancel>Отмена</button></div>';
+      } else if (force) {
+        html += '<div class="pg-row"><button data-do="load-anyway">Загрузить всё равно</button>' +
+          '<button data-cancel>Отмена</button></div>';
+      }
+
+      html += '<div class="pg-row pg-slot-tools">' +
+        '<button data-do="export">Сохранить в файл</button>' +
+        '<button data-do="import">Загрузить из файла</button></div>';
+
+      html += '<div class="pg-note">Сохранения хранятся в браузере (localStorage) и пропадают при очистке данных сайта. ' +
+        'Файл сохранения — переносная копия.</div>' +
+        '<div style="margin-top:10px;text-align:right"><button data-close>' + U.esc(t('close')) + '</button></div>';
+
+      const back = openOverlay(html);
+
+      function writeSlot(n) {
+        try {
+          localStorage.setItem(slotKey(n), JSON.stringify(makeSave()));
+          toast('Сохранено в слот ' + n, 'ok');
+          return null;
+        } catch (err) { return 'Не удалось сохранить: ' + err.message; }
+      }
+
+      function loadRecord(d) {
+        const bad = saveProblem(d);
+        if (bad) return bad;
+        try {
+          rt.restore(d.state);
+        } catch (err) {
+          return 'Сохранение несовместимо с текущей версией игры: ' + err.message;
+        }
+        state.started = true;
+        closeOverlay();
+        sync(true);
+        return null;
+      }
+
+      back.addEventListener('click', function (e) {
+        if (e.target.hasAttribute('data-cancel')) { openSlots(mode); return; }
+        const act = e.target.getAttribute('data-do');
+
+        if (act === 'overwrite' && pending) {
+          const err = writeSlot(pending);
+          openSlots('save', err ? { error: err } : {});
+          return;
+        }
+        if (act === 'load-anyway' && force) {
+          const d = readSlot(force);
+          if (!d) { openSlots('load', { error: 'Слот пуст' }); return; }
+          try { rt.restore(d.state); } catch (err) { openSlots('load', { error: 'Не удалось загрузить: ' + err.message }); return; }
+          state.started = true;
+          closeOverlay();
+          sync(true);
+          return;
+        }
+        if (act === 'export') { downloadSave(); return; }
+        if (act === 'import') {
+          const inp = document.createElement('input');
+          inp.type = 'file';
+          inp.accept = '.storysave,.json,application/json';
+          inp.style.display = 'none';
+          document.body.appendChild(inp);
+          inp.onchange = function () {
+            const f = inp.files[0];
+            inp.remove();
+            if (!f) return;
+            U.readFile(f, 'text').then(function (txt) {
+              let d = null;
+              try { d = JSON.parse(txt); } catch (er) { d = null; }
+              if (!d || !d.state) { openSlots(mode, { error: 'Файл не является сохранением StoryGame' }); return; }
+              const bad = saveProblem(d);
+              if (bad) { openSlots(mode, { error: bad }); return; }
+              try { rt.restore(d.state); } catch (er) { openSlots(mode, { error: 'Не удалось загрузить: ' + er.message }); return; }
+              state.started = true;
+              closeOverlay();
+              sync(true);
+              toast('Сохранение загружено из файла', 'ok');
+            }).catch(function (er) {
+              openSlots(mode, { error: 'Не удалось прочитать файл: ' + er.message });
+            });
+          };
+          inp.click();
+          return;
+        }
+
+        const slot = e.target.getAttribute('data-slot');
+        if (!slot) return;
+
+        if (mode === 'save') {
+          if (slot === 'auto') return;
+          const n = Number(slot);
+          if (readSlot(n) && !e.target.hasAttribute('data-overwrite-off')) {
+            openSlots('save', { pending: n });
+            return;
+          }
+          const err = writeSlot(n);
+          openSlots('save', err ? { error: err } : {});
+          return;
+        }
+
+        const d = slot === 'auto' ? readAuto() : readSlot(Number(slot));
+        if (!d) { openSlots('load', { error: 'Слот пуст' }); return; }
+        const bad = saveProblem(d);
+        if (bad) { openSlots('load', { force: slot === 'auto' ? null : Number(slot), error: bad }); return; }
+        const err = loadRecord(d);
+        if (err) openSlots('load', { error: err });
+      });
+    }
+
+    function openSettings() {
+      const s = state.settings;
+      const back = openOverlay(
+        '<h3>' + U.esc(t('settingsTitle')) + '</h3>' +
+        '<div class="field" style="margin-bottom:10px"><label>' + U.esc(t('fontSize')) + '</label>' +
+        '<input type="range" min="13" max="26" id="pg-size" value="' + (s.fontSize || ui.fontSize || 17) + '"></div>' +
+        '<div class="field" style="margin-bottom:10px"><label>' + U.esc(t('theme')) + '</label>' +
+        '<select id="pg-theme"><option value="dark"' + ((s.theme || ui.theme) !== 'light' ? ' selected' : '') + '>' + U.esc(t('themeDark')) + '</option>' +
+        '<option value="light"' + ((s.theme || ui.theme) === 'light' ? ' selected' : '') + '>' + U.esc(t('themeLight')) + '</option></select></div>' +
+        '<div class="field" style="margin-bottom:10px"><label class="pg-check"><input type="checkbox" id="pg-auto"' +
+          (state.settings.autosave === false ? '' : ' checked') + '> Автосохранение при переходе между сценами</label></div>' +
+        (langCodes().length > 1 ? '<div class="field" style="margin-bottom:10px"><label>' + U.esc(t('language')) + '</label>' +
+          '<select id="pg-lang">' + M.langList(project).map(function (l) {
+            return '<option value="' + l.code + '"' + (l.code === currentLang() ? ' selected' : '') + '>' + U.esc(l.name) + '</option>';
+          }).join('') + '</select></div>' : '') +
+        '<div style="margin-top:10px;text-align:right"><button data-close>' + U.esc(t('done')) + '</button></div>'
+      );
+      const sizeInput = back.querySelector('#pg-size');
+      const themeInput = back.querySelector('#pg-theme');
+      const langInput = back.querySelector('#pg-lang');
+      sizeInput.addEventListener('input', function () {
+        state.settings.fontSize = Number(sizeInput.value);
+        saveSettings(state.settings);
+        applyUi();
+      });
+      themeInput.addEventListener('change', function () {
+        state.settings.theme = themeInput.value;
+        saveSettings(state.settings);
+        applyUi();
+      });
+      const autoInput = back.querySelector('#pg-auto');
+      if (autoInput) autoInput.addEventListener('change', function () {
+        state.settings.autosave = !!autoInput.checked;
+        saveSettings(state.settings);
+        if (!autoInput.checked) { try { localStorage.removeItem(autoKey()); } catch (e) { } }
+      });
+      if (langInput) langInput.addEventListener('change', function () {
+        state.settings.lang = langInput.value;
+        saveSettings(state.settings);
+        closeOverlay();
+        sync(true);
+      });
+    }
+
+    /* ---------- стартовый экран ---------- */
+    function hasSaves() {
+      const n = U.num(ui.slots) || 3;
+      for (let i = 1; i <= n; i++) {
+        try { if (localStorage.getItem(slotKey(i))) return true; } catch (e) { }
+      }
+      return false;
+    }
+
+    function safeUrl(u) {
+      const v = String(u || '').trim();
+      return /^https?:\/\/[^\s]+$/i.test(v) ? v : '';
+    }
+
+    function linkButtons() {
+      return (menuCfg.links || []).map(function (l) {
+        const href = safeUrl(l.url);
+        if (!href) return '';
+        const cls = l.kind === 'patreon' ? 'pg-start-link patreon' : 'pg-start-link';
+        return '<a class="' + cls + '" href="' + U.esc(href) + '" target="_blank" rel="noopener noreferrer">' +
+          U.esc(l.label || 'Ссылка') + '</a>';
+      }).join('');
+    }
+
+    function renderStart() {
+      const st = menuCfg.start || {};
+      const title = ui.showTitle === false ? '' : (project.meta.title || 'Игра');
+      let html = '<div class="pg-start-inner">';
+      if (title) html += '<h1 class="pg-start-title">' + U.esc(title) + '</h1>';
+      const sub = menuText('subtitle');
+      if (sub) html += '<div class="pg-start-sub">' + U.esc(sub) + '</div>';
+      /* описание игры: текст в разметке автора + картинка, если она выбрана */
+      const about = String(project.meta.description || '').trim();
+      const aboutImg = project.meta.descriptionAsset ? M.assetById(project, project.meta.descriptionAsset) : null;
+      const hasAboutImg = !!(aboutImg && aboutImg.data);
+      if (about || hasAboutImg) {
+        html += '<div class="pg-start-about">' +
+          (hasAboutImg ? '<img src="' + aboutImg.data + '" class="zoomable" alt="' + U.esc(aboutImg.name || '') + '"' +
+            ' data-zoom="' + U.esc(project.meta.descriptionAsset) + '" data-zoom-label="' + U.esc(aboutImg.name || '') + '"' +
+            ' title="Открыть в полном размере">' : '') +
+          (about ? '<div class="pg-start-desc">' + SG.richtext.render(about) + '</div>' : '') +
+          '</div>';
+      }
+      html += '<div class="pg-start-btns">';
+      html += '<button class="pg-start-go" data-s="start">' + U.esc(t('start')) + '</button>';
+      if (st.showContinue !== false && hasSaves()) html += '<button data-s="continue">' + U.esc(t('continue')) + '</button>';
+      if (st.showSettings !== false) html += '<button data-s="settings">' + U.esc(t('settings')) + '</button>';
+      html += '</div>';
+      const links = linkButtons();
+      if (links) html += '<div class="pg-start-links">' + links + '</div>';
+      const credits = menuText('credits');
+      if (st.showCredits !== false && credits) {
+        html += '<div class="pg-start-credit">' + U.esc(credits) + '</div>';
+      }
+      html += '</div>';
+      el.start.innerHTML = html;
+
+      const aboutPic = el.start.querySelector('.pg-start-about img[data-zoom]');
+      if (aboutPic) aboutPic.onclick = function () { openZoom(aboutPic.getAttribute('data-zoom'), aboutPic.getAttribute('data-zoom-label') || ''); };
+      el.start.querySelector('[data-s="start"]').onclick = function () { begin(); };
+      const cont = el.start.querySelector('[data-s="continue"]');
+      if (cont) cont.onclick = function () { openSlots('load'); };
+      const set = el.start.querySelector('[data-s="settings"]');
+      if (set) set.onclick = function () { openSettings(); };
+    }
+
+    function begin() {
+      state.started = true;
+      state._lastScene = '__init__';
+      el.pg.classList.remove('at-start');
+      el.start.hidden = true;
+      if (!rt.state.scene) rt.start(project.start);
+      sync(true);
+    }
+
+    function restart() {
+      stopSceneAudio();
+      state._lastScene = '__init__';
+      rt.reset(state.userState || null);
+      rt.start(project.start);
+      state.started = true;
+      closeOverlay();
+      sync(true);
+    }
+
+    /* вернуться на стартовый экран, не начиная игру заново */
+    function backToMenu() {
+      closeOverlay();
+      if (!menuCfg.start || menuCfg.start.enabled === false) { restart(); return; }
+      stopSceneAudio();
+      state.started = false;
+      state._lastScene = '__init__';
+      renderFull();
+    }
+
+    /* ---------- меню ---------- */
+    function renderMenu() {
+      const m = ui.menu || {};
+      let html = '';
+      if (panels.character !== false) html += '<button data-m="character">' + U.esc(t('character')) + '</button>';
+      if (panels.journal !== false) html += '<button data-m="journal">' + U.esc(t('journal')) + '</button>';
+      if (panels.attributes !== false) html += '<button data-m="attributes">' + U.esc(t('attributes')) + '</button>';
+      if (panels.character !== false && (project.character || {}).detailsEnabled !== false) {
+        html += '<button data-m="details">' + U.esc(t('details')) + '</button>';
+      }
+      if (m.save) html += '<button data-m="save">' + U.esc(t('save')) + '</button>';
+      if (m.load) html += '<button data-m="load">' + U.esc(t('load')) + '</button>';
+      if (m.settings) html += '<button data-m="settings">' + U.esc(t('settings')) + '</button>';
+      if (m.restart) html += '<button data-m="restart">' + U.esc(t('restart')) + '</button>';
+      el.menu.innerHTML = html;
+    }
+
+    function renderLangSwitch() {
+      const codes = langCodes();
+      if (codes.length < 2 || menuCfg.showLangSwitch === false) {
+        el.lang.style.display = 'none';
+        el.lang.innerHTML = '';
+        return;
+      }
+      el.lang.style.display = '';
+      el.lang.innerHTML = M.langList(project).map(function (l) {
+        return '<option value="' + l.code + '"' + (l.code === currentLang() ? ' selected' : '') + '>' + U.esc(l.name) + '</option>';
+      }).join('');
+    }
+
+    el.lang.addEventListener('change', function () {
+      state.settings.lang = el.lang.value;
+      saveSettings(state.settings);
+      sync(true);
+    });
+
+    el.menu.addEventListener('click', function (e) {
+      const m = e.target.getAttribute('data-m');
+      if (m === 'save') openSlots('save');
+      if (m === 'load') openSlots('load');
+      if (m === 'settings') openSettings();
+      if (m === 'restart') restart();
+      if (m === 'character') openCharacter();
+      if (m === 'journal') openJournal();
+      if (m === 'attributes') openAttributes();
+      if (m === 'details') openDetails();
+    });
+
+    /* ---------- сообщения из действий ---------- */
+
+    /* текст сообщения: текущий язык игрока, потом основной, потом первый заполненный */
+    function msgText(texts) {
+      texts = texts || {};
+      const order = [currentLang(), M.defaultLang(project)];
+      for (let i = 0; i < order.length; i++) {
+        const v = texts[order[i]];
+        if (v != null && String(v).trim()) return String(v);
+      }
+      const keys = Object.keys(texts);
+      for (let i = 0; i < keys.length; i++) {
+        const v = texts[keys[i]];
+        if (v != null && String(v).trim()) return String(v);
+      }
+      return '';
+    }
+
+    function showMessage(texts) {
+      const text = msgText(texts);
+      if (!text) return;
+      const box = document.createElement('div');
+      box.className = 'pg-msg';
+      box.setAttribute('role', 'status');
+      box.textContent = text;
+      box.title = 'Нажмите, чтобы скрыть';
+      const close = function () {
+        box.classList.add('gone');
+        setTimeout(function () { box.remove(); }, 220);
+      };
+      box.addEventListener('click', close);
+      msgsBox.appendChild(box);
+      const timer = setTimeout(close, 5200);
+      box.addEventListener('click', function () { clearTimeout(timer); });
+      setTimeout(function () { box.classList.add('shown'); }, 10);
+    }
+
+    /* ---------- фоновый звук сцены ----------
+       Файл закреплён за сценой. Пока играет тот же файл — ничего не трогаем:
+       ни перезапуска, ни паузы. Меняется сцена или её файл — старый звук
+       останавливается, новый начинается с нуля. */
+    function sceneAudioSpec(sc) {
+      const a = (sc && sc.media && sc.media.audio) || {};
+      return {
+        assetId: a.asset || null,
+        volume: a.volume == null ? 1 : Math.max(0, Math.min(1, Number(a.volume))),
+        loop: a.loop !== false
+      };
+    }
+
+    function stopSceneAudio() {
+      const cur = state.sceneAudio;
+      if (cur.snd) {
+        try { cur.snd.pause(); cur.snd.currentTime = 0; } catch (e) { }
+        cur.snd.onended = null;
+        cur.snd = null;
+      }
+      cur.assetId = null;
+    }
+
+    function syncSceneAudio(sc) {
+      const spec = sceneAudioSpec(sc);
+      const cur = state.sceneAudio;
+      if (cur.assetId === spec.assetId) {
+        /* та же сцена или тот же файл — только громкость, без перезапуска */
+        if (cur.snd) cur.snd.volume = spec.volume;
+        return;
+      }
+      if (cur.snd) { try { cur.snd.pause(); cur.snd.currentTime = 0; } catch (e) { } cur.snd = null; }
+      cur.assetId = spec.assetId;
+      if (!spec.assetId || typeof Audio === 'undefined') return;
+      const a = M.assetById(project, spec.assetId);
+      if (!a || !a.data) return;
+      const snd = new Audio(a.data);
+      snd.volume = spec.volume;
+      snd.loop = spec.loop;
+      cur.snd = snd;
+      const kick = function () {
+        if (state.sceneAudio.snd !== snd) return;
+        const pr = snd.play();
+        if (pr && pr.catch) pr.catch(function () {
+          /* автозапуск запрещён до первого касания — включаем по первому клику */
+          const onFirst = function () {
+            document.removeEventListener('pointerdown', onFirst, true);
+            if (state.sceneAudio.snd === snd) snd.play().catch(function () { });
+          };
+          document.addEventListener('pointerdown', onFirst, true);
+        });
+      };
+      kick();
+    }
+
+    function playSound(entry) {
+      const a = entry && entry.asset ? M.assetById(project, entry.asset) : null;
+      if (!a || !a.data || typeof Audio === 'undefined') return;
+      const snd = new Audio(a.data);
+      snd.volume = entry.volume == null ? 1 : Math.max(0, Math.min(1, Number(entry.volume)));
+      /* держим несколько файлов в памяти, иначе браузер может оборвать воспроизведение */
+      state.audio.push(snd);
+      if (state.audio.length > 4) state.audio.shift();
+      snd.onended = function () {
+        state.audio = state.audio.filter(function (x) { return x !== snd; });
+      };
+      const p = snd.play();
+      if (p && p.catch) p.catch(function () { /* автозапуск запрещён до первого клика — молчим */ });
+    }
+
+    /* вынимаем из рантайма всё, что накопилось за шаг */
+    function flush() {
+      if (rt.drainMessages) {
+        rt.drainMessages().forEach(function (m) { showMessage(m && m.texts); });
+      }
+      if (rt.drainSounds) rt.drainSounds().forEach(playSound);
+    }
+
+    /* ---------- переход между сценами ---------- */
+    const TR_MS = { torch: [330, 700], page: [360, 740], doors: [260, 620] };
+
+    function reduceMotion() {
+      try {
+        return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      } catch (e) { return false; }
+    }
+
+    /* Показываем анимацию или, если переход выключен, сразу меняем сцену */
+    function runTransition(swap) {
+      const type = M.transitionId(project);
+      if (type === 'none' || reduceMotion() || state.animating) { swap(); return; }
+      const timing = TR_MS[type] || TR_MS.torch;
+      const over = document.createElement('div');
+      over.className = 'pg-tr pg-tr-' + type;
+      over.setAttribute('aria-hidden', 'true');
+      over.innerHTML = type === 'doors'
+        ? '<div class="half left"></div><div class="half right"></div>'
+        : (type === 'page' ? '<div class="sheet"></div>' : '<div class="dark"></div>');
+      state.animating = true;
+      el.pg.appendChild(over);
+      over.offsetHeight; /* заставляем браузер посчитать стартовое состояние */
+      over.classList.add('in');
+      setTimeout(function () {
+        swap();
+        over.classList.add('out');
+        setTimeout(function () {
+          over.remove();
+          state.animating = false;
+        }, timing[1] - timing[0]);
+      }, timing[0]);
+    }
+
+    /* ---------- сцена ---------- */
+    function renderButtons() {
+      const sc = rt.current;
+      el.buttons.innerHTML = '';
+      if (!sc || rt.ended) return;
+      let shown = 0;
+      rt.buttons(sc).forEach(function (info) {
+        if (!info.visible) return;
+        shown++;
+        const b = info.btn;
+        const text = M.buttonText(project, b, currentLang()) || '…';
+        const btn = document.createElement('button');
+        btn.innerHTML = U.esc(text) +
+          (!info.enabled && b.reason ? '<span class="why">' + U.esc(b.reason) + '</span>' : '');
+        if (b.color) {
+          btn.style.borderColor = b.color;
+          btn.style.color = b.color;
+          btn.style.background = U.rgba(b.color, 0.14);
+        }
+        btn.disabled = !info.enabled;
+        if (!info.enabled && b.reason) btn.title = b.reason;
+        btn.onclick = function () {
+          const res = rt.choose(b.id);
+          if (!res.ok && res.msg) toast(res.msg, 'err');
+        };
+        el.buttons.appendChild(btn);
+      });
+      if (!shown) {
+        const d = document.createElement('div');
+        d.className = 'pg-note';
+        d.textContent = sc.isEnd ? t('endNote') : t('noActions');
+        el.buttons.appendChild(d);
+
+        /* выхода из сцены нет — даём его кнопками, а не тупиком */
+        const row = document.createElement('div');
+        row.className = 'pg-deadend';
+        const again = document.createElement('button');
+        again.className = 'go';
+        again.textContent = t('startOver');
+        again.onclick = restart;
+        row.appendChild(again);
+        if (menuCfg.start && menuCfg.start.enabled !== false && state.mode !== 'test') {
+          const back = document.createElement('button');
+          back.textContent = t('backToMenu');
+          back.onclick = backToMenu;
+          row.appendChild(back);
+        }
+        el.buttons.appendChild(row);
+      }
+    }
+
+    function renderFull() {
+      applyUi();
+      renderLangSwitch();
+      renderMenu();
+      el.title.textContent = ui.showTitle === false ? '' : (project.meta.title || '');
+      if (!state.started) {
+        el.pg.classList.add('at-start');
+        el.start.hidden = false;
+        renderStart();
+        el.end.hidden = true;
+        return;
+      }
+      el.pg.classList.remove('at-start');
+      el.start.hidden = true;
+      const sc = rt.current;
+      if (!sc) {
+        el.media.style.display = 'none';
+        el.text.textContent = 'Сцена не загружена.';
+        el.buttons.innerHTML = '';
+        return;
+      }
+      renderMedia(sc);
+      syncSceneAudio(sc);
+      const txt = M.sceneText(project, sc, currentLang());
+      if (sc.display && sc.display.hideText) el.text.innerHTML = '';
+      else el.text.innerHTML = SG.richtext.render(txt);
+      el.text.style.textAlign = (sc.display && sc.display.textAlign && sc.display.textAlign !== 'inherit')
+        ? sc.display.textAlign : (ui.textAlign || 'left');
+      renderPortrait(); renderStats(); renderInventory(); renderButtons();
+      writeAuto();
+      el.end.hidden = !rt.ended;
+      const endH = el.end.querySelector('h2');
+      if (endH) endH.textContent = t('endTitle');
+      const endR = el.end.querySelector('.pg-restart');
+      if (endR) endR.textContent = t('startOver');
+      if (el.endMenu) {
+        el.endMenu.textContent = t('backToMenu');
+        el.endMenu.hidden = !(menuCfg.start && menuCfg.start.enabled !== false && state.mode !== 'test');
+      }
+    }
+
+    function sync(force) {
+      const sid = rt.state.scene;
+      if (force || sid !== state._lastScene) {
+        const prev = state._lastScene;
+        const changed = sid !== prev;
+        const animate = changed && !force && state.started && !state.animating &&
+          prev !== null && prev !== '__init__';
+        state._lastScene = sid;
+        if (animate) {
+          /* звук и сообщение действий — сразу по нажатию, не ждут конца перехода */
+          flush();
+          /* музыка меняется сразу по нажатию, не дожидаясь конца перехода */
+          syncSceneAudio(rt.current);
+          /* новая сцена — показываем её через выбранный автором переход */
+          runTransition(function () { renderFull(); flush(); });
+        } else {
+          renderFull();
+          flush();
+        }
+      } else {
+        renderStats(); renderInventory(); renderButtons();
+        el.end.hidden = !rt.ended;
+        flush();
+      }
+    }
+
+    el.end.querySelector('.pg-restart').onclick = restart;
+    el.end.querySelector('.pg-end-menu').onclick = backToMenu;
+    el.endMenu = el.end.querySelector('.pg-end-menu');
+    const off = rt.on(function () { sync(false); });
+
+    renderMenu();
+    applyUi();
+    sync(true);
+
+    return {
+      sync: function () { sync(true); },
+      destroy: function () { stopSceneAudio(); releaseMedia(); off(); state.root.innerHTML = ''; },
+      restart: restart,
+      el: el,
+      state: state,
+      panels: { character: openCharacter, journal: openJournal, attributes: openAttributes, details: openDetails },
+      begin: begin,
+      backToMenu: backToMenu,
+      zoom: openZoom,
+      label: t
+    };
+  };
+
+  SG.PlayerUI = P;
+})();
+
+</script>
+<script>
+/* Плеер платформы: открывает .storygame и запускает игру.
+   Загрузка: файл с диска, файл с сервера рядом с платформой (?game=… или game.storygame),
+   готовый .html с вшитой игрой (window.__SG_GAME__). */
+(function () {
+  const SG = window.SG, U = SG.util, M = SG.model;
+  const CREDIT = 'Инструмент для ваших игровых идей (с) 2026';
+  const DEFAULT_SERVER_GAME = 'game.storygame';
+
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function fmtSize(b) {
+    b = Number(b) || 0;
+    if (b < 1024) return b + ' Б';
+    if (b < 1024 * 1024) return (b / 1024).toFixed(1) + ' КБ';
+    if (b < 1024 * 1024 * 1024) return (b / 1048576).toFixed(1) + ' МБ';
+    return (b / 1073741824).toFixed(2) + ' ГБ';
+  }
+
+  /* иконка плеера в шапке экрана загрузки; пропадает, если файла нет (сборка без assets) */
+  function brand(box) {
+    const wrap = el('div', 'pg-brand');
+    const img = document.createElement('img');
+    img.src = 'assets/player/icon-128.png';
+    img.alt = '';
+    img.width = 64; img.height = 64;
+    img.onerror = function () { img.remove(); };
+    wrap.appendChild(img);
+    box.appendChild(wrap);
+    return wrap;
+  }
+
+  function shell(host) {
+    host.innerHTML = '';
+    const wrap = el('div', 'pg');
+    const box = el('div', 'pg-drop');
+    wrap.appendChild(box);
+    host.appendChild(wrap);
+    return box;
+  }
+
+  function foot(box, extra) {
+    const f = el('div', 'pg-credit');
+    f.textContent = CREDIT + (extra ? ' · ' + extra : '');
+    box.appendChild(f);
+    return f;
+  }
+
+  function showError(host, title, msg, opts) {
+    opts = opts || {};
+    const box = shell(host);
+    brand(box);
+    box.appendChild(el('div', 'big', title || 'Не удалось открыть игру'));
+    box.appendChild(el('div', 'pg-note', msg || ''));
+    if (opts.hint) box.appendChild(el('div', 'pg-note pg-hint', opts.hint));
+    const btn = el('button', null, opts.retryText || 'Выбрать другой файл');
+    box.appendChild(btn);
+    btn.onclick = function () { startPicker(host); };
+    foot(box, 'плеер ' + (SG.VERSION || '') + (SG.BUILD ? ' от ' + SG.BUILD : ''));
+  }
+
+  function askPassword(host, message) {
+    return new Promise(function (res) {
+      const box = shell(host);
+      brand(box);
+      box.appendChild(el('div', 'big', 'Файл защищён паролем'));
+      box.appendChild(el('div', 'pg-note', message || 'Введите пароль, чтобы открыть игру'));
+      const inp = document.createElement('input');
+      inp.type = 'password';
+      inp.placeholder = 'Пароль';
+      inp.style.maxWidth = '260px';
+      inp.setAttribute('autocomplete', 'current-password');
+      box.appendChild(inp);
+      const btn = el('button', null, 'Открыть');
+      box.appendChild(btn);
+      inp.focus();
+      const go = function () { res(inp.value); };
+      btn.onclick = go;
+      inp.onkeydown = function (e) { if (e.key === 'Enter') go(); };
+      foot(box);
+    });
+  }
+
+  /* ---------- индикация загрузки ---------- */
+
+  function progressBlock(box) {
+    const wrap = el('div', 'pg-progress');
+    const bar = el('div', 'pg-bar');
+    const fill = el('i');
+    bar.appendChild(fill);
+    const label = el('div', 'pg-note');
+    wrap.appendChild(bar);
+    wrap.appendChild(label);
+    box.appendChild(wrap);
+    return {
+      set: function (text, pct) {
+        label.textContent = text || '';
+        if (pct == null || isNaN(pct)) {
+          wrap.classList.add('spin');
+          fill.style.width = '100%';
+        } else {
+          wrap.classList.remove('spin');
+          fill.style.width = Math.max(2, Math.min(100, Math.round(pct * 100))) + '%';
+        }
+      },
+      remove: function () { wrap.remove(); }
+    };
+  }
+
+  function readFileProgress(file, onProgress) {
+    return new Promise(function (res, rej) {
+      const fr = new FileReader();
+      fr.onprogress = function (e) {
+        if (onProgress && e.lengthComputable) onProgress(e.loaded, e.total);
+      };
+      fr.onload = function () { res(new Uint8Array(fr.result)); };
+      fr.onerror = function () { rej(new Error('Не удалось прочитать файл: ' + (fr.error && fr.error.message || 'ошибка чтения'))); };
+      fr.readAsArrayBuffer(file);
+    });
+  }
+
+  function hasFetch() {
+    try { return typeof fetch === 'function'; } catch (e) { return false; }
+  }
+
+  async function fetchProgress(url, onProgress) {
+    if (!hasFetch()) throw new Error('Браузер не умеет загружать файлы по сети (fetch недоступен)');
+    const resp = await fetch(url, { cache: 'no-store' });
+    if (!resp.ok) throw new Error('Сервер ответил ' + resp.status + ' на запрос ' + url);
+    const total = Number(resp.headers.get('content-length')) || 0;
+    if (!resp.body || typeof resp.body.getReader !== 'function') {
+      const buf = await resp.arrayBuffer();
+      if (onProgress) onProgress(buf.byteLength, buf.byteLength || total);
+      return new Uint8Array(buf);
+    }
+    const reader = resp.body.getReader();
+    const parts = [];
+    let loaded = 0;
+    for (;;) {
+      const step = await reader.read();
+      if (step.done) break;
+      parts.push(step.value);
+      loaded += step.value.length;
+      if (onProgress) onProgress(loaded, total || loaded);
+    }
+    const out = new Uint8Array(loaded);
+    let at = 0;
+    parts.forEach(function (p) { out.set(p, at); at += p.length; });
+    return out;
+  }
+
+  /* ---------- открытие ---------- */
+
+  function loadBytes(host, bytes, name) {
+    return SG.container.unpack(bytes, null).catch(function (err) {
+      if (err.needPassword) {
+        return askPassword(host, err.wrongPassword ? 'Неверный пароль. Попробуйте снова.' : null).then(function (pw) {
+          if (pw == null) throw new Error('Ввод пароля отменён');
+          return SG.container.unpack(bytes, pw);
+        });
+      }
+      throw err;
+    }).then(function (res) {
+      play(host, M.normalize(res.game), res.header);
+    }).catch(function (err) {
+      const t = String(err && err.message || err || '');
+      if (err && err.code === 'format-newer') {
+        showError(host, 'Версия формата не поддерживается', t,
+          { hint: 'Файл создан в более новом конструкторе. Откройте его в текущей версии StoryGame Builder — она предложит обновить проект.' });
+        return;
+      }
+      if (!SG.container.isContainer(bytes)) {
+        showError(host, 'Это не файл игры', 'Выбранный файл (' + (name || 'без имени') + ') не похож на .storygame. ' +
+          'Похоже, это другой файл или он скачан не полностью.',
+          { hint: 'Нужен один файл .storygame, который выдаёт конструктор: «Сформировать версию в .storygame».' });
+        return;
+      }
+      showError(host, 'Файл повреждён', t + ' Размер файла: ' + fmtSize(bytes.length) + '.',
+        { hint: 'Скачайте файл заново или попросите автора пересобрать его.' });
+    });
+  }
+
+  function openFile(host, file) {
+    if (!file) return;
+    const box = shell(host);
+    brand(box);
+    box.appendChild(el('div', 'big', 'Открываем игру'));
+    box.appendChild(el('div', 'pg-note', file.name + ' · ' + fmtSize(file.size)));
+    const pr = progressBlock(box);
+    pr.set('Чтение файла…', 0);
+    readFileProgress(file, function (loaded, total) {
+      pr.set('Чтение файла: ' + fmtSize(loaded) + ' из ' + fmtSize(total || file.size), total ? loaded / total : null);
+    }).then(function (bytes) {
+      pr.set('Проверка формата и распаковка… данные ' + fmtSize(bytes.length), null);
+      return new Promise(function (r) { setTimeout(r, 30); }).then(function () { return loadBytes(host, bytes, file.name); });
+    }).catch(function (err) {
+      showError(host, 'Не удалось прочитать файл', String(err && err.message || err));
+    });
+  }
+
+  function openServerGame(host, url) {
+    const box = shell(host);
+    brand(box);
+    box.appendChild(el('div', 'big', 'Загружаем игру с сервера'));
+    box.appendChild(el('div', 'pg-note', url));
+    const pr = progressBlock(box);
+    pr.set('Соединение…', null);
+    fetchProgress(url, function (loaded, total) {
+      pr.set('Загрузка: ' + fmtSize(loaded) + (total ? ' из ' + fmtSize(total) : ''), total ? loaded / total : null);
+    }).then(function (bytes) {
+      pr.set('Проверка формата и распаковка…', null);
+      return loadBytes(host, bytes, url);
+    }).catch(function (err) {
+      showError(host, 'Игра с сервера не открылась', String(err && err.message || err),
+        { hint: 'Проверьте, что файл игры лежит рядом с платформой и доступен по этому адресу.' });
+    });
+  }
+
+  function play(host, project, header) {
+    host.innerHTML = '';
+    const rt = SG.createRuntime(project);
+    const api = SG.PlayerUI.create({ root: host, project: project, rt: rt, mode: 'play' });
+    if (api.state.started) rt.start(project.start);
+    const title = project.meta.title || 'Игра';
+    document.title = title + ' — плеер StoryGame';
+    try {
+      host.setAttribute('data-game', project.meta.id || '');
+      if (header) host.setAttribute('data-format-version', String(header.formatVersion || ''));
+    } catch (e) { }
+  }
+
+  function serverUrl() {
+    try {
+      const q = new URLSearchParams(location.search);
+      return q.get('game') || null;
+    } catch (e) { return null; }
+  }
+
+  /* адрес игры, лежащей рядом с платформой; на file:// его нет — страница открыта с диска */
+  function serverGameUrl(base) {
+    try {
+      const u = new URL(DEFAULT_SERVER_GAME, base || location.href).href;
+      return /^https?:/i.test(u) ? u : null;
+    } catch (e) { return null; }
+  }
+
+  function probeServerGame(cb, base) {
+    if (!hasFetch()) return cb(null);
+    const url = serverGameUrl(base);
+    if (!url) { cb(null); return; }
+    fetch(url, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+      cb(r && r.ok ? url : null);
+    }).catch(function () { cb(null); });
+  }
+
+  function startPicker(host) {
+    const box = shell(host);
+    brand(box);
+    box.appendChild(el('div', 'big', 'Откройте файл игры'));
+    box.appendChild(el('div', 'pg-note', 'Перетащите файл .storygame в это окно или выберите его на диске. ' +
+      'Игра — это один файл: сцены и медиа уже внутри.'));
+    const btn = el('button', null, 'Выбрать файл');
+    const inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = '.storygame,application/x-storygame';
+    inp.style.display = 'none';
+    box.appendChild(btn);
+    box.appendChild(inp);
+
+    const serverSlot = el('div', 'pg-server');
+    box.appendChild(serverSlot);
+
+    btn.onclick = function () { inp.click(); };
+    inp.onchange = function () {
+      const f = inp.files[0];
+      if (!f) return;
+      openFile(host, f);
+    };
+
+    const wrap = box.parentElement;
+    wrap.addEventListener('dragover', function (e) { e.preventDefault(); box.classList.add('drag'); });
+    wrap.addEventListener('dragleave', function () { box.classList.remove('drag'); });
+    wrap.addEventListener('drop', function (e) {
+      e.preventDefault();
+      box.classList.remove('drag');
+      const f = e.dataTransfer.files[0];
+      if (!f) return;
+      openFile(host, f);
+    });
+
+    /* игра, лежащая рядом с платформой на сервере */
+    probeServerGame(function (url) {
+      if (!url) return;
+      const b = el('button', 'pg-server-btn', 'Играть в игру с сервера');
+      b.onclick = function () { openServerGame(host, url); };
+      serverSlot.appendChild(b);
+    });
+
+    foot(box, 'плеер ' + (SG.VERSION || '') + (SG.BUILD ? ' от ' + SG.BUILD : ''));
+  }
+
+  SG.playerBoot = function (host) {
+    host = host || document.getElementById('app');
+    if (!host || host.dataset.booted) return;
+    host.dataset.booted = '1';
+    if (window.__SG_GAME__) {
+      try { loadBytes(host, U.b64dec(window.__SG_GAME__), 'встроенная игра'); }
+      catch (e) { showError(host, 'Встроенная игра повреждена', String(e && e.message || e)); }
+      return;
+    }
+    const direct = serverUrl();
+    if (direct) { openServerGame(host, direct); return; }
+    startPicker(host);
+  };
+
+  /* точка входа для тестов и для страниц платформы, которые хотят открыть игру сами */
+  SG.playerLoader = {
+    openFile: openFile,
+    openServerGame: openServerGame,
+    startPicker: startPicker,
+    probeServerGame: probeServerGame,
+    serverGameUrl: serverGameUrl,
+    fmtSize: fmtSize
+  };
+
+  document.addEventListener('DOMContentLoaded', function () {
+    SG.playerBoot(document.getElementById('app'));
+  });
+})();
+
+</script>
+<script>window.__SG_GAME__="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";</script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    SG.playerBoot(document.getElementById("app"));
+  });
+</script>
+</body>
+</html>

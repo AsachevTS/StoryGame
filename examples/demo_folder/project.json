@@ -1,0 +1,1121 @@
+{
+  "format": "storygame",
+  "formatVersion": 2,
+  "projectVersion": 2,
+  "app": "StoryGame Builder 1.1",
+  "meta": {
+    "id": "game_mxq041fh1vz5n",
+    "title": "Тени над Порто-Веккьо",
+    "description": "Демонстрация возможностей конструктора: ветвление, параметры, **разметка** и два языка.",
+    "author": "StoryGame Builder",
+    "created": "2026-12-16T10:42:16.253Z",
+    "modified": "2026-12-16T10:42:16.254Z",
+    "lastScene": null,
+    "descriptionAsset": null
+  },
+  "start": "s_harbor",
+  "languages": [
+    {
+      "code": "ru",
+      "name": "Русский"
+    },
+    {
+      "code": "en",
+      "name": "English"
+    }
+  ],
+  "defaultLang": "ru",
+  "chapters": [
+    {
+      "id": "ch_port",
+      "name": "Порт"
+    },
+    {
+      "id": "ch_night",
+      "name": "Ночь"
+    }
+  ],
+  "params": [
+    {
+      "id": "p_hp",
+      "name": "Здоровье",
+      "names": {
+        "ru": "Здоровье",
+        "en": "Health"
+      },
+      "type": "number",
+      "initial": 10,
+      "min": 0,
+      "max": 20,
+      "options": [],
+      "visible": true,
+      "widget": "bar",
+      "bar": "redGreen",
+      "color": null
+    },
+    {
+      "id": "p_gold",
+      "name": "Золото",
+      "names": {
+        "ru": "Золото",
+        "en": "Gold"
+      },
+      "type": "number",
+      "initial": 5,
+      "min": 0,
+      "max": 99,
+      "options": [],
+      "visible": true,
+      "widget": "value",
+      "color": null,
+      "bar": "accent"
+    },
+    {
+      "id": "p_brave",
+      "name": "Решимость",
+      "names": {
+        "ru": "Решимость",
+        "en": "Resolve"
+      },
+      "type": "boolean",
+      "initial": false,
+      "options": [],
+      "visible": true,
+      "widget": "value",
+      "color": null,
+      "bar": "accent"
+    }
+  ],
+  "items": [
+    {
+      "id": "i_lamp",
+      "names": {
+        "ru": "Фонарь",
+        "en": "Lantern"
+      },
+      "descriptions": {
+        "ru": "Старый портовый фонарь",
+        "en": "An old harbour lantern"
+      },
+      "icon": null,
+      "category": "item",
+      "stackable": false,
+      "initial": 0,
+      "max": null,
+      "visible": true,
+      "volume": 1,
+      "weight": 0
+    },
+    {
+      "id": "i_map",
+      "names": {
+        "ru": "Карта",
+        "en": "Map"
+      },
+      "descriptions": {
+        "ru": "План трюма",
+        "en": "A plan of the hold"
+      },
+      "icon": null,
+      "category": "item",
+      "stackable": false,
+      "initial": 0,
+      "max": null,
+      "visible": true,
+      "volume": 1,
+      "weight": 0
+    },
+    {
+      "id": "i_coin",
+      "names": {
+        "ru": "Монета",
+        "en": "Coin"
+      },
+      "descriptions": {
+        "ru": "",
+        "en": ""
+      },
+      "icon": null,
+      "category": "item",
+      "stackable": true,
+      "initial": 0,
+      "max": null,
+      "visible": true,
+      "volume": 1,
+      "weight": 0
+    },
+    {
+      "id": "i_stealth",
+      "names": {
+        "ru": "Скрытность",
+        "en": "Stealth"
+      },
+      "descriptions": {
+        "ru": "Двигаться тихо и незаметно",
+        "en": "Move quietly and unseen"
+      },
+      "icon": null,
+      "category": "skill",
+      "stackable": true,
+      "initial": 0,
+      "max": null,
+      "visible": true,
+      "volume": 1,
+      "weight": 0
+    },
+    {
+      "id": "i_achieve",
+      "names": {
+        "ru": "Тайник найден",
+        "en": "Cache found"
+      },
+      "descriptions": {
+        "ru": "Открыть ящик в дальнем трюме",
+        "en": "Open the crate in the far hold"
+      },
+      "icon": null,
+      "category": "achievement",
+      "stackable": false,
+      "initial": 0,
+      "max": null,
+      "visible": true,
+      "volume": 1,
+      "weight": 0
+    },
+    {
+      "id": "i_status",
+      "names": {
+        "ru": "Уверенность",
+        "en": "Confidence"
+      },
+      "descriptions": {
+        "ru": "Вы готовы идти до конца",
+        "en": "You are ready to see it through"
+      },
+      "icon": null,
+      "category": "status",
+      "stackable": false,
+      "initial": 0,
+      "max": null,
+      "visible": true,
+      "volume": 1,
+      "weight": 0
+    }
+  ],
+  "assets": [
+    {
+      "id": "m_chime",
+      "name": "chime.wav",
+      "kind": "audio",
+      "mime": "audio/wav",
+      "size": 4844,
+      "duration": 0.3,
+      "group": "grp_common",
+      "addedAt": "2026-12-16T10:42:16.257Z",
+      "path": "media/chime.wav"
+    },
+    {
+      "id": "m_harbor",
+      "name": "harbor.svg",
+      "kind": "image",
+      "mime": "image/svg+xml",
+      "size": 1157,
+      "group": "grp_port",
+      "addedAt": "2026-12-16T10:42:16.261Z",
+      "path": "media/harbor.svg"
+    },
+    {
+      "id": "m_hold",
+      "name": "hold.svg",
+      "kind": "image",
+      "mime": "image/svg+xml",
+      "size": 713,
+      "group": "grp_hold",
+      "addedAt": "2026-12-16T10:42:16.261Z",
+      "path": "media/hold.svg"
+    },
+    {
+      "id": "m_portrait",
+      "name": "portrait.svg",
+      "kind": "image",
+      "mime": "image/svg+xml",
+      "size": 342,
+      "group": "grp_common",
+      "addedAt": "2026-12-16T10:42:16.261Z",
+      "path": "media/portrait.svg"
+    },
+    {
+      "id": "m_full",
+      "name": "full-body.svg",
+      "kind": "image",
+      "mime": "image/svg+xml",
+      "size": 406,
+      "group": "grp_common",
+      "addedAt": "2026-12-16T10:42:16.261Z",
+      "path": "media/full-body.svg"
+    },
+    {
+      "id": "m_cloak",
+      "name": "cloak.svg",
+      "kind": "image",
+      "mime": "image/svg+xml",
+      "size": 394,
+      "group": "grp_common",
+      "addedAt": "2026-12-16T10:42:16.261Z",
+      "path": "media/cloak.svg"
+    }
+  ],
+  "mediaGroups": [
+    {
+      "id": "grp_port",
+      "name": "Порт"
+    },
+    {
+      "id": "grp_hold",
+      "name": "Трюм"
+    },
+    {
+      "id": "grp_common",
+      "name": "Общие"
+    }
+  ],
+  "persistent": [],
+  "triggers": [],
+  "menu": {
+    "subtitle": {
+      "ru": "Интерактивная история в трёх сценах",
+      "en": "An interactive story in three scenes"
+    },
+    "credits": {
+      "ru": "Инструмент для ваших игровых идей (с) 2026",
+      "en": "A tool for your game ideas (c) 2026"
+    },
+    "showLangSwitch": true,
+    "panels": {
+      "character": true,
+      "journal": true,
+      "attributes": true
+    },
+    "journalIncludeChoices": true,
+    "start": {
+      "enabled": true,
+      "showContinue": true,
+      "showSettings": true,
+      "showCredits": true
+    },
+    "transition": "torch",
+    "warning": {
+      "enabled": false,
+      "texts": {},
+      "yes": {},
+      "no": {}
+    },
+    "links": [
+      {
+        "id": "lnk_patreon",
+        "label": "Patreon автора",
+        "url": "https://www.patreon.com/example",
+        "kind": "patreon"
+      },
+      {
+        "id": "lnk_site",
+        "label": "Сайт автора",
+        "url": "https://example.com",
+        "kind": "link"
+      }
+    ],
+    "labels": {
+      "start": {
+        "en": "Start"
+      },
+      "character": {
+        "en": "Character"
+      },
+      "journal": {
+        "en": "Journal"
+      },
+      "attributes": {
+        "en": "Attributes"
+      },
+      "details": {
+        "en": "Details"
+      },
+      "backToMenu": {
+        "en": "Back to menu"
+      },
+      "startOver": {
+        "en": "Start over"
+      },
+      "noActions": {
+        "en": "No available actions."
+      }
+    }
+  },
+  "character": {
+    "name": "Безымянный",
+    "role": "Искатель",
+    "description": "Вы приехали в Порто-Веккьо за старым кораблём.\n\n**Цель:** найти то, что спрятано в трюме.\nНочью причал выглядит *совсем иначе*.",
+    "portraitAsset": "m_portrait",
+    "fullAsset": "m_full",
+    "clothingAsset": null,
+    "detailsEnabled": true,
+    "details": [
+      {
+        "id": "face",
+        "label": "Лицо",
+        "asset": null
+      },
+      {
+        "id": "chest",
+        "label": "Грудь",
+        "asset": null
+      },
+      {
+        "id": "belly",
+        "label": "Живот",
+        "asset": null
+      },
+      {
+        "id": "groin",
+        "label": "Пах",
+        "asset": null
+      },
+      {
+        "id": "butt",
+        "label": "Зад",
+        "asset": null
+      },
+      {
+        "id": "arms",
+        "label": "Руки",
+        "asset": null
+      },
+      {
+        "id": "legs",
+        "label": "Ноги",
+        "asset": null
+      }
+    ],
+    "images": [
+      {
+        "asset": "m_harbor"
+      },
+      {
+        "asset": "m_hold"
+      }
+    ]
+  },
+  "folder": {
+    "kind": "storygame-folder",
+    "version": 1,
+    "name": "",
+    "savedAt": "2026-12-16T10:42:16.271Z",
+    "files": 0
+  },
+  "ui": {
+    "theme": "dark",
+    "accent": "#c8a24a",
+    "fontFamily": "serif",
+    "fontSize": 17,
+    "layout": "side",
+    "showTitle": true,
+    "showStats": true,
+    "showInventory": true,
+    "showPortrait": true,
+    "portraitAsset": "m_portrait",
+    "textAlign": "left",
+    "menu": {
+      "save": true,
+      "load": true,
+      "settings": true,
+      "restart": true
+    },
+    "slots": 3,
+    "buttonsStyle": "blocks",
+    "themeEditable": false,
+    "themeDefault": "dark",
+    "inventory": {
+      "maxVolume": 0,
+      "maxWeightG": 0
+    }
+  },
+  "scenes": [
+    {
+      "id": "s_harbor",
+      "title": "Порт на рассвете",
+      "chapter": "ch_port",
+      "tags": [
+        "начало",
+        "порт"
+      ],
+      "notes": "Демо-проект: параметры, предметы, условия и карта сценария.",
+      "texts": {
+        "ru": "Порто-Веккьо просыпается. Чайки кричат над водой, торговцы раскладывают товар.\n\nВы пришли сюда за одним: **старый корабль** в гавани хранит то, что вы ищете.",
+        "en": "Porto Vecchio is waking up. Gulls cry over the water, merchants lay out their goods.\n\nYou came for one thing: the **old ship** in the harbour holds what you seek."
+      },
+      "pos": {
+        "x": 80,
+        "y": 120
+      },
+      "isEnd": false,
+      "media": {
+        "bg": {
+          "asset": "m_harbor",
+          "fit": "cover",
+          "opacity": 1
+        },
+        "audio": {
+          "asset": null,
+          "volume": 1,
+          "loop": true
+        },
+        "images": [],
+        "videos": []
+      },
+      "entry": {
+        "conditions": null,
+        "actions": []
+      },
+      "buttons": [
+        {
+          "id": "btn_mxq041fl3ik1c",
+          "texts": {
+            "ru": "Спуститься к причалу",
+            "en": "Go down to the pier"
+          },
+          "action": "goto",
+          "target": "s_pier",
+          "visibility": "always",
+          "conditions": {
+            "op": "and",
+            "items": []
+          },
+          "actions": [],
+          "reason": "",
+          "color": "#6b93c4",
+          "style": "default"
+        },
+        {
+          "id": "btn_mxq041fl4xh0f",
+          "texts": {
+            "ru": "Поговорить с торговцем",
+            "en": "Talk to the merchant"
+          },
+          "action": "goto",
+          "target": "s_merchant",
+          "visibility": "always",
+          "conditions": {
+            "op": "and",
+            "items": []
+          },
+          "actions": [],
+          "reason": "",
+          "color": "#c8a24a",
+          "style": "default"
+        },
+        {
+          "id": "btn_mxq041fl5bjts",
+          "texts": {
+            "ru": "Уйти из города",
+            "en": "Leave the town"
+          },
+          "action": "goto",
+          "target": "s_leave",
+          "visibility": "always",
+          "conditions": {
+            "op": "and",
+            "items": []
+          },
+          "actions": [
+            {
+              "t": "param",
+              "id": "p_brave",
+              "op": "set",
+              "value": false
+            }
+          ],
+          "reason": "",
+          "color": "#8d97a5",
+          "style": "default"
+        }
+      ],
+      "display": {
+        "textAlign": "inherit",
+        "hideText": false
+      }
+    },
+    {
+      "id": "s_pier",
+      "title": "У причала",
+      "chapter": "ch_port",
+      "tags": [
+        "порт"
+      ],
+      "notes": "",
+      "texts": {
+        "ru": "У причала пахнет солью и смолой. На свае висит старый фонарь — такие здесь берут в трюм, где темно.",
+        "en": "The pier smells of salt and tar. An old lamp hangs on a pile — the kind people take into dark holds."
+      },
+      "pos": {
+        "x": 360,
+        "y": 60
+      },
+      "isEnd": false,
+      "media": {
+        "bg": {
+          "asset": "m_harbor",
+          "fit": "cover",
+          "opacity": 0.9
+        },
+        "audio": {
+          "asset": null,
+          "volume": 1,
+          "loop": true
+        },
+        "images": [],
+        "videos": []
+      },
+      "entry": {
+        "conditions": null,
+        "actions": []
+      },
+      "buttons": [
+        {
+          "id": "btn_mxq041fl6xe45",
+          "texts": {
+            "ru": "Взять фонарь",
+            "en": "Take the lamp"
+          },
+          "action": "goto",
+          "target": "s_pier_night",
+          "visibility": "always",
+          "conditions": {
+            "op": "and",
+            "items": []
+          },
+          "actions": [
+            {
+              "t": "group",
+              "groupId": "ag_gear"
+            },
+            {
+              "t": "sound",
+              "asset": "m_chime",
+              "volume": 0.45
+            },
+            {
+              "t": "msg",
+              "texts": {
+                "ru": "Фонарь в руке — тёплый и тяжёлый.",
+                "en": "The lamp is in your hand — warm and heavy."
+              }
+            }
+          ],
+          "reason": "",
+          "color": "#6aa96b",
+          "style": "default"
+        },
+        {
+          "id": "btn_mxq041fl74utd",
+          "texts": {
+            "ru": "Вернуться",
+            "en": "Go back"
+          },
+          "action": "goto",
+          "target": "s_harbor",
+          "visibility": "always",
+          "conditions": {
+            "op": "and",
+            "items": []
+          },
+          "actions": [],
+          "reason": "",
+          "color": "",
+          "style": "default"
+        }
+      ],
+      "display": {
+        "textAlign": "inherit",
+        "hideText": false
+      }
+    },
+    {
+      "id": "s_pier_night",
+      "title": "У причала с фонарём",
+      "chapter": "ch_night",
+      "tags": [
+        "порт",
+        "ночь"
+      ],
+      "notes": "",
+      "texts": {
+        "ru": "С фонарём причал выглядит иначе: тени отступают, и вы замечаете люк в палубе.",
+        "en": "With a lamp the pier looks different: shadows retreat, and you notice a hatch in the deck."
+      },
+      "pos": {
+        "x": 640,
+        "y": 60
+      },
+      "isEnd": false,
+      "media": {
+        "bg": {
+          "asset": null,
+          "fit": "cover",
+          "opacity": 1
+        },
+        "audio": {
+          "asset": null,
+          "volume": 1,
+          "loop": true
+        },
+        "images": [],
+        "videos": []
+      },
+      "entry": {
+        "conditions": null,
+        "actions": []
+      },
+      "buttons": [
+        {
+          "id": "btn_mxq041fl8pg68",
+          "texts": {
+            "ru": "Спуститься в трюм",
+            "en": "Climb into the hold"
+          },
+          "action": "goto",
+          "target": "s_hold",
+          "visibility": "disabled",
+          "conditions": {
+            "op": "and",
+            "items": [
+              {
+                "t": "item",
+                "id": "i_lamp",
+                "cmp": ">=",
+                "value": 1
+              }
+            ]
+          },
+          "actions": [
+            {
+              "t": "param",
+              "id": "p_hp",
+              "op": "sub",
+              "value": 1
+            },
+            {
+              "t": "look",
+              "slot": "clothing",
+              "asset": "m_cloak"
+            }
+          ],
+          "reason": "Нужен фонарь",
+          "color": "#a97bc4",
+          "style": "default"
+        },
+        {
+          "id": "btn_mxq041fl93lvp",
+          "texts": {
+            "ru": "Вернуться",
+            "en": "Go back"
+          },
+          "action": "goto",
+          "target": "s_harbor",
+          "visibility": "always",
+          "conditions": {
+            "op": "and",
+            "items": []
+          },
+          "actions": [],
+          "reason": "",
+          "color": "",
+          "style": "default"
+        }
+      ],
+      "display": {
+        "textAlign": "inherit",
+        "hideText": false
+      }
+    },
+    {
+      "id": "s_merchant",
+      "title": "Торговец",
+      "chapter": "ch_port",
+      "tags": [
+        "торговля"
+      ],
+      "notes": "",
+      "texts": {
+        "ru": "Торговец разворачивает карту: «План трюма. Три золотых — и она ваша».\n\nОн смотрит на вас внимательно.",
+        "en": "The merchant unrolls a map: \"A plan of the hold. Three gold and it is yours.\"\n\nHe watches you closely."
+      },
+      "pos": {
+        "x": 360,
+        "y": 260
+      },
+      "isEnd": false,
+      "media": {
+        "bg": {
+          "asset": null,
+          "fit": "cover",
+          "opacity": 1
+        },
+        "audio": {
+          "asset": null,
+          "volume": 1,
+          "loop": true
+        },
+        "images": [],
+        "videos": []
+      },
+      "entry": {
+        "conditions": null,
+        "actions": []
+      },
+      "buttons": [
+        {
+          "id": "btn_mxq041flacyst",
+          "texts": {
+            "ru": "Купить карту за 3 золотых",
+            "en": "Buy the map for 3 gold"
+          },
+          "action": "goto",
+          "target": "s_merchant_ok",
+          "visibility": "conditional",
+          "conditions": {
+            "op": "and",
+            "items": [
+              {
+                "t": "param",
+                "id": "p_gold",
+                "cmp": ">=",
+                "value": 3
+              }
+            ]
+          },
+          "actions": [
+            {
+              "t": "param",
+              "id": "p_gold",
+              "op": "sub",
+              "value": 3
+            },
+            {
+              "t": "item",
+              "id": "i_map",
+              "op": "give",
+              "value": 1
+            }
+          ],
+          "reason": "Не хватает золота",
+          "color": "#c8a24a",
+          "style": "default"
+        },
+        {
+          "id": "btn_mxq041flbcjob",
+          "texts": {
+            "ru": "Отказаться",
+            "en": "Refuse"
+          },
+          "action": "goto",
+          "target": "s_harbor",
+          "visibility": "always",
+          "conditions": {
+            "op": "and",
+            "items": []
+          },
+          "actions": [],
+          "reason": "",
+          "color": "#8d97a5",
+          "style": "default"
+        }
+      ],
+      "display": {
+        "textAlign": "inherit",
+        "hideText": false
+      }
+    },
+    {
+      "id": "s_merchant_ok",
+      "title": "Карта у вас",
+      "chapter": "ch_port",
+      "tags": [
+        "торговля"
+      ],
+      "notes": "",
+      "texts": {
+        "ru": "Вы отсчитываете три монеты. Торговец кивает и отдаёт карту, свёрнутую в трубку.",
+        "en": "You count out three coins. The merchant nods and hands you the rolled-up map."
+      },
+      "pos": {
+        "x": 640,
+        "y": 260
+      },
+      "isEnd": false,
+      "media": {
+        "bg": {
+          "asset": null,
+          "fit": "cover",
+          "opacity": 1
+        },
+        "audio": {
+          "asset": null,
+          "volume": 1,
+          "loop": true
+        },
+        "images": [],
+        "videos": []
+      },
+      "entry": {
+        "conditions": null,
+        "actions": []
+      },
+      "buttons": [
+        {
+          "id": "btn_mxq041flc2ser",
+          "texts": {
+            "ru": "Вернуться в порт",
+            "en": "Back to the port"
+          },
+          "action": "goto",
+          "target": "s_harbor",
+          "visibility": "always",
+          "conditions": {
+            "op": "and",
+            "items": []
+          },
+          "actions": [],
+          "reason": "",
+          "color": "",
+          "style": "default"
+        }
+      ],
+      "display": {
+        "textAlign": "inherit",
+        "hideText": false
+      }
+    },
+    {
+      "id": "s_hold",
+      "title": "Трюм",
+      "chapter": "ch_night",
+      "tags": [
+        "корабль",
+        "опасность"
+      ],
+      "notes": "",
+      "texts": {
+        "ru": "В трюме холодно. Балки скрипят. Без плана здесь легко заблудиться.",
+        "en": "The hold is cold. Beams creak. Without a plan it is easy to get lost here."
+      },
+      "pos": {
+        "x": 900,
+        "y": 60
+      },
+      "isEnd": false,
+      "media": {
+        "bg": {
+          "asset": "m_hold",
+          "fit": "cover",
+          "opacity": 1
+        },
+        "audio": {
+          "asset": null,
+          "volume": 1,
+          "loop": true
+        },
+        "images": [],
+        "videos": []
+      },
+      "entry": {
+        "conditions": null,
+        "actions": []
+      },
+      "buttons": [
+        {
+          "id": "btn_mxq041fld3kj0",
+          "texts": {
+            "ru": "Найти выход по карте",
+            "en": "Find the way with the map"
+          },
+          "action": "goto",
+          "target": "s_treasure",
+          "visibility": "conditional",
+          "conditions": {
+            "op": "and",
+            "items": [
+              {
+                "t": "item",
+                "id": "i_map",
+                "cmp": ">=",
+                "value": 1
+              }
+            ]
+          },
+          "actions": [
+            {
+              "t": "item",
+              "id": "i_coin",
+              "op": "give",
+              "value": 2
+            },
+            {
+              "t": "item",
+              "id": "i_achieve",
+              "op": "give",
+              "value": 1
+            },
+            {
+              "t": "item",
+              "id": "i_stealth",
+              "op": "give",
+              "value": 1
+            }
+          ],
+          "reason": "Без карты вы заблудитесь",
+          "color": "#6aa96b",
+          "style": "default"
+        },
+        {
+          "id": "btn_mxq041flewogm",
+          "texts": {
+            "ru": "Наверх, на воздух",
+            "en": "Up to the fresh air"
+          },
+          "action": "goto",
+          "target": "s_harbor",
+          "visibility": "always",
+          "conditions": {
+            "op": "and",
+            "items": []
+          },
+          "actions": [
+            {
+              "t": "param",
+              "id": "p_hp",
+              "op": "sub",
+              "value": 2
+            }
+          ],
+          "reason": "",
+          "color": "#d4655a",
+          "style": "default"
+        }
+      ],
+      "display": {
+        "textAlign": "inherit",
+        "hideText": false
+      }
+    },
+    {
+      "id": "s_treasure",
+      "title": "Ящик в дальней части трюма",
+      "chapter": "ch_night",
+      "tags": [
+        "финал"
+      ],
+      "notes": "",
+      "texts": {
+        "ru": "За полусгнившей переборкой — тяжёлый ящик. Вы нашли его.",
+        "en": "Behind a half-rotted bulkhead stands a heavy crate. You found it."
+      },
+      "pos": {
+        "x": 1160,
+        "y": 0
+      },
+      "isEnd": true,
+      "media": {
+        "bg": {
+          "asset": "m_hold",
+          "fit": "cover",
+          "opacity": 1
+        },
+        "audio": {
+          "asset": null,
+          "volume": 1,
+          "loop": true
+        },
+        "images": [],
+        "videos": []
+      },
+      "entry": {
+        "conditions": null,
+        "actions": []
+      },
+      "buttons": [],
+      "display": {
+        "textAlign": "inherit",
+        "hideText": false
+      }
+    },
+    {
+      "id": "s_leave",
+      "title": "Уйти из города",
+      "chapter": "ch_port",
+      "tags": [
+        "финал"
+      ],
+      "notes": "",
+      "texts": {
+        "ru": "Вы разворачиваетесь и уходите по набережной. Гавань остаётся позади — возможно, навсегда.",
+        "en": "You turn and walk away along the embankment. The harbour stays behind — perhaps forever."
+      },
+      "pos": {
+        "x": 80,
+        "y": 320
+      },
+      "isEnd": true,
+      "media": {
+        "bg": {
+          "asset": null,
+          "fit": "cover",
+          "opacity": 1
+        },
+        "audio": {
+          "asset": null,
+          "volume": 1,
+          "loop": true
+        },
+        "images": [],
+        "videos": []
+      },
+      "entry": {
+        "conditions": null,
+        "actions": []
+      },
+      "buttons": [],
+      "display": {
+        "textAlign": "inherit",
+        "hideText": false
+      }
+    }
+  ],
+  "actionGroups": [
+    {
+      "id": "ag_gear",
+      "name": "Сборы на ночь",
+      "note": "фонарь, решимость и отметка «готов идти до конца»",
+      "actions": [
+        {
+          "t": "item",
+          "id": "i_lamp",
+          "op": "give",
+          "value": 1
+        },
+        {
+          "t": "param",
+          "id": "p_brave",
+          "op": "set",
+          "value": true
+        },
+        {
+          "t": "item",
+          "id": "i_status",
+          "op": "give",
+          "value": 1
+        }
+      ]
+    }
+  ],
+  "exportedAt": "2026-12-16T10:42:16.271Z"
+}

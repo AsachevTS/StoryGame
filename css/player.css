@@ -1,0 +1,398 @@
+/* Оформление игрока */
+.pg {
+  --p-bg: #101216; --p-panel: #171a1f; --p-fg: #ece9e2; --p-fg2: #a09c93;
+  --p-accent: #c8a24a; --p-line: #2c313a; --p-radius: 10px;
+  --p-font: Georgia, "Times New Roman", serif; --p-size: 17px;
+  position: relative; display: flex; flex-direction: column; height: 100%; min-height: 100%;
+  background: var(--p-bg); color: var(--p-fg); font-family: var(--p-font); font-size: var(--p-size);
+}
+.pg[data-theme="light"] {
+  --p-bg: #f4f1ea; --p-panel: #ffffff; --p-fg: #23211d; --p-fg2: #6d675d;
+  --p-line: #ddd6c9; --p-accent: #8a6f2c;
+}
+.pg * { box-sizing: border-box; }
+.pg-head { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--p-line); background: var(--p-panel); }
+.pg-title { font-size: 16px; font-weight: 600; letter-spacing: .3px; flex: 1; }
+.pg-menu { display: flex; gap: 6px; flex-wrap: wrap; }
+.pg-menu button, .pg button {
+  background: transparent; border: 1px solid var(--p-line); color: var(--p-fg2);
+  padding: 4px 10px; border-radius: 6px; cursor: pointer; font-family: inherit; font-size: 13px;
+}
+.pg-menu button:hover { color: var(--p-accent); border-color: var(--p-accent); }
+.pg-body { display: flex; flex: 1; min-height: 0; }
+.pg-main { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 14px; gap: 12px; overflow: auto; }
+.pg-side {
+  width: 240px; flex: 0 0 240px; border-left: 1px solid var(--p-line); background: var(--p-panel);
+  padding: 12px; display: flex; flex-direction: column; gap: 12px; overflow: auto;
+}
+.pg[data-layout="wide"] .pg-side { width: 280px; flex-basis: 280px; }
+.pg-portrait img { width: 100%; border-radius: var(--p-radius); display: block; }
+.pg-panel { border: 1px solid var(--p-line); border-radius: var(--p-radius); padding: 8px 10px; }
+.pg-panel h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .8px; color: var(--p-fg2); font-weight: 600; font-family: system-ui, sans-serif; }
+.pg-stat { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-family: system-ui, sans-serif; font-size: 13px; }
+.pg-stat .nm { flex: 1; color: var(--p-fg2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pg-stat .vl { color: var(--p-accent); font-variant-numeric: tabular-nums; }
+.pg-bar { height: 5px; background: var(--p-line); border-radius: 3px; overflow: hidden; margin-top: 2px; }
+.pg-bar i { display: block; height: 100%; background: var(--p-accent); transition: width .25s ease, background .25s ease; }
+
+/* Направление полосы параметра видно даже пустым: дорожка окрашена тем же переходом,
+   что и заливка, поэтому «зелёный → красный» и «красный → зелёный» не спутать. */
+.pg-bar[data-bar="greenRed"] { background: linear-gradient(90deg, rgba(63,163,77,.42), rgba(140,120,60,.30), rgba(192,57,43,.42)); }
+.pg-bar[data-bar="redGreen"] { background: linear-gradient(90deg, rgba(192,57,43,.42), rgba(140,120,60,.30), rgba(63,163,77,.42)); }
+.pg-inv-item { display: flex; gap: 8px; align-items: center; font-family: system-ui, sans-serif; font-size: 13px; padding: 3px 0; }
+.pg-inv-item img { width: 22px; height: 22px; object-fit: contain; border-radius: 3px; }
+.pg-inv-item .cnt { margin-left: auto; color: var(--p-accent); }
+.pg-media { position: relative; border-radius: var(--p-radius); overflow: hidden; background: #0a0c0e; min-height: 260px; flex: 1 1 auto; }
+
+/* Фон «по центру»: сама картинка заданной высоты, по бокам — её смазанные края, уходящие в темноту */
+.pg-bgcenter { position: absolute; inset: 0; }
+.pg-bgcore {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  max-width: 94%; object-fit: contain; border-radius: 4px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .55);
+}
+.pg-bgblur {
+  position: absolute; top: 0; bottom: 0; width: 56%;
+  background-size: cover; background-position: center; background-repeat: no-repeat;
+  filter: blur(26px) brightness(.38) saturate(.85);
+  transform: scale(1.14);
+}
+.pg-bgblur.l { left: 0; -webkit-mask-image: linear-gradient(90deg, #000 24%, transparent 100%); mask-image: linear-gradient(90deg, #000 24%, transparent 100%); }
+.pg-bgblur.r { right: 0; -webkit-mask-image: linear-gradient(270deg, #000 24%, transparent 100%); mask-image: linear-gradient(270deg, #000 24%, transparent 100%); }
+@media (prefers-reduced-motion: no-preference) { .pg-bgcore { transition: height .3s ease; } }
+.pg-media video, .pg-media img.overlay { position: absolute; transform: translate(-50%, -50%); max-width: 92%; }
+.pg-media video { border-radius: 6px; background: #000; }
+.pg-text { white-space: pre-wrap; line-height: 1.6; }
+.pg-buttons { display: grid; gap: 8px; }
+.pg-buttons.inline { display: flex; flex-wrap: wrap; }
+.pg-buttons.inline button { flex: 1 1 auto; }
+.pg-buttons button {
+  padding: 10px 14px; border: 1px solid var(--p-line); border-radius: 8px; background: var(--p-panel);
+  color: var(--p-fg); text-align: left; font-family: inherit; font-size: 15px;
+}
+.pg-buttons button:hover:not(:disabled) { border-color: var(--p-accent); color: var(--p-accent); }
+.pg-buttons button:disabled { opacity: .45; cursor: not-allowed; }
+.pg-buttons .why { display: block; font-size: 12px; color: var(--p-fg2); margin-top: 3px; font-family: system-ui, sans-serif; }
+.pg-end { position: absolute; inset: 0; background: rgba(8,9,11,.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+.pg-end[hidden] { display: none; }
+.pg-end h2 { margin: 0; font-size: 26px; letter-spacing: 2px; text-transform: uppercase; color: var(--p-accent); }
+.pg-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; z-index: 5; }
+.pg-dialog { background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 12px; padding: 16px; max-width: 420px; width: 100%; font-family: system-ui, sans-serif; font-size: 14px; }
+.pg-dialog h3 { margin: 0 0 12px; font-size: 15px; }
+.pg-slot { display: flex; align-items: center; gap: 8px; padding: 8px; border: 1px solid var(--p-line); border-radius: 8px; margin-bottom: 8px; }
+.pg-slot .info { flex: 1; color: var(--p-fg2); font-size: 12px; }
+.pg-slot .info b { display: block; color: var(--p-fg); font-size: 13px; font-weight: 600; }
+.pg-note { color: var(--p-fg2); font-size: 12px; font-family: system-ui, sans-serif; }
+.pg-drop {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  height: 100%; min-height: 70vh; text-align: center; padding: 30px;
+}
+.pg-drop .big { font-size: 20px; color: var(--p-accent); }
+.pg-drop.drag { background: #1a2030; outline: 2px dashed var(--p-accent); outline-offset: -12px; }
+.pg-credit { margin-top: 18px; color: var(--p-fg2); font-size: 12px; font-family: system-ui, sans-serif; opacity: .8; }
+@media (max-width: 780px) {
+  .pg-body { flex-direction: column-reverse; }
+  .pg-side { width: 100%; flex: 0 0 auto; border-left: none; border-top: 1px solid var(--p-line); flex-direction: row; overflow-x: auto; }
+  .pg-side > * { min-width: 200px; }
+}
+
+/* ---------- меню, языки, панели ---------- */
+.pg-head-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.pg-lang {
+  background: transparent; border: 1px solid var(--p-line); color: var(--p-fg2);
+  border-radius: 6px; padding: 4px 8px; font-family: system-ui, sans-serif; font-size: 12px;
+}
+.pg-dialog.wide { max-width: 720px; }
+.pg-dialog h3 { display: flex; gap: 8px; align-items: center; }
+.pg-tag { font-size: 11px; padding: 1px 7px; border-radius: 10px; border: 1px solid var(--p-line); color: var(--p-fg2); font-weight: 400; }
+.pg-sub { margin: 12px 0 6px; font-size: 11px; letter-spacing: .8px; text-transform: uppercase; color: var(--p-fg2); }
+/* персонаж: лицо · полный образ · одежда — в строку, инвентарь ниже, описание под ним */
+.pg-char { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+.pg-char-media { display: flex; flex-wrap: wrap; gap: 10px; width: 100%; flex: 0 0 auto; align-items: flex-start; }
+.pg-char-portrait { width: 100%; border-radius: 10px; display: block; background: #0d0f12; }
+.pg-char-portrait.empty { height: 150px; display: flex; align-items: center; justify-content: center;
+  color: var(--p-fg2); font-size: 12px; border: 1px dashed var(--p-line); }
+.pg-char-gallery { display: flex; flex-wrap: wrap; gap: 4px; flex: 0 0 100%; }
+.pg-char-gallery img { width: 52px; height: 52px; object-fit: cover; border-radius: 4px; }
+.pg-char-info { flex: 1; min-width: 0; line-height: 1.55; }
+.pg-journal { max-height: 58vh; overflow: auto; }
+.pg-journal-row { display: flex; gap: 8px; padding: 5px 0; border-bottom: 1px dashed var(--p-line); font-size: 13px; }
+.pg-journal-row .ic { color: var(--p-accent); width: 14px; }
+.pg-journal-row.choice span:last-child { color: var(--p-fg2); }
+.pg-attr-row { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--p-line); font-size: 13px; flex-wrap: wrap; }
+.pg-attr-row img { width: 22px; height: 22px; object-fit: contain; border-radius: 3px; }
+.pg-attr-row .dotmark { width: 22px; text-align: center; color: var(--p-fg2); }
+.pg-attr-row.got .pg-attr-name { color: var(--p-fg); }
+.pg-attr-row:not(.got) { opacity: .5; }
+.pg-attr-name { flex: 1; }
+.pg-attr-val { color: var(--p-accent); font-variant-numeric: tabular-nums; }
+.pg-attr-desc { flex-basis: 100%; color: var(--p-fg2); font-size: 12px; padding-left: 30px; }
+.pg-end-credit { max-width: 70%; text-align: center; }
+.pg-text strong { color: #fff; }
+.pg-text em { opacity: .92; }
+.pg[data-theme="light"] .pg-text strong { color: #000; }
+@media (max-width: 780px) {
+  .pg-char-media { max-height: none; }
+  .pg-char-slot { flex: 1 1 30%; }
+}
+
+/* ---------- места под изображения ---------- */
+.pg-portrait-box { padding: 0; overflow: hidden; }
+.pg-char-slot { flex: 1 1 0; min-width: 0; margin-bottom: 0; }
+.pg-char-slot img { width: 100%; max-height: 260px; object-fit: contain; border-radius: 10px; display: block; background: #0d0f12; }
+.pg-char-slot-cap { font-size: 11px; color: var(--p-fg2); margin-top: 3px; text-align: center; letter-spacing: .3px; }
+.pg .img-empty {
+  min-height: 110px; color: var(--p-fg2); background: rgba(255, 255, 255, .02);
+  border: 1px dashed var(--p-line); border-radius: 10px;
+}
+.pg .img-empty-qbg { fill: var(--p-panel); stroke: currentColor; }
+.pg .img-empty-q { fill: var(--p-accent); }
+.pg .img-empty-text { color: var(--p-fg2); font-size: 12px; }
+.pg .img-empty-cap { color: var(--p-fg2); opacity: .7; }
+.pg .img-empty.tiny { min-height: 48px; }
+.pg .img-empty.tiny .img-empty-text { display: none; }
+.pg-char-media { max-height: 46vh; overflow-y: auto; }
+
+/* инвентарь в окне персонажа — строкой под картинками */
+.pg-char-inv { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-family: system-ui, sans-serif; }
+.pg-char-inv .cap { font-size: 11px; letter-spacing: .8px; text-transform: uppercase; color: var(--p-fg2); margin-right: 4px; }
+.pg-inv-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px;
+  border: 1px solid var(--p-line); border-radius: 999px; font-size: 12px; color: var(--p-fg); }
+.pg-inv-chip img { width: 20px; height: 20px; object-fit: contain; border-radius: 50%; }
+.pg-inv-chip .n { color: var(--p-accent); }
+
+
+/* ---------- стартовый экран ---------- */
+.pg.at-start .pg-body { display: none; }
+.pg-start { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(120% 90% at 50% 0%, rgba(200,162,74,.10), transparent 60%), var(--p-bg);
+  z-index: 6; padding: 24px; }
+.pg-start[hidden] { display: none; }
+.pg-start-inner { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; max-width: 660px;
+  max-height: calc(100% - 8px); overflow-y: auto; padding-right: 4px; }
+.pg-start-title { margin: 0; font-size: 34px; letter-spacing: 1px; color: var(--p-fg); font-weight: 600; }
+.pg-start-sub { color: var(--p-fg2); font-size: 15px; }
+.pg-start-btns { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; min-width: 220px; }
+.pg-start-btns button { padding: 11px 22px; font: inherit; font-size: 16px; color: var(--p-fg);
+  background: var(--p-panel); border: 1px solid var(--p-line); border-radius: var(--p-radius); cursor: pointer; }
+.pg-start-btns button:hover { border-color: var(--p-accent); color: var(--p-accent); }
+.pg-start-btns .pg-start-go { border-color: var(--p-accent); color: var(--p-accent);
+  background: color-mix(in srgb, var(--p-accent) 14%, transparent); font-size: 17px; }
+.pg-start-links { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
+.pg-start-link { padding: 7px 14px; border: 1px solid var(--p-line); border-radius: 999px;
+  color: var(--p-fg2); text-decoration: none; font-size: 13px; font-family: system-ui, sans-serif; }
+.pg-start-link:hover { border-color: var(--p-accent); color: var(--p-accent); }
+.pg-start-link.patreon { border-color: #9a6a4a; color: #d59a6e; }
+.pg-start-link.patreon:hover { background: rgba(213,154,110,.12); }
+.pg-start-credit { margin-top: 18px; color: var(--p-fg2); font-size: 12px; font-family: system-ui, sans-serif; opacity: .85; }
+
+/* описание игры на стартовом экране */
+.pg-start-about { display: flex; gap: 14px; align-items: flex-start; text-align: left; margin-top: 6px;
+  padding: 12px; border: 1px solid var(--p-line); border-radius: var(--p-radius); background: var(--p-panel); }
+.pg-start-about img { flex: 0 0 auto; width: 180px; max-height: 220px; object-fit: contain;
+  border-radius: 8px; background: #0d0f12; }
+.pg-start-desc { flex: 1; min-width: 0; font-size: 14px; line-height: 1.55; color: var(--p-fg); }
+.pg-start-desc p { margin: 0 0 6px; }
+@media (max-width: 780px) {
+  .pg-start-about { flex-direction: column; align-items: center; text-align: left; }
+  .pg-start-about img { width: 100%; max-width: 260px; }
+}
+
+/* ---------- окно «Детали» ---------- */
+.pg-details { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+.pg-detail { margin: 0; display: flex; flex-direction: column; gap: 5px; }
+.pg-detail img { width: 100%; border-radius: 10px; display: block; }
+.pg-detail figcaption { font-size: 12px; color: var(--p-fg2); text-align: center; letter-spacing: .3px;
+  font-family: system-ui, sans-serif; }
+.pg-detail .img-empty { min-height: 120px; }
+@media (max-width: 780px) {
+  .pg-start-title { font-size: 26px; }
+  .pg-details { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+}
+
+
+/* ---------- кликабельные картинки и полный размер ---------- */
+.zoomable, .pg-detail.zoomable, .pg-char-gallery img, .pg-portrait-box img[data-zoom] { cursor: zoom-in; }
+.pg-detail.zoomable:hover img, .pg-char-gallery img:hover { filter: brightness(1.08); }
+.pg-zoom { position: absolute; inset: 0; z-index: 40; background: rgba(6, 7, 9, .94);
+  display: flex; align-items: center; justify-content: center; padding: 18px; cursor: zoom-out; }
+.pg-zoom figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 100%; }
+.pg-zoom img { max-width: 96vw; max-height: 88vh; object-fit: contain; border-radius: 8px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .55); }
+.pg-zoom figcaption { color: var(--p-fg2); font-size: 13px; font-family: system-ui, sans-serif; }
+
+/* ---------- кнопки выхода из сцены без действий ---------- */
+.pg-deadend { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+.pg-deadend button { padding: 8px 18px; font: inherit; font-size: 15px; cursor: pointer;
+  color: var(--p-fg); background: var(--p-panel); border: 1px solid var(--p-line); border-radius: var(--p-radius); }
+.pg-deadend button:hover { border-color: var(--p-accent); color: var(--p-accent); }
+.pg-deadend button.go { border-color: var(--p-accent); color: var(--p-accent);
+  background: color-mix(in srgb, var(--p-accent) 14%, transparent); }
+.pg-end-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+
+/* ---------- сообщения, которые выводят действия ---------- */
+.pg-msgs {
+  position: absolute; left: 50%; top: 14px; transform: translateX(-50%);
+  display: flex; flex-direction: column; gap: 8px; align-items: center;
+  z-index: 45; width: max-content; max-width: min(600px, 88%); pointer-events: none;
+}
+.pg-msg {
+  background: rgba(12,14,18,.95); border: 1px solid var(--p-accent); color: var(--p-fg);
+  padding: 10px 16px; border-radius: 10px; font-family: system-ui, sans-serif; font-size: 14px;
+  line-height: 1.45; box-shadow: 0 10px 30px rgba(0,0,0,.45); white-space: pre-wrap;
+  opacity: 0; transform: translateY(-8px); transition: opacity .2s ease, transform .2s ease;
+  pointer-events: auto; cursor: pointer;
+}
+.pg-msg.shown { opacity: 1; transform: none; }
+.pg-msg.gone { opacity: 0; transform: translateY(-8px); }
+
+/* ---------- переходы между сценами ---------- */
+.pg-tr { position: absolute; inset: 0; z-index: 40; overflow: hidden; pointer-events: none; perspective: 1400px; }
+.pg-tr .dark {
+  position: absolute; inset: 0; opacity: 0; transition: opacity .56s ease;
+  background: radial-gradient(circle at 50% 48%, rgba(255,246,214,.20) 0%, rgba(0,0,0,.88) 46%, #000 72%);
+}
+.pg-tr.in .dark { opacity: 1; }
+.pg-tr.out .dark { opacity: 0; transition-duration: .59s; }
+
+.pg-tr .sheet {
+  position: absolute; inset: 0; transform: translateX(112%) rotateY(-16deg);
+  transition: transform .60s cubic-bezier(.45,0,.25,1);
+  box-shadow: -18px 0 40px rgba(0,0,0,.55);
+  background: linear-gradient(100deg, rgba(0,0,0,.94), var(--p-panel, #171a1f) 10%, var(--p-bg, #101216) 88%, rgba(0,0,0,.94));
+}
+.pg-tr.in .sheet { transform: translateX(0) rotateY(0); }
+.pg-tr.out .sheet { transform: translateX(-112%) rotateY(16deg); transition-duration: .65s; }
+
+.pg-tr .half {
+  position: absolute; top: 0; bottom: 0; width: 50.5%;
+  background: linear-gradient(90deg, #080a0d, #1b2029 55%, #080a0d);
+  transition: transform .47s ease-in; box-shadow: inset 0 0 60px rgba(0,0,0,.8);
+}
+.pg-tr .half.left { left: 0; transform: translateX(-103%); }
+.pg-tr .half.right { right: 0; transform: translateX(103%); }
+.pg-tr.in .half.left, .pg-tr.in .half.right { transform: translateX(0); }
+.pg-tr.out .half.left { transform: translateX(-103%); transition: transform .58s cubic-bezier(.3,0,.2,1); }
+.pg-tr.out .half.right { transform: translateX(103%); transition: transform .58s cubic-bezier(.3,0,.2,1); }
+
+/* сборка без анимаций: мгновенная смена сцены */
+@media (prefers-reduced-motion: reduce) {
+  .pg-tr:not(.tr-stage-over) { display: none; }
+  .pg-msg { transition: none; }
+}
+
+/* ---------- экран открытия игры: иконка, прогресс, загрузка с сервера ---------- */
+.pg-brand { margin-bottom: 4px; }
+.pg-brand img { width: 64px; height: 64px; border-radius: 14px; display: block;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .45); }
+.pg-drop button { padding: 9px 18px; font-size: 14px; cursor: pointer; }
+.pg-hint { max-width: 52ch; line-height: 1.5; }
+.pg-progress { width: min(420px, 88%); margin-top: 4px; }
+.pg-progress .pg-bar { height: 8px; border-radius: 5px; background: rgba(255, 255, 255, .08); }
+.pg-progress .pg-bar i { width: 0; background: var(--p-accent, #c8a24a); transition: width .2s ease; }
+.pg-progress .pg-note { margin-top: 6px; }
+.pg-progress.spin .pg-bar i { width: 100% !important; opacity: .3; animation: pg-pulse 1.1s linear infinite; }
+@keyframes pg-pulse { 0%, 100% { opacity: .12 } 50% { opacity: .5 } }
+.pg-server { margin-top: 4px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.pg-server-btn { border-color: var(--p-accent, #c8a24a) !important; color: var(--p-accent, #c8a24a) !important; }
+
+/* ---------- слоты сохранений ---------- */
+.pg-slot.auto { border-style: dashed; }
+.pg-slot.auto .info b { color: var(--p-accent); }
+.pg-slot.bad { border-color: #7d4a3a; }
+.pg-slot-warn { color: #e0a08a; margin-top: 3px; }
+.pg-warn { border: 1px solid #7d4a3a; background: rgba(160, 70, 40, .14); color: #f0c8b4;
+  border-radius: 8px; padding: 8px 10px; margin-bottom: 10px;
+  font-family: system-ui, sans-serif; font-size: 13px; line-height: 1.5; }
+.pg-warn b { color: #ffd9c6; }
+.pg-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 10px; }
+.pg-row button { padding: 6px 12px; }
+.pg-slot-tools { justify-content: flex-start; }
+.pg-check { display: flex; gap: 8px; align-items: center; }
+.pg-video-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 4;
+  padding: 10px 18px; font-size: 15px; }
+/* ---------- телефоны: до 520 px по ширине ---------- */
+@media (max-width: 520px) {
+  .pg-head { padding: 8px 10px; flex-wrap: wrap; }
+  .pg-title { font-size: 14px; flex: 1 0 100%; }
+  .pg-menu button { padding: 3px 8px; font-size: 12px; }
+  .pg-main { padding: 8px; gap: 8px; }
+  .pg-media { min-height: 170px; }
+  .pg-buttons button { font-size: 14px; padding: 9px 12px; }
+  .pg-drop { padding: 18px; min-height: 60vh; gap: 8px; }
+  .pg-brand img { width: 52px; height: 52px; }
+  .pg-dialog { padding: 12px; max-width: 100%; }
+  .pg-slot { flex-wrap: wrap; }
+  .pg-slot button { margin-left: auto; }
+  .pg-row button { flex: 1 1 auto; }
+  .pg-start-title { font-size: 22px; }
+  .pg-start-about img { max-width: 100%; }
+  .pg-progress { width: 100%; }
+}
+
+/* ---------- телефон в горизонте: сцена важнее полей ---------- */
+@media (max-height: 480px) and (orientation: landscape) {
+  .pg-head { padding: 4px 10px; }
+  .pg-media { min-height: 110px; }
+  .pg-main { padding: 8px; gap: 6px; }
+  .pg-side { max-height: 30vh; }
+}
+
+
+/* ---------- 1.5.4: иконки инвентаря, выброс, картинки, предупреждение ---------- */
+
+/* Иконка всегда занимает квадрат: файл любой пропорции вписывается внутрь,
+   а не растягивает строку и не прыгает по высоте. */
+.pg-inv-icon {
+  width: 24px; height: 24px; flex: 0 0 24px;
+  object-fit: contain; object-position: center;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, .05);
+}
+.pg-inv-icon.empty { display: inline-block; opacity: .35; }
+.pg-inv-item .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pg-inv-item .cnt { color: var(--p-accent); font-variant-numeric: tabular-nums; }
+.pg-inv-cap { font-weight: normal; font-size: 11px; color: var(--p-fg2); opacity: .8; margin-left: 6px; }
+
+/* кнопки выброса: одна штука и вся стопка */
+.pg-drop {
+  flex: 0 0 auto; width: 20px; height: 20px; line-height: 1;
+  border-radius: 3px; border: 1px solid var(--p-line);
+  background: transparent; color: var(--p-fg2);
+  font: 13px/1 system-ui, sans-serif; cursor: pointer; padding: 0;
+}
+.pg-drop:hover { border-color: var(--p-accent); color: var(--p-accent); }
+.pg-drop.all:hover { border-color: #d4655a; color: #d4655a; }
+
+/* цветной маркер параметра в боковой панели */
+.pg-pdot {
+  width: 7px; height: 7px; border-radius: 50%; flex: 0 0 7px;
+  display: inline-block; margin-right: 2px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .25);
+}
+
+/* картинка «вместе с другими действиями» — поверх сцены, игре не мешает */
+.pg-media-shot {
+  position: absolute; right: 12px; bottom: 12px; width: min(38%, 320px);
+  z-index: 3; pointer-events: auto;
+  border-radius: 8px; overflow: hidden;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .45);
+  background: rgba(0, 0, 0, .3);
+}
+.pg-media-shot img { display: block; width: 100%; height: auto; cursor: zoom-in; }
+
+/* картинка «отдельно»: пока не закрыта, дальше ничего не происходит */
+.pg-shot-dialog { max-width: min(92vw, 900px); }
+.pg-shot { text-align: center; }
+.pg-shot img { max-width: 100%; max-height: 74vh; object-fit: contain; }
+
+/* предупреждение при запуске */
+.pg-warn { max-width: 520px; }
+.pg-warn-text { margin: 10px 0 16px; line-height: 1.5; }
+.pg-warn-btns { display: flex; gap: 10px; justify-content: flex-end; }
+.pg-warn-btns button.go { border-color: var(--p-accent); color: var(--p-accent); }
+
+.pg-quit {
+  display: flex; align-items: center; justify-content: center;
+  height: 100%; min-height: 60vh; font: 15px/1.5 system-ui, sans-serif; color: #8d97a5;
+}
