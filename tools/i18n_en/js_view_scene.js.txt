@@ -1,0 +1,93 @@
+(copy)
++ video
++ image
++ button
+· untranslated:
+Autoplay with sound may be blocked by the browser — the player will show a play button. «Muted» is recommended.
+The browser would not play the file
+Video
+Fit
+All texts of this scene are already translated into the selected languages.
+Text alignment
+Above
+Chapter
+Volume
+Next
+Button action
+Actions after the choice
+Actions on entry (in order)
+Duplicate
+Upload an audio file
+Upload a video
+Upload an image
+Upload a file
+Author notes (the player never sees them)
+The sound starts when the player enters the scene. On the way to another scene it stops or is replaced by that scene's sound, while coming back does not restart the file.
+Images over the background
+Buttons and transitions
+No buttons — the scene has no exits.
+Copy
+Scene media
+Tags (comma separated)
+Author title
+Below
+General
+Translate the scene text and its buttons from the main language into the others
+Translation failed:
+Model translation is unavailable: no API key set. The AI tab → Connection.
+Display
+After it ends
+Preview
+Scene preview:
+Reason it is unavailable
+Opacity
+Play
+Editing language
+Fallback image
+Custom colour
+Target scene
+No scene selected. Pick one in the list on the left or create a new one.
+Transition scene
+Button text
+Scene text —
+Delete
+Condition (reference; evaluated on entry)
+Conditions
+Conditions and actions on entry
+Conditions not met
+File
+File added:
+Scene background
+Scene background — sound
+Colour:
+Width, %
+Scene language:
+autoplay
+muted
+always active
+ending scene
+end the game
+as the player sees it:
+for example: needs a key
+start scene
+disabled without conditions
+no
+stop
+translate into the other languages
+translating…
+go to the scene
+switching does not change the text, only where it is written
+go to scene
+writing into:
+loop
+loop
+reset
+hide
+hide the text
+has text
+no text
+actions only
+only under conditions
+delete
+← take the text from the main language
+↑ upload a file

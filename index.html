@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StoryGame Builder — конструктор сценариев</title>
+<meta name="description" content="Конструктор интерактивных сюжетных игр: сцены, переходы, параметры, медиа, сборка в один файл.">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/icon-16.png">
+<link rel="apple-touch-icon" href="assets/icon-256.png">
+<meta name="theme-color" content="#14161a">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/player.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="brand">
+      <img class="brand-icon" src="assets/icon-64.png" alt="StoryGame Builder" width="30" height="30">
+      <span class="brand-text"><b>StoryGame</b> <span>Builder</span><em id="appVersion" class="brand-ver">v1.1.0</em></span>
+    </div>
+    <input id="projectTitle" class="title-input" placeholder="Название игры">
+    <nav id="tabs">
+      <button data-tab="map" class="active">Карта</button>
+      <button data-tab="menu">Меню</button>
+      <button data-tab="groups">Группы</button>
+      <button data-tab="scene">Сцена</button>
+      <button data-tab="params">Параметры</button>
+      <button data-tab="items">Предметы</button>
+      <button data-tab="media">Медиа</button>
+      <button data-tab="ui">Интерфейс</button>
+      <button data-tab="ai">ИИ</button>
+      <button data-tab="check">Проверка</button>
+      <button data-tab="test">Тест</button>
+    </nav>
+    <div class="toolbar">
+      <span class="lang-switch" id="uiLang" title="Язык интерфейса конструктора (не язык игры)">
+        <button type="button" data-lang="ru" class="active">RU</button><button type="button" data-lang="en">EN</button>
+      </span>
+      <button id="btnNew" title="Новый проект">Новый</button>
+      <button id="btnOpen" title="Открыть .json или .storygame">Открыть</button>
+      <button id="btnSave" title="Сохранить в браузере (Ctrl+S)">Сохранить</button>
+      <button id="btnFolder" title="Каталог проекта: сохранение и перенос на другой ПК">Каталог</button>
+      <button id="btnBackup" title="Скачать резервную копию проекта">Копия</button>
+      <button id="btnRelease" class="primary" title="Сформировать версию игры в файл .storygame — для плеера, без данных карты и сцен конструктора">Сформировать версию в .storygame</button>
+      <button id="btnExport" title="Экспорт: параметры сборки, пароль, одиночный HTML">Экспорт</button>
+      <button id="btnQuit" class="quit" title="Завершить работу: сохранить и закрыть приложение (Ctrl+Q)">Завершить работу</button>
+    </div>
+  </header>
+
+  <main id="workspace">
+    <aside id="sidebar"></aside>
+    <section id="content"></section>
+  </main>
+
+  <footer id="statusbar">
+    <span id="statusText"></span>
+    <span class="footer-credit">Инструмент для ваших игровых идей (с) 2026</span>
+    <span class="footer-right">
+      <a class="footer-thanks" href="https://yoomoney.ru/to/410013915227334" target="_blank" rel="noopener noreferrer">Поблагодарить разработчика</a>
+      <span id="statusRight"></span>
+    </span>
+  </footer>
+</div>
+
+<input type="file" id="filePicker" accept=".json,.storygame,application/json" hidden>
+
+<script src="js/util.js"></script>
+<script src="js/imaging.js"></script>
+<script src="js/version.js"></script>
+<script src="js/i18n_dict.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/richtext.js"></script>
+<script src="js/model.js"></script>
+<script src="js/store.js"></script>
+<script src="js/project_folder.js"></script>
+<script src="js/cond.js"></script>
+<script src="js/actions.js"></script>
+<script src="js/runtime.js"></script>
+<script src="js/validate.js"></script>
+<script src="js/container.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/translate.js"></script>
+<script src="js/ui_common.js"></script>
+<script src="js/player_ui.js"></script>
+<script src="js/view_map.js"></script>
+<script src="js/view_menu.js"></script>
+<script src="js/view_groups.js"></script>
+<script src="js/view_folder.js"></script>
+<script src="js/view_scene.js"></script>
+<script src="js/view_data.js"></script>
+<script src="js/view_check.js"></script>
+<script src="js/view_test.js"></script>
+<script src="js/view_ai.js"></script>
+<script src="js/export.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+JOURNAL
+Start a run
+The current scene, state, history and journal will appear here.
+INVENTORY
+NAVIGATION HISTORY
+Click «Start» to begin a run.
+Start scene for the test
+Initial state for the test
+Could not start: check the start scene
+Debug
+PARAMETERS
+BUTTON CONDITION CHECK
+Before starting you can set parameter and item values by hand to test a single branch.
+The run is reset. Click «Start».
+Reset state
+Status
+Scene
+entry
+yes
+available
+finished
+in progress
+disabled
+empty
+hidden
+→ choice "
+▶ Start

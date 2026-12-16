@@ -1,0 +1,18 @@
+{
+  "name": "storygame-builder",
+  "version": "1.5.6",
+  "private": true,
+  "description": "Конструктор интерактивных сюжетных игр с ветвлением, параметрами, инвентарём, атрибутами и медиа",
+  "license": "MIT",
+  "scripts": {
+    "test": "node tools/test_logic.js && node tools/test_round2.js && node tools/test_examples.js && node tools/smoke_dom.js && node tools/test_player2.js && node tools/test_features16.js && node tools/test_features17.js && node tools/test_features18.js && node tools/test_ai.js",
+    "i18n": "node tools/i18n_build.js",
+    "sync:web": "node desktop/sync-web.js"
+  },
+  "devDependencies": {
+    "jsdom": "^29.1.1"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
