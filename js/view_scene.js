@@ -87,6 +87,9 @@
       '<span class="hint">переключение не меняет текст, только то, куда он пишется</span></div>' +
       UI.richTools('sceneText') +
       '<textarea id="sceneText" rows="10" data-lang-text placeholder="Текст, который увидит игрок на языке «' + U.esc(M.langName(project, lang)) + '»">' + U.esc(curText) + '</textarea>' +
+      '<div class="row" style="align-items:center;margin-top:6px">' +
+      '<button class="btn small" type="button" data-act="improveText" title="Переписать текст через ИИ по промту из вкладки «ИИ» → «Улучшение и стилизация текста». Новый текст заменит текущий.">Обработать через ИИ</button>' +
+      '<span class="hint" data-improve-state></span></div>' +
       defInfo +
       '<div class="preview-box"><div class="hint" style="margin-bottom:4px">как увидит игрок:</div>' +
       '<div class="rich-preview" data-no-i18n>' + SG.richtext.render(curText || '—') + '</div></div>');
@@ -198,6 +201,10 @@
           return '<option value="' + o[0] + '"' + ((b.action || 'goto') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
         }).join('') + '</select></div>' +
         '<div class="field"><label>Сцена назначения</label><select data-btn-field="target">' + UI.sceneOpts(project, b.target) + '</select></div>' +
+        '<div class="field" style="max-width:190px" title="С какой стороны карточки выходит линия связи на карте. «Авто» — как раньше: влево или вправо."><label>Выход на карте</label><select data-btn-field="mapSide">' +
+        [['auto', 'авто'], ['right', 'вправо →'], ['bottom', 'вниз ↓'], ['left', 'влево ←'], ['top', 'вверх ↑']].map(function (o) {
+          return '<option value="' + o[0] + '"' + ((b.mapSide || 'auto') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
+        }).join('') + '</select></div>' +
         '<div class="field" style="max-width:200px"><label>Показ</label><select data-btn-field="visibility">' +
         [['always', 'всегда активна'], ['conditional', 'только при условиях'], ['disabled', 'неактивна без условий']].map(function (o) {
           return '<option value="' + o[0] + '"' + ((b.visibility || 'always') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
@@ -249,6 +256,22 @@
     }
 
     /* --- загрузка медиа прямо из полей сцены --- */
+    /* Новый файл, загруженный в сцену-локацию, сразу получает читаемое имя по её названию
+       (старые файлы и файлы, взятые из медиатеки повторно, не переименовываются). */
+    function renameFreshForScene(list, role, index, multi) {
+      const fresh = (list && list.created) || [];
+      let renamed = false;
+      SG.store.edit(function () {
+        fresh.forEach(function (f, k) {
+          if (f.kind !== 'image') return;
+          const idx = multi ? (index || 1) + k : (index || 0);
+          const nn = M.withAssetExt(M.sceneAssetBase(sc, role, idx), f.name);
+          if (nn && nn !== f.name) { f.name = nn; renamed = true; }
+        });
+      }, 'scene-upload-rename');
+      return renamed;
+    }
+
     function applyUpload(key, kind) {
       return UI.uploadMedia(project, kind).then(function (list) {
         if (!list.length) return;
@@ -263,6 +286,9 @@
           else if (head === 'vid') sc.media.videos[idx].asset = a.id;
           else if (head === 'fb') sc.media.videos[idx].fallback = a.id;
         }, 'media-upload');
+        if (head === 'scene-bg') renameFreshForScene(list, 'bg', 0);
+        else if (head === 'img') renameFreshForScene(list, 'image', sc.media.images.length > 1 ? idx + 1 : 0);
+        else if (head === 'fb') renameFreshForScene(list, 'fallback', 0);
         actions.rerender();
         SG.ui.toast('Файл добавлен: ' + a.name, 'ok');
       });
@@ -388,6 +414,28 @@
       const act = e.target.getAttribute('data-act');
       if (!act) return;
       const i = Number(e.target.getAttribute('data-i'));
+      if (act === 'improveText') {
+        const ta = pane.querySelector('#sceneText');
+        const stateBox = pane.querySelector('[data-improve-state]');
+        const src = ta ? String(ta.value || '') : '';
+        if (!src.trim()) { SG.ui.toast('Сначала напишите текст, который нужно обработать', 'err'); return; }
+        if (!SG.ai.hasKey()) { SG.ui.alert('Обработка через ИИ недоступна: не задан ключ API. Вкладка «ИИ» → «Подключение».'); return; }
+        const btn = e.target.closest('[data-act="improveText"]');
+        if (btn) btn.setAttribute('disabled', 'disabled');
+        if (stateBox) stateBox.textContent = 'обрабатываю…';
+        SG.ai.improveText(src, { lang: lang }).then(function (r) {
+          SG.store.edit(function () { sc.texts[lang] = r.text; }, 'ai-improve');
+          if (ta) ta.value = r.text;
+          const prev = pane.querySelector('.rich-preview');
+          if (prev) prev.innerHTML = SG.richtext.render(r.text || '—');
+          if (stateBox) stateBox.textContent = '✔ текст заменён (' + (r.model || 'ИИ') + ')';
+          SG.ui.toast('Текст обработан через ИИ', 'ok');
+        }).catch(function (err) {
+          if (stateBox) stateBox.textContent = '✘ ' + (err && err.message ? err.message : 'ошибка');
+          SG.ui.toast('ИИ не смог обработать текст: ' + (err && err.message ? err.message : 'ошибка'), 'err');
+        }).then(function () { if (btn) btn.removeAttribute('disabled'); });
+        return;
+      }
       if (act === 'addImage' || act === 'uploadImage') {
         if (act === 'uploadImage') {
           UI.uploadMedia(project, 'image').then(function (list) {
@@ -395,6 +443,8 @@
             SG.store.edit(function () {
               list.forEach(function (a) { sc.media.images.push({ asset: a.id, x: 50, y: 50, w: 40, fit: 'contain' }); });
             }, 'upload-image');
+            const totalImgs = sc.media.images.length;
+            renameFreshForScene(list, 'image', totalImgs > 1 ? totalImgs - list.length + 1 : 0, totalImgs > 1);
             actions.rerender();
           });
           return;
@@ -453,9 +503,9 @@
       } else if (act === 'preview') {
         const rt = SG.createRuntime(project);
         const api = UI.modal({
-          title: 'Предпросмотр сцены: ' + sc.title,
-          body: '<div style="height:62vh;border:1px solid #2f3540;border-radius:8px;overflow:hidden" id="__prev"></div>',
-          footer: false
+          title: 'Предпросмотр сцены: ' + sc.title + ' — окно можно растянуть за правый нижний угол',
+          body: '<div class="preview-stage" id="__prev"></div>',
+          footer: false, className: 'modal-preview', resizable: true
         });
         SG.PlayerUI.create({ root: api.body.querySelector('#__prev'), project: project, rt: rt, mode: 'test' });
         rt.start(sc.id);

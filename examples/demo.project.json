@@ -4,12 +4,12 @@
  "projectVersion": 2,
  "app": "StoryGame Builder 1.1",
  "meta": {
-  "id": "game_mxq041fh1vz5n",
+  "id": "game_mxqfxhws1p4d3",
   "title": "Тени над Порто-Веккьо",
   "description": "Демонстрация возможностей конструктора: ветвление, параметры, **разметка** и два языка.",
   "author": "StoryGame Builder",
-  "created": "2026-12-16T10:42:16.253Z",
-  "modified": "2026-12-16T10:42:16.254Z",
+  "created": "2026-12-16T18:05:04.876Z",
+  "modified": "2026-12-16T18:05:04.876Z",
   "lastScene": null,
   "descriptionAsset": null
  },
@@ -212,7 +212,7 @@
    "data": "data:audio/wav;base64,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",
    "duration": 0.3,
    "group": "grp_common",
-   "addedAt": "2026-12-16T10:42:16.257Z",
+   "addedAt": "2026-12-16T18:05:04.881Z",
    "path": null
   },
   {
@@ -223,7 +223,7 @@
    "size": 1157,
    "data": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAwIiBoZWlnaHQ9IjcwMCIgdmlld0JveD0iMCAwIDEyMDAgNzAwIj4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJza3kiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj4KPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMWQyYjNhIi8+PHN0b3Agb2Zmc2V0PSIwLjU1IiBzdG9wLWNvbG9yPSIjNGE1YjYzIi8+PHN0b3Agb2Zmc2V0PSIwLjU2IiBzdG9wLWNvbG9yPSIjMmEzYTQ0Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMTYyMDJhIi8+CjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgo8cmVjdCB3aWR0aD0iMTIwMCIgaGVpZ2h0PSI3MDAiIGZpbGw9InVybCgjc2t5KSIvPgo8Y2lyY2xlIGN4PSI5NTAiIGN5PSIxMzAiIHI9IjQ2IiBmaWxsPSIjZDljNDhhIiBvcGFjaXR5PSIwLjg1Ii8+CjxwYXRoIGQ9Ik0wIDM5MCBRIDIwMCAzNzIgNDAwIDM4OCBUIDgwMCAzODQgVCAxMjAwIDM5MiBMMTIwMCA3MDAgTDAgNzAwIFoiIGZpbGw9IiMxYjI3MzEiLz4KPHBhdGggZD0iTTEyMCA0MDAgTCAyMjAgNDAwIEwgMjEwIDQ3MCBMIDEzMCA0NzAgWiIgZmlsbD0iIzBmMTcxZCIvPgo8cGF0aCBkPSJNMjQwIDQwMCBMIDI1MCAyNTAgTCAyNTggNDAwIFoiIGZpbGw9IiMwZjE3MWQiLz4KPHBhdGggZD0iTTMzMCAzOTYgUSA0MjAgMzMwIDUyMCAzOTYgWiIgZmlsbD0iIzBlMTUxYiIvPgo8cmVjdCB4PSI2NDAiIHk9IjMzMCIgd2lkdGg9IjI0MCIgaGVpZ2h0PSI2NiIgcng9IjYiIGZpbGw9IiMxMDE4MjAiLz4KPHJlY3QgeD0iNzAwIiB5PSIyOTAiIHdpZHRoPSIzMCIgaGVpZ2h0PSI0MCIgZmlsbD0iIzEwMTgyMCIvPgo8cGF0aCBkPSJNMCA0NzAgUSAzMDAgNDUyIDYwMCA0NjggVCAxMjAwIDQ2MiBMMTIwMCA3MDAgTDAgNzAwIFoiIGZpbGw9IiMwZDE1MWIiLz4KPGcgb3BhY2l0eT0iMC41Ij48cGF0aCBkPSJNMCA1MjAgUSAzMDAgNTA4IDYwMCA1MTggVCAxMjAwIDUxMiIgc3Ryb2tlPSIjMmIzYjQ3IiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiLz4KPHBhdGggZD0iTTAgNTcwIFEgMzAwIDU2MCA2MDAgNTY4IFQgMTIwMCA1NjIiIHN0cm9rZT0iIzIyMzAzYSIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIi8+PC9nPgo8L3N2Zz4=",
    "group": "grp_port",
-   "addedAt": "2026-12-16T10:42:16.261Z"
+   "addedAt": "2026-12-16T18:05:04.883Z"
   },
   {
    "id": "m_hold",
@@ -233,7 +233,7 @@
    "size": 713,
    "data": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAwIiBoZWlnaHQ9IjcwMCIgdmlld0JveD0iMCAwIDEyMDAgNzAwIj4KPGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJsYW1wIiBjeD0iMC41IiBjeT0iMC4zNSIgcj0iMC43Ij4KPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNGEzZDI0Ii8+PHN0b3Agb2Zmc2V0PSIwLjUiIHN0b3AtY29sb3I9IiMxZDFhMTQiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwYTBhMGMiLz4KPC9yYWRpYWxHcmFkaWVudD48L2RlZnM+CjxyZWN0IHdpZHRoPSIxMjAwIiBoZWlnaHQ9IjcwMCIgZmlsbD0idXJsKCNsYW1wKSIvPgo8ZyBzdHJva2U9IiMyYjI0MTgiIHN0cm9rZS13aWR0aD0iMTAiIG9wYWNpdHk9IjAuODUiPgo8cGF0aCBkPSJNMCAxMjAgTDEyMDAgOTAiLz48cGF0aCBkPSJNMTIwIDAgTDE1MCA3MDAiLz48cGF0aCBkPSJNNDIwIDAgTDQwMCA3MDAiLz48cGF0aCBkPSJNNzYwIDAgTDc5MCA3MDAiLz48cGF0aCBkPSJNMTA0MCAwIEwxMDEwIDcwMCIvPgo8L2c+CjxyZWN0IHg9IjUyMCIgeT0iNDMwIiB3aWR0aD0iMjIwIiBoZWlnaHQ9IjE0MCIgZmlsbD0iIzIxMWExMiIgc3Ryb2tlPSIjM2EyZjFlIiBzdHJva2Utd2lkdGg9IjQiLz4KPGNpcmNsZSBjeD0iNjAwIiBjeT0iMzMwIiByPSI1MiIgZmlsbD0iI2Q4YjQ2NSIgb3BhY2l0eT0iMC4yNSIvPgo8L3N2Zz4=",
    "group": "grp_hold",
-   "addedAt": "2026-12-16T10:42:16.261Z"
+   "addedAt": "2026-12-16T18:05:04.883Z"
   },
   {
    "id": "m_portrait",
@@ -243,7 +243,7 @@
    "size": 342,
    "data": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIiB2aWV3Qm94PSIwIDAgMzAwIDMwMCI+CjxyZWN0IHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIiBmaWxsPSIjMWExZDIyIi8+CjxjaXJjbGUgY3g9IjE1MCIgY3k9IjExNSIgcj0iNTIiIGZpbGw9IiMzZjQ2NTAiLz4KPHBhdGggZD0iTTYwIDI4MCBRIDE1MCAxNzAgMjQwIDI4MCBaIiBmaWxsPSIjM2Y0NjUwIi8+CjxjaXJjbGUgY3g9IjE1MCIgY3k9IjExNSIgcj0iNTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2M4YTI0YSIgc3Ryb2tlLXdpZHRoPSIyIiBvcGFjaXR5PSIwLjYiLz4KPC9zdmc+",
    "group": "grp_common",
-   "addedAt": "2026-12-16T10:42:16.261Z"
+   "addedAt": "2026-12-16T18:05:04.883Z"
   },
   {
    "id": "m_full",
@@ -253,7 +253,7 @@
    "size": 406,
    "data": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgMzAwIDQwMCI+CjxyZWN0IHdpZHRoPSIzMDAiIGhlaWdodD0iNDAwIiBmaWxsPSIjMTkxYzIxIi8+CjxjaXJjbGUgY3g9IjE1MCIgY3k9Ijg2IiByPSI0MCIgZmlsbD0iIzNmNDY1MCIvPgo8cGF0aCBkPSJNMTUwIDEzMiBMMTA0IDMyMCBMMTk2IDMyMCBaIiBmaWxsPSIjNDE0ODU0Ii8+CjxwYXRoIGQ9Ik0xMDQgMzIwIEw5MiAzNzIgTDIwOCAzNzIgTDE5NiAzMjAgWiIgZmlsbD0iIzMzM2E0NCIvPgo8Y2lyY2xlIGN4PSIxNTAiIGN5PSI4NiIgcj0iNDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2M4YTI0YSIgc3Ryb2tlLXdpZHRoPSIyIiBvcGFjaXR5PSIwLjU1Ii8+Cjwvc3ZnPg==",
    "group": "grp_common",
-   "addedAt": "2026-12-16T10:42:16.261Z"
+   "addedAt": "2026-12-16T18:05:04.883Z"
   },
   {
    "id": "m_cloak",
@@ -263,7 +263,7 @@
    "size": 394,
    "data": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgMzAwIDQwMCI+CjxyZWN0IHdpZHRoPSIzMDAiIGhlaWdodD0iNDAwIiBmaWxsPSIjMTYxYTFmIi8+CjxwYXRoIGQ9Ik0xNTAgNjAgTDg2IDE1MCBMNjAgMzgwIEwyNDAgMzgwIEwyMTQgMTUwIFoiIGZpbGw9IiMyZjNhNGEiLz4KPHBhdGggZD0iTTE1MCA2MCBMMTIwIDE1MCBMMTgwIDE1MCBaIiBmaWxsPSIjM2I0ODU5Ii8+CjxwYXRoIGQ9Ik02MCAzODAgTDI0MCAzODAiIHN0cm9rZT0iI2M4YTI0YSIgc3Ryb2tlLXdpZHRoPSIyIiBvcGFjaXR5PSIwLjUiLz4KPGNpcmNsZSBjeD0iMTUwIiBjeT0iNDIiIHI9IjI2IiBmaWxsPSIjM2Y0NjUwIi8+Cjwvc3ZnPg==",
    "group": "grp_common",
-   "addedAt": "2026-12-16T10:42:16.261Z"
+   "addedAt": "2026-12-16T18:05:04.883Z"
   }
  ],
  "mediaGroups": [
@@ -325,6 +325,25 @@
     "kind": "link"
    }
   ],
+  "team": [
+   {
+    "id": "team_author",
+    "nick": "Автор",
+    "url": "https://example.com/workshop",
+    "role": {
+     "ru": "сценарий, тексты",
+     "en": "story, writing"
+    }
+   },
+   {
+    "id": "team_artist",
+    "nick": "Художник",
+    "role": {
+     "ru": "иллюстрации",
+     "en": "illustrations"
+    }
+   }
+  ],
   "labels": {
    "start": {
     "en": "Start"
@@ -346,6 +365,9 @@
    },
    "startOver": {
     "en": "Start over"
+   },
+   "creditsTitle": {
+    "en": "Made by:"
    },
    "noActions": {
     "en": "No available actions."
@@ -432,6 +454,7 @@
   },
   "slots": 3,
   "buttonsStyle": "blocks",
+  "bgCenterHeight": 70,
   "themeEditable": false,
   "themeDefault": "dark",
   "inventory": {
@@ -478,7 +501,7 @@
    },
    "buttons": [
     {
-     "id": "btn_mxq041fl3ik1c",
+     "id": "btn_mxqfxhwx34izg",
      "texts": {
       "ru": "Спуститься к причалу",
       "en": "Go down to the pier"
@@ -496,7 +519,7 @@
      "style": "default"
     },
     {
-     "id": "btn_mxq041fl4xh0f",
+     "id": "btn_mxqfxhwx4ci3i",
      "texts": {
       "ru": "Поговорить с торговцем",
       "en": "Talk to the merchant"
@@ -514,7 +537,7 @@
      "style": "default"
     },
     {
-     "id": "btn_mxq041fl5bjts",
+     "id": "btn_mxqfxhwx5o5y8",
      "texts": {
       "ru": "Уйти из города",
       "en": "Leave the town"
@@ -581,7 +604,7 @@
    },
    "buttons": [
     {
-     "id": "btn_mxq041fl6xe45",
+     "id": "btn_mxqfxhwx663bn",
      "texts": {
       "ru": "Взять фонарь",
       "en": "Take the lamp"
@@ -616,7 +639,7 @@
      "style": "default"
     },
     {
-     "id": "btn_mxq041fl74utd",
+     "id": "btn_mxqfxhwx7ckn3",
      "texts": {
       "ru": "Вернуться",
       "en": "Go back"
@@ -677,7 +700,7 @@
    },
    "buttons": [
     {
-     "id": "btn_mxq041fl8pg68",
+     "id": "btn_mxqfxhwx87bfi",
      "texts": {
       "ru": "Спуститься в трюм",
       "en": "Climb into the hold"
@@ -714,7 +737,7 @@
      "style": "default"
     },
     {
-     "id": "btn_mxq041fl93lvp",
+     "id": "btn_mxqfxhwx9wjb7",
      "texts": {
       "ru": "Вернуться",
       "en": "Go back"
@@ -774,7 +797,7 @@
    },
    "buttons": [
     {
-     "id": "btn_mxq041flacyst",
+     "id": "btn_mxqfxhwxa25as",
      "texts": {
       "ru": "Купить карту за 3 золотых",
       "en": "Buy the map for 3 gold"
@@ -812,7 +835,7 @@
      "style": "default"
     },
     {
-     "id": "btn_mxq041flbcjob",
+     "id": "btn_mxqfxhwxb9n9r",
      "texts": {
       "ru": "Отказаться",
       "en": "Refuse"
@@ -872,7 +895,7 @@
    },
    "buttons": [
     {
-     "id": "btn_mxq041flc2ser",
+     "id": "btn_mxqfxhwxc30a0",
      "texts": {
       "ru": "Вернуться в порт",
       "en": "Back to the port"
@@ -933,7 +956,7 @@
    },
    "buttons": [
     {
-     "id": "btn_mxq041fld3kj0",
+     "id": "btn_mxqfxhwxd0mx5",
      "texts": {
       "ru": "Найти выход по карте",
       "en": "Find the way with the map"
@@ -977,7 +1000,7 @@
      "style": "default"
     },
     {
-     "id": "btn_mxq041flewogm",
+     "id": "btn_mxqfxhwxexu3h",
      "texts": {
       "ru": "Наверх, на воздух",
       "en": "Up to the fresh air"

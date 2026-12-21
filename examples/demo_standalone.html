@@ -39,11 +39,33 @@
 .pg-stat .nm { flex: 1; color: var(--p-fg2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pg-stat .vl { color: var(--p-accent); font-variant-numeric: tabular-nums; }
 .pg-bar { height: 5px; background: var(--p-line); border-radius: 3px; overflow: hidden; margin-top: 2px; }
-.pg-bar i { display: block; height: 100%; background: var(--p-accent); }
+.pg-bar i { display: block; height: 100%; background: var(--p-accent); transition: width .25s ease, background .25s ease; }
+
+/* Направление полосы параметра видно даже пустым: дорожка окрашена тем же переходом,
+   что и заливка, поэтому «зелёный → красный» и «красный → зелёный» не спутать. */
+.pg-bar[data-bar="greenRed"] { background: linear-gradient(90deg, rgba(63,163,77,.42), rgba(140,120,60,.30), rgba(192,57,43,.42)); }
+.pg-bar[data-bar="redGreen"] { background: linear-gradient(90deg, rgba(192,57,43,.42), rgba(140,120,60,.30), rgba(63,163,77,.42)); }
 .pg-inv-item { display: flex; gap: 8px; align-items: center; font-family: system-ui, sans-serif; font-size: 13px; padding: 3px 0; }
 .pg-inv-item img { width: 22px; height: 22px; object-fit: contain; border-radius: 3px; }
 .pg-inv-item .cnt { margin-left: auto; color: var(--p-accent); }
 .pg-media { position: relative; border-radius: var(--p-radius); overflow: hidden; background: #0a0c0e; min-height: 260px; flex: 1 1 auto; }
+
+/* Фон «по центру»: сама картинка заданной высоты, по бокам — её смазанные края, уходящие в темноту */
+.pg-bgcenter { position: absolute; inset: 0; }
+.pg-bgcore {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  max-width: 94%; object-fit: contain; border-radius: 4px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .55);
+}
+.pg-bgblur {
+  position: absolute; top: 0; bottom: 0; width: 56%;
+  background-size: cover; background-position: center; background-repeat: no-repeat;
+  filter: blur(26px) brightness(.38) saturate(.85);
+  transform: scale(1.14);
+}
+.pg-bgblur.l { left: 0; -webkit-mask-image: linear-gradient(90deg, #000 24%, transparent 100%); mask-image: linear-gradient(90deg, #000 24%, transparent 100%); }
+.pg-bgblur.r { right: 0; -webkit-mask-image: linear-gradient(270deg, #000 24%, transparent 100%); mask-image: linear-gradient(270deg, #000 24%, transparent 100%); }
+@media (prefers-reduced-motion: no-preference) { .pg-bgcore { transition: height .3s ease; } }
 .pg-media video, .pg-media img.overlay { position: absolute; transform: translate(-50%, -50%); max-width: 92%; }
 .pg-media video { border-radius: 6px; background: #000; }
 .pg-text { white-space: pre-wrap; line-height: 1.6; }
@@ -169,6 +191,17 @@
 .pg-start-link.patreon { border-color: #9a6a4a; color: #d59a6e; }
 .pg-start-link.patreon:hover { background: rgba(213,154,110,.12); }
 .pg-start-credit { margin-top: 18px; color: var(--p-fg2); font-size: 12px; font-family: system-ui, sans-serif; opacity: .85; }
+/* титры на стартовом экране: рамка «Над игрой работали» под всеми кнопками */
+.pg-start-team { width: 100%; margin-top: 16px; padding: 10px 16px 12px; border: 1px solid var(--p-line);
+  border-radius: var(--p-radius); background: var(--p-panel); text-align: left; font-family: system-ui, sans-serif;
+  font-size: 13px; line-height: 1.5; color: var(--p-fg); }
+.pg-start-team-title { font-size: 11px; letter-spacing: .7px; text-transform: uppercase; color: var(--p-fg2); margin-bottom: 6px; }
+.pg-start-team-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.pg-start-team-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.pg-start-team-nick { color: var(--p-accent); font-weight: 600; text-decoration: none; }
+a.pg-start-team-nick:hover { text-decoration: underline; }
+.pg-start-team-dash { color: var(--p-fg2); }
+.pg-start-team-role { color: var(--p-fg); }
 
 /* описание игры на стартовом экране */
 .pg-start-about { display: flex; gap: 14px; align-items: flex-start; text-align: left; margin-top: 6px;
@@ -233,31 +266,31 @@
 /* ---------- переходы между сценами ---------- */
 .pg-tr { position: absolute; inset: 0; z-index: 40; overflow: hidden; pointer-events: none; perspective: 1400px; }
 .pg-tr .dark {
-  position: absolute; inset: 0; opacity: 0; transition: opacity .33s ease;
+  position: absolute; inset: 0; opacity: 0; transition: opacity .56s ease;
   background: radial-gradient(circle at 50% 48%, rgba(255,246,214,.20) 0%, rgba(0,0,0,.88) 46%, #000 72%);
 }
 .pg-tr.in .dark { opacity: 1; }
-.pg-tr.out .dark { opacity: 0; transition-duration: .37s; }
+.pg-tr.out .dark { opacity: 0; transition-duration: .59s; }
 
 .pg-tr .sheet {
   position: absolute; inset: 0; transform: translateX(112%) rotateY(-16deg);
-  transition: transform .36s cubic-bezier(.45,0,.25,1);
+  transition: transform .60s cubic-bezier(.45,0,.25,1);
   box-shadow: -18px 0 40px rgba(0,0,0,.55);
   background: linear-gradient(100deg, rgba(0,0,0,.94), var(--p-panel, #171a1f) 10%, var(--p-bg, #101216) 88%, rgba(0,0,0,.94));
 }
 .pg-tr.in .sheet { transform: translateX(0) rotateY(0); }
-.pg-tr.out .sheet { transform: translateX(-112%) rotateY(16deg); }
+.pg-tr.out .sheet { transform: translateX(-112%) rotateY(16deg); transition-duration: .65s; }
 
 .pg-tr .half {
   position: absolute; top: 0; bottom: 0; width: 50.5%;
   background: linear-gradient(90deg, #080a0d, #1b2029 55%, #080a0d);
-  transition: transform .25s ease-in; box-shadow: inset 0 0 60px rgba(0,0,0,.8);
+  transition: transform .47s ease-in; box-shadow: inset 0 0 60px rgba(0,0,0,.8);
 }
 .pg-tr .half.left { left: 0; transform: translateX(-103%); }
 .pg-tr .half.right { right: 0; transform: translateX(103%); }
 .pg-tr.in .half.left, .pg-tr.in .half.right { transform: translateX(0); }
-.pg-tr.out .half.left { transform: translateX(-103%); transition: transform .34s cubic-bezier(.3,0,.2,1); }
-.pg-tr.out .half.right { transform: translateX(103%); transition: transform .34s cubic-bezier(.3,0,.2,1); }
+.pg-tr.out .half.left { transform: translateX(-103%); transition: transform .58s cubic-bezier(.3,0,.2,1); }
+.pg-tr.out .half.right { transform: translateX(103%); transition: transform .58s cubic-bezier(.3,0,.2,1); }
 
 /* сборка без анимаций: мгновенная смена сцены */
 @media (prefers-reduced-motion: reduce) {
@@ -320,6 +353,65 @@
   .pg-media { min-height: 110px; }
   .pg-main { padding: 8px; gap: 6px; }
   .pg-side { max-height: 30vh; }
+}
+
+
+/* ---------- 1.5.4: иконки инвентаря, выброс, картинки, предупреждение ---------- */
+
+/* Иконка всегда занимает квадрат: файл любой пропорции вписывается внутрь,
+   а не растягивает строку и не прыгает по высоте. */
+.pg-inv-icon {
+  width: 24px; height: 24px; flex: 0 0 24px;
+  object-fit: contain; object-position: center;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, .05);
+}
+.pg-inv-icon.empty { display: inline-block; opacity: .35; }
+.pg-inv-item .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pg-inv-item .cnt { color: var(--p-accent); font-variant-numeric: tabular-nums; }
+.pg-inv-cap { font-weight: normal; font-size: 11px; color: var(--p-fg2); opacity: .8; margin-left: 6px; }
+
+/* кнопки выброса: одна штука и вся стопка */
+.pg-drop {
+  flex: 0 0 auto; width: 20px; height: 20px; line-height: 1;
+  border-radius: 3px; border: 1px solid var(--p-line);
+  background: transparent; color: var(--p-fg2);
+  font: 13px/1 system-ui, sans-serif; cursor: pointer; padding: 0;
+}
+.pg-drop:hover { border-color: var(--p-accent); color: var(--p-accent); }
+.pg-drop.all:hover { border-color: #d4655a; color: #d4655a; }
+
+/* цветной маркер параметра в боковой панели */
+.pg-pdot {
+  width: 7px; height: 7px; border-radius: 50%; flex: 0 0 7px;
+  display: inline-block; margin-right: 2px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .25);
+}
+
+/* картинка «вместе с другими действиями» — поверх сцены, игре не мешает */
+.pg-media-shot {
+  position: absolute; right: 12px; bottom: 12px; width: min(38%, 320px);
+  z-index: 3; pointer-events: auto;
+  border-radius: 8px; overflow: hidden;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .45);
+  background: rgba(0, 0, 0, .3);
+}
+.pg-media-shot img { display: block; width: 100%; height: auto; cursor: zoom-in; }
+
+/* картинка «отдельно»: пока не закрыта, дальше ничего не происходит */
+.pg-shot-dialog { max-width: min(92vw, 900px); }
+.pg-shot { text-align: center; }
+.pg-shot img { max-width: 100%; max-height: 74vh; object-fit: contain; }
+
+/* предупреждение при запуске */
+.pg-warn { max-width: 520px; }
+.pg-warn-text { margin: 10px 0 16px; line-height: 1.5; }
+.pg-warn-btns { display: flex; gap: 10px; justify-content: flex-end; }
+.pg-warn-btns button.go { border-color: var(--p-accent); color: var(--p-accent); }
+
+.pg-quit {
+  display: flex; align-items: center; justify-content: center;
+  height: 100%; min-height: 60vh; font: 15px/1.5 system-ui, sans-serif; color: #8d97a5;
 }
 
 html, body { margin: 0; height: 100%; background: #101216; }
@@ -557,6 +649,125 @@ html, body { margin: 0; height: 100%; background: #101216; }
     { hex: '#8d97a5', label: 'серый' }
   ];
 
+  /* Маркеры параметров: семь цветов плюс белый и чёрный. Набор фиксированный —
+     настраивать нечего, поэтому цвет хранится идентификатором, а не значением. */
+  M.PARAM_COLORS = [
+    { id: 'red', hex: '#d4655a', label: 'красный' },
+    { id: 'orange', hex: '#d08a4a', label: 'оранжевый' },
+    { id: 'gold', hex: '#c8a24a', label: 'жёлтый' },
+    { id: 'green', hex: '#6aa96b', label: 'зелёный' },
+    { id: 'blue', hex: '#6b93c4', label: 'синий' },
+    { id: 'purple', hex: '#a97bc4', label: 'сиреневый' },
+    { id: 'gray', hex: '#8d97a5', label: 'серый' },
+    { id: 'white', hex: '#f4f2ef', label: 'белый' },
+    { id: 'black', hex: '#1b1e24', label: 'чёрный' }
+  ];
+
+  M.paramColor = function (id) {
+    if (!id) return null;
+    return M.PARAM_COLORS.find(function (c) { return c.id === id; }) || null;
+  };
+  M.paramColorHex = function (id) {
+    const c = M.paramColor(id);
+    return c ? c.hex : '';
+  };
+
+  /* Любое сохранённое значение -> строка. Названия по языкам, числа, вложенные объекты:
+     наружу всегда текст, поэтому в интерфейсе не появляется «[object Object]». */
+  M.textOf = function (v, lang, def) {
+    if (v == null) return '';
+    if (typeof v === 'string') return v === '[object Object]' ? '' : v;
+    if (typeof v === 'number' || typeof v === 'boolean') return String(v);
+    if (typeof v !== 'object') return '';
+    const keys = Object.keys(v);
+    if (!keys.length) return '';
+    const order = [lang, def].concat(keys);
+    for (let i = 0; i < order.length; i++) {
+      const c = order[i];
+      if (!c) continue;
+      const t = M.textOf(v[c]);
+      if (String(t).trim() !== '') return t;
+    }
+    return '';
+  };
+
+  /* Название параметра по языкам. Старое одиночное name остаётся запасным
+     вариантом, чтобы проекты прежних версий не потеряли подписи. */
+  M.paramName = function (p, param, lang) {
+    if (!param) return '';
+    const names = (param.names && typeof param.names === 'object') ? param.names : {};
+    const order = [lang, M.defaultLang(p)].concat(Object.keys(names));
+    for (let i = 0; i < order.length; i++) {
+      const c = order[i];
+      if (!c) continue;
+      const t = M.textOf(names[c]);
+      if (String(t).trim() !== '') return t;
+    }
+    return M.textOf(param.name) || param.id || '';
+  };
+  /* Направление полосы параметра: «акцент» — как было, «greenRed» — зелёный на минимуме и красный
+     на максимуме (голод, усталость, опасность), «redGreen» — наоборот (здоровье, силы, репутация). */
+  M.PARAM_BARS = [
+    { id: 'accent', label: 'акцент проекта', hint: 'одна полоса цвета акцента' },
+    { id: 'greenRed', label: 'зелёный → красный', hint: 'плохо, когда значение большое' },
+    { id: 'redGreen', label: 'красный → зелёный', hint: 'плохо, когда значение маленькое' }
+  ];
+  M.paramBar = function (param) {
+    const id = param && param.bar;
+    return M.PARAM_BARS.some(function (b) { return b.id === id; }) ? id : 'accent';
+  };
+  M.paramBarLabel = function (param) {
+    const id = M.paramBar(param);
+    const found = M.PARAM_BARS.find(function (b) { return b.id === id; });
+    return found ? found.label : id;
+  };
+  /* Цвет заливки полосы для текущего значения. Пустая строка — цвет акцента по CSS. */
+  M.barColor = function (param, value, min, max) {
+    const dir = M.paramBar(param);
+    if (dir === 'accent') return '';
+    const lo = min == null ? 0 : U.num(min);
+    const hi = max == null ? Math.max(10, lo + 10) : U.num(max);
+    let t = hi > lo ? (U.num(value) - lo) / (hi - lo) : 0;
+    t = Math.max(0, Math.min(1, t));
+    /* 0 — красный, 1 — зелёный; для greenRed инвертируем */
+    const good = dir === 'greenRed' ? 1 - t : t;
+    const hue = Math.round(good * 118);          /* 0° красный … 118° зелёный */
+    return 'hsl(' + hue + ', 62%, 46%)';
+  };
+
+  M.setParamName = function (p, param, lang, value) {
+    if (!param) return;
+    if (!param.names || typeof param.names !== 'object') param.names = {};
+    const v = value == null ? '' : String(value);
+    if (v.trim()) param.names[lang] = v; else delete param.names[lang];
+    if (lang === M.defaultLang(p)) param.name = v;   /* зеркало для старого кода */
+  };
+
+  /* Объём и вес предмета: объём 1…10 условных единиц, вес в граммах.
+     Инвентарь ограничивается суммой по обоим показателям. */
+  M.ITEM_VOLUME_MAX = 10;
+  M.itemVolume = function (item) {
+    const v = U.num(item && item.volume);
+    return Math.max(1, Math.min(M.ITEM_VOLUME_MAX, v || 1));
+  };
+  M.itemWeight = function (item) {
+    const w = U.num(item && item.weight);
+    return Math.max(0, Math.round(w));
+  };
+
+  /* Иконки инвентаря: только PNG с прозрачным фоном. Проверяем тип файла и
+     альфа-канал, который проставляется при загрузке (imaging.js). */
+  M.iconIssue = function (project, item) {
+    if (!item || !item.icon) return null;
+    const a = M.assetById(project, item.icon);
+    if (!a || !a.data) return 'файл иконки не найден';
+    const mime = String(a.mime || '');
+    const isPng = mime === 'image/png' || String(a.data).indexOf('data:image/png') === 0;
+    if (!isPng) return 'иконка должна быть PNG';
+    if (a.hasAlpha === false) return 'у иконки нет прозрачного фона';
+    return null;
+  };
+
   M.LANG_PRESETS = [
     { code: 'ru', name: 'Русский' }, { code: 'en', name: 'English' },
     { code: 'de', name: 'Deutsch' }, { code: 'fr', name: 'Français' },
@@ -572,7 +783,14 @@ html, body { margin: 0; height: 100%; background: #101216; }
       showTitle: true, showStats: true, showInventory: true, showPortrait: true,
       portraitAsset: null, textAlign: 'left',
       menu: { save: true, load: true, settings: true, restart: true },
-      slots: 3, buttonsStyle: 'blocks'
+      slots: 3, buttonsStyle: 'blocks',
+      /* Высота картинки при размещении фона «по центру»: доля высоты окна игры, % (20…100) */
+      bgCenterHeight: 70,
+      /* Тему выбирает автор в конструкторе. Игрок может переключать её, только
+         если это разрешено здесь; иначе берётся themeDefault. */
+      themeEditable: false, themeDefault: 'dark',
+      /* Ограничения инвентаря: 0 — без ограничения */
+      inventory: { maxVolume: 0, maxWeightG: 0 }
     };
   };
 
@@ -586,7 +804,12 @@ html, body { margin: 0; height: 100%; background: #101216; }
       /* стартовый экран: заголовок, «Начать», «Продолжить», «Настройки», ссылки */
       start: { enabled: true, showContinue: true, showSettings: true, showCredits: true },
       transition: 'none',    /* переход между разными сценами: none | torch | page | doors */
+      /* Предупреждение на входе: вопрос с «Да/Нет». «Нет» закрывает игру. */
+      warning: { enabled: false, texts: {}, yes: {}, no: {} },
       links: [],
+      /* титры «Над игрой работали»: [{ id, nick, url, role: { ru: '…', en: '…' } }].
+         Никнейм не переводится, «чем занимался» (role) переводится по языкам проекта. */
+      team: [],
       labels: {}             /* перевод подписей кнопок меню: key -> { ru: '…', en: '…' } */
     };
   };
@@ -608,6 +831,7 @@ html, body { margin: 0; height: 100%; background: #101216; }
     close: 'Закрыть',
     backToMenu: 'В меню',
     startOver: 'Начать заново',
+    creditsTitle: 'Над игрой работали:',
     noActions: 'Нет доступных действий.',
     endTitle: 'Конец',
     endNote: 'Это финальная сцена.',
@@ -620,7 +844,6 @@ html, body { margin: 0; height: 100%; background: #101216; }
     detailsEmpty: 'Детали не заданы.',
     journalTitle: 'Журнал',
     attrsTitle: 'Атрибуты',
-    attrsEmpty: 'Автор ещё не добавил навыки, достижения или изменения.',
     settingsTitle: 'Настройки',
     fontSize: 'Размер текста',
     theme: 'Тема',
@@ -697,20 +920,46 @@ html, body { margin: 0; height: 100%; background: #101216; }
 
   M.newParam = function () {
     return {
-      id: U.uid('p'), name: 'Новый параметр', type: 'number', initial: 0,
-      min: null, max: null, options: [], visible: true, widget: 'bar'
+      id: U.uid('p'), name: 'Новый параметр', names: {}, type: 'number', initial: 0,
+      min: null, max: null, options: [], visible: true, widget: 'bar', color: null,
+      bar: 'accent'
     };
   };
 
   M.newItem = function (category) {
     return {
       id: U.uid('it'), names: {}, descriptions: {}, icon: null,
-      category: category || 'item', stackable: true, initial: 0, max: null, visible: true
+      category: category || 'item', stackable: true, initial: 0, max: null, visible: true,
+      volume: 1, weight: 0
     };
+  };
+
+  /* Постоянное событие: действия, которые рантайм выполняет сам после каждого
+     шага игрока и при каждом переходе — без привязки к сцене. */
+  M.newPersistent = function () {
+    return { id: U.uid('per'), note: '', actions: [] };
+  };
+
+  /* Триггер: условие, за которым следит рантайм. Сработал — игрок попадает
+     в указанную сцену, независимо от того, куда шёл. */
+  M.newTrigger = function () {
+    return { id: U.uid('trg'), name: 'Новый триггер', cond: null, sceneId: null, once: true };
   };
 
   M.newChapter = function (name) { return { id: U.uid('ch'), name: name || 'Новая глава' }; };
   M.newGroup = function (name) { return { id: U.uid('grp'), name: name || 'Новый каталог' }; };
+
+  /* Группа действий: один раз собранный набор действий, который потом вставляется в любую кнопку,
+     постоянное событие или другую группу. В действии хранится ссылка {t:'group', groupId},
+     поэтому правка группы сразу меняет поведение во всех местах. */
+  M.newActionGroup = function (name) {
+    return { id: U.uid('ag'), name: name || 'Новая группа действий', note: '', actions: [] };
+  };
+  M.actionGroupById = function (p, id) {
+    if (!p || !id) return null;
+    return (p.actionGroups || []).find(function (g) { return g.id === id; }) || null;
+  };
+  M.actionGroupName = function (g) { return (g && g.name) || (g && g.id) || '—'; };
 
   M.newProject = function (title) {
     const p = {
@@ -719,6 +968,7 @@ html, body { margin: 0; height: 100%; background: #101216; }
       start: null,
       languages: [{ code: 'ru', name: 'Русский' }], defaultLang: 'ru',
       chapters: [], params: [], items: [], assets: [], mediaGroups: [],
+      persistent: [], triggers: [],
       menu: M.defaultMenu(), character: M.defaultCharacter(),
       folder: { name: '', autosave: true, savedAt: null, files: 0 },
       ui: M.defaultUI(), scenes: []
@@ -751,19 +1001,23 @@ html, body { margin: 0; height: 100%; background: #101216; }
   M.localized = function (node, field, p, lang) {
     if (!node) return '';
     const texts = node[field];
-    if (!texts || typeof texts !== 'object') return '';
+    if (texts == null) return '';
+    /* поле может прийти строкой из старых файлов — тоже читаем */
+    if (typeof texts !== 'object') return M.textOf(texts);
     const order = [lang, M.defaultLang(p)].concat(Object.keys(texts));
     for (let i = 0; i < order.length; i++) {
       const c = order[i];
-      if (c && texts[c] != null && String(texts[c]).trim() !== '') return String(texts[c]);
+      if (!c) continue;
+      const t = M.textOf(texts[c]);
+      if (String(t).trim() !== '') return t;
     }
     return '';
   };
   /* точное значение без отката на другие языки (для проверки переводов) */
   M.localizedExact = function (node, field, code) {
     const texts = (node && node[field]) || {};
-    const v = texts[code];
-    return v == null ? '' : String(v);
+    if (typeof texts !== 'object') return '';
+    return M.textOf(texts[code]);
   };
   M.sceneText = function (p, scene, lang) { return M.localized(scene, 'texts', p, lang); };
   M.buttonText = function (p, button, lang) { return M.localized(button, 'texts', p, lang); };
@@ -798,6 +1052,26 @@ html, body { margin: 0; height: 100%; background: #101216; }
   };
 
   /* ---------- нормализация ---------- */
+  /* Действия из старых и «чужих» файлов: идентификаторы могут прийти объектами.
+     Приводим к строке, иначе в интерфейсе появляется «[object Object]». */
+  M.normActions = function (list) {
+    if (!Array.isArray(list)) return [];
+    return list.map(function (a) {
+      if (!a || typeof a !== 'object' || Array.isArray(a)) return null;
+      const o = Object.assign({}, a);
+      ['id', 'asset', 'detail', 'groupId'].forEach(function (k) {
+        const v = o[k];
+        if (v != null && typeof v === 'object') {
+          o[k] = M.textOf(v) || (v.id != null ? String(v.id) : null);
+          if (o[k] === '') o[k] = null;
+        }
+      });
+      if (typeof o.t !== 'string') o.t = o.t ? M.textOf(o.t) : '';
+      if (Array.isArray(o.texts)) o.texts = {};
+      return o.t ? o : null;
+    }).filter(Boolean);
+  };
+
   M.normalize = function (raw) {
     const p = U.clone(raw || {});
     p.format = p.format || M.FORMAT;
@@ -809,7 +1083,7 @@ html, body { margin: 0; height: 100%; background: #101216; }
       created: U.nowIso(), modified: U.nowIso(), lastScene: null, descriptionAsset: null
     }, p.meta || {});
     if (p.meta.descriptionAsset == null) p.meta.descriptionAsset = null;
-    ['languages', 'chapters', 'params', 'items', 'assets', 'mediaGroups', 'scenes'].forEach(function (k) {
+    ['languages', 'chapters', 'params', 'items', 'assets', 'mediaGroups', 'scenes', 'persistent', 'triggers', 'actionGroups'].forEach(function (k) {
       if (!Array.isArray(p[k])) p[k] = [];
     });
 
@@ -827,6 +1101,12 @@ html, body { margin: 0; height: 100%; background: #101216; }
     p.menu.panels = Object.assign({ character: true, journal: true, attributes: true }, p.menu.panels || {});
     p.menu.start = Object.assign({ enabled: true, showContinue: true, showSettings: true, showCredits: true }, p.menu.start || {});
     p.menu.transition = M.transitionId(p);
+    p.menu.warning = Object.assign({ enabled: false, texts: {}, yes: {}, no: {} }, p.menu.warning || {});
+    p.menu.warning.enabled = p.menu.warning.enabled === true;
+    ['texts', 'yes', 'no'].forEach(function (f) {
+      const v = p.menu.warning[f];
+      if (!v || typeof v !== 'object' || Array.isArray(v)) p.menu.warning[f] = {};
+    });
     /* локализованные строки меню: старое одиночное значение переезжает в основной язык */
     ['subtitle', 'credits'].forEach(function (f) {
       const v = p.menu[f];
@@ -854,6 +1134,25 @@ html, body { margin: 0; height: 100%; background: #101216; }
     p.menu.links = (Array.isArray(p.menu.links) ? p.menu.links : []).map(function (l) {
       return { id: l.id || U.uid('link'), label: l.label || '', url: l.url || '', kind: l.kind || 'link' };
     });
+    /* титры: никнейм и ссылка — строки, «чем занимался» — по языкам */
+    p.menu.team = (Array.isArray(p.menu.team) ? p.menu.team : []).filter(function (e) {
+      return e && typeof e === 'object' && !Array.isArray(e);
+    }).map(function (e) {
+      let role = e.role;
+      if (typeof role === 'string') {
+        const o = {};
+        if (role.trim()) o[p.defaultLang] = role;
+        role = o;
+      } else if (!role || typeof role !== 'object' || Array.isArray(role)) {
+        role = {};
+      }
+      return {
+        id: e.id || U.uid('team'),
+        nick: String(e.nick == null ? '' : e.nick).trim(),
+        url: String(e.url == null ? '' : e.url).trim(),
+        role: role
+      };
+    });
     p.folder = Object.assign({ name: '', autosave: true, savedAt: null, files: 0 }, p.folder || {});
     if (p.folder.autosave == null) p.folder.autosave = true;
     p.character = Object.assign(M.defaultCharacter(), p.character || {});
@@ -878,6 +1177,12 @@ html, body { margin: 0; height: 100%; background: #101216; }
     p.character.details = det;
     p.ui = Object.assign(M.defaultUI(), p.ui || {});
     p.ui.menu = Object.assign({ save: true, load: true, settings: true, restart: true }, p.ui.menu || {});
+    p.ui.inventory = Object.assign({ maxVolume: 0, maxWeightG: 0 }, p.ui.inventory || {});
+    p.ui.inventory.maxVolume = Math.max(0, U.num(p.ui.inventory.maxVolume));
+    p.ui.inventory.maxWeightG = Math.max(0, Math.round(U.num(p.ui.inventory.maxWeightG)));
+    if (p.ui.themeDefault !== 'light') p.ui.themeDefault = 'dark';
+    if (p.ui.theme !== 'light' && p.ui.theme !== 'dark') p.ui.theme = p.ui.themeDefault;
+    p.ui.themeEditable = p.ui.themeEditable === true;
 
     p.mediaGroups.forEach(function (g) {
       g.id = g.id || U.uid('grp');
@@ -901,6 +1206,45 @@ html, body { margin: 0; height: 100%; background: #101216; }
       if (x.initial === undefined) x.initial = x.type === 'boolean' ? false : (x.type === 'number' ? 0 : '');
       x.visible = x.visible !== false;
       x.widget = x.widget || (x.type === 'number' ? 'bar' : 'value');
+      /* названия по языкам: старое одиночное name переезжает в основной язык */
+      if (!x.names || typeof x.names !== 'object' || Array.isArray(x.names)) x.names = {};
+      Object.keys(x.names).forEach(function (c) {
+        if (x.names[c] == null || String(x.names[c]).trim() === '') delete x.names[c];
+        else x.names[c] = String(x.names[c]);
+      });
+      if (!x.names[p.defaultLang]) x.names[p.defaultLang] = x.name;
+      x.name = x.names[p.defaultLang] || x.name;
+      x.color = M.paramColor(x.color) ? x.color : null;
+      x.bar = M.PARAM_BARS.some(function (b) { return b.id === x.bar; }) ? x.bar : 'accent';
+    });
+
+    /* Постоянные события: действия, которые рантайм выполняет сам */
+    p.persistent = p.persistent.filter(function (g) { return g && typeof g === 'object'; }).map(function (g) {
+      return {
+        id: g.id || U.uid('per'),
+        note: g.note == null ? '' : String(g.note),
+        actions: M.normActions(g.actions)
+      };
+    });
+
+    /* Триггеры: условие + сцена. Без сцены триггер бесполезен, но не удаляем —
+       автор мог просто не дозаполнить. */
+    p.triggers = p.triggers.filter(function (t) { return t && typeof t === 'object'; }).map(function (t) {
+      return {
+        id: t.id || U.uid('trg'),
+        name: t.name == null ? 'Триггер' : String(t.name),
+        cond: t.cond || null,
+        sceneId: t.sceneId || null,
+        once: t.once !== false
+      };
+    });
+
+    p.actionGroups = p.actionGroups.filter(function (g) { return g && typeof g === 'object'; }).map(function (g) {
+      g.id = g.id || U.uid('ag');
+      g.name = M.textOf(g.name) || 'Группа действий';
+      g.note = g.note == null ? '' : M.textOf(g.note);
+      g.actions = M.normActions(g.actions);
+      return g;
     });
 
     p.items.forEach(function (x) {
@@ -915,6 +1259,7 @@ html, body { margin: 0; height: 100%; background: #101216; }
           x[field][p.defaultLang] = old;
         }
         Object.keys(x[field]).forEach(function (c) {
+          x[field][c] = M.textOf(x[field][c]);
           if (x[field][c] == null) delete x[field][c];
           else x[field][c] = String(x[field][c]);
         });
@@ -923,6 +1268,8 @@ html, body { margin: 0; height: 100%; background: #101216; }
       if (x.stackable === undefined) x.stackable = x.category === 'item';
       x.initial = U.num(x.initial);
       x.visible = x.visible !== false;
+      x.volume = M.itemVolume(x);
+      x.weight = M.itemWeight(x);
     });
 
     const legacyLangs = {};
@@ -959,6 +1306,7 @@ html, body { margin: 0; height: 100%; background: #101216; }
         return Object.assign({ asset: null, x: 50, y: 50, w: 80, loop: false, muted: true, autoplay: true, onEnd: 'stop', target: null, fallback: null }, v);
       });
       s.entry = Object.assign({ conditions: null, actions: [] }, s.entry || {});
+      s.entry.actions = M.normActions(s.entry.actions);
 
       s.buttons.forEach(function (b) {
         b.id = b.id || U.uid('btn');
@@ -974,7 +1322,7 @@ html, body { margin: 0; height: 100%; background: #101216; }
         b.action = b.action || 'goto';
         b.visibility = b.visibility || 'always';
         b.conditions = b.conditions || { op: 'and', items: [] };
-        b.actions = Array.isArray(b.actions) ? b.actions : [];
+        b.actions = M.normActions(b.actions);
         b.target = b.target || null;
         b.reason = b.reason || '';
         b.color = typeof b.color === 'string' ? b.color : '';
@@ -1145,22 +1493,40 @@ html, body { margin: 0; height: 100%; background: #101216; }
     { id: 'flag', label: 'Установить признак' },
     { id: 'look', label: 'Изменить внешность персонажа' },
     { id: 'msg', label: 'Вывести сообщение' },
+    { id: 'image', label: 'Показать картинку' },
+    { id: 'desc', label: 'Изменить описание персонажа' },
+    { id: 'group', label: 'Выполнить группу действий' },
     { id: 'sound', label: 'Проиграть звук' },
     { id: 'goto', label: 'Перейти в сцену' },
     { id: 'end', label: 'Завершить игру' }
   ];
 
-  A.LOOK_SLOTS = ['portrait', 'full', 'clothing', 'name', 'role', 'detail'];
+  A.LOOK_SLOTS = ['portrait', 'avatar', 'full', 'clothing', 'name', 'role', 'detail'];
   A.LOOK_LABELS = {
-    portrait: 'лицо', full: 'полный образ', clothing: 'одежда', name: 'имя', role: 'роль',
-    detail: 'деталь'
+    portrait: 'лицо', avatar: 'аватар', full: 'полный образ', clothing: 'одежда',
+    name: 'имя', role: 'роль', detail: 'деталь'
   };
 
+  /* Как показывать картинку из действия */
+  A.IMAGE_MODES = [
+    { id: 'with', label: 'вместе с другими действиями' },
+    { id: 'alone', label: 'отдельно: пока не закроют, дальше не идёт' }
+  ];
+  /* Что делать с описанием персонажа */
+  A.DESC_OPS = [
+    { id: 'append', label: 'дописать' },
+    { id: 'set', label: 'заменить' },
+    { id: 'clear', label: 'вернуть исходное' }
+  ];
+
   A.template = function (type) {
+    if (type === 'group') return { t: 'group', groupId: null };
     if (type === 'item') return { t: 'item', id: null, op: 'give', value: 1 };
     if (type === 'flag') return { t: 'flag', id: 'flag', value: true };
     if (type === 'look') return { t: 'look', slot: 'portrait', asset: null };
     if (type === 'msg') return { t: 'msg', texts: {} };
+    if (type === 'image') return { t: 'image', asset: null, mode: 'with' };
+    if (type === 'desc') return { t: 'desc', op: 'append', texts: {} };
     if (type === 'sound') return { t: 'sound', asset: null, volume: 1 };
     if (type === 'goto') return { t: 'goto', id: null };
     if (type === 'end') return { t: 'end' };
@@ -1180,8 +1546,39 @@ html, body { margin: 0; height: 100%; background: #101216; }
     return '';
   };
 
+  /* Сколько уровней групп раскрывать: защита от группы, которая ссылается на себя */
+  A.GROUP_DEPTH = 6;
+
+  /* Плоский список действий: ссылки на группы заменяются их содержимым ПО ПОРЯДКУ.
+     Переход, завершение игры и блокирующая картинка остаются обычными действиями списка,
+     поэтому очередь и «картинка отдельно» работают внутри группы так же, как снаружи. */
+  A.expand = function (list, project, depth) {
+    const d = depth || 0;
+    const out = [];
+    (list || []).forEach(function (a) {
+      if (!a || !a.t) return;
+      if (a.t !== 'group') { out.push(a); return; }
+      const g = M.actionGroupById(project, a.groupId);
+      if (!g || d >= A.GROUP_DEPTH) return;
+      A.expand(g.actions, project, d + 1).forEach(function (sub) { out.push(sub); });
+    });
+    return out;
+  };
+
   A.apply = function (a, rt) {
     if (!a || !a.t) return;
+    if (a.t === 'group') {
+      /* обычный путь — раскрытие до выполнения (expand), но если действие пришло само по себе,
+         выполняем содержимое группы здесь */
+      const g = M.actionGroupById(rt.project, a.groupId);
+      if (!g) { rt.note('warn', 'Действие ссылается на удалённую группу действий: ' + a.groupId); return; }
+      const depth = (rt.state._groupDepth || 0);
+      if (depth >= A.GROUP_DEPTH) { rt.note('warn', 'Группы действий вложены слишком глубоко — остановлено'); return; }
+      rt.state._groupDepth = depth + 1;
+      (g.actions || []).forEach(function (sub) { A.apply(sub, rt); });
+      rt.state._groupDepth = depth;
+      return;
+    }
     if (a.t === 'param') {
       const p = rt.paramById(a.id);
       if (!p) { rt.note('warn', 'Действие ссылается на удалённый параметр: ' + a.id); return; }
@@ -1189,14 +1586,14 @@ html, body { margin: 0; height: 100%; background: #101216; }
         const cur = U.num(rt.state.params[a.id]);
         const x = U.num(a.value);
         rt.setParam(a.id, a.op === 'add' ? cur + x : a.op === 'sub' ? cur - x : cur * x);
-        rt.note('info', 'Параметр «' + p.name + '»: ' + cur + ' → ' + rt.state.params[a.id] +
+        rt.note('info', 'Параметр «' + M.paramName(rt.project, p) + '»: ' + cur + ' → ' + rt.state.params[a.id] +
           ' (' + (a.op === 'add' ? '+' : a.op === 'sub' ? '−' : '×') + a.value + ')');
       } else {
         let v = a.value;
         if (p.type === 'boolean') v = (a.value === true || a.value === 'true' || a.value === 1);
         if (p.type === 'text' || p.type === 'enum') v = a.value == null ? '' : String(a.value);
         rt.setParam(a.id, v);
-        rt.note('info', 'Параметр «' + p.name + '» = ' + rt.state.params[a.id]);
+        rt.note('info', 'Параметр «' + M.paramName(rt.project, p) + '» = ' + rt.state.params[a.id]);
       }
       return;
     }
@@ -1239,6 +1636,21 @@ html, body { margin: 0; height: 100%; background: #101216; }
       rt.note('info', 'Сообщение: «' + txt + '»');
       return;
     }
+    if (a.t === 'image') {
+      if (!a.asset) { rt.note('warn', 'Показ картинки без файла — пропущено'); return; }
+      const as = SG.model.assetById(rt.project, a.asset);
+      rt.image(a.asset, a.mode);
+      rt.note('info', 'Картинка ' + (a.mode === 'alone' ? '(отдельно) ' : '') + '«' + (as ? as.name : a.asset) + '»');
+      return;
+    }
+    if (a.t === 'desc') {
+      const txt = A.textOf(a, rt.project);
+      if (a.op !== 'clear' && !txt) { rt.note('warn', 'Изменение описания без текста — пропущено'); return; }
+      rt.setDescription(a.op || 'append', a.texts, a.text);
+      rt.note('info', 'Описание персонажа: ' + ({ append: 'дописано', set: 'заменено', clear: 'исходное' })[a.op || 'append'] +
+        (txt ? ' «' + txt.slice(0, 60) + '»' : ''));
+      return;
+    }
     if (a.t === 'sound') {
       if (!a.asset) { rt.note('warn', 'Действие «проиграть звук» без файла'); return; }
       const as = SG.model.assetById(rt.project, a.asset);
@@ -1257,7 +1669,7 @@ html, body { margin: 0; height: 100%; background: #101216; }
     if (!a || !a.t) return '—';
     if (a.t === 'param') {
       const p = SG.model.paramById(project, a.id);
-      const nm = p ? p.name : '[' + a.id + ']';
+      const nm = p ? SG.model.paramName(project, p) : '[' + a.id + ']';
       if (a.op === 'set') return nm + ' = ' + a.value;
       return nm + ' ' + (a.op === 'add' ? '+' : a.op === 'sub' ? '−' : '×') + ' ' + a.value;
     }
@@ -1269,6 +1681,11 @@ html, body { margin: 0; height: 100%; background: #101216; }
       return 'выдать «' + nm + '» × ' + (a.value || 1);
     }
     if (a.t === 'flag') return 'признак ' + a.id + ' = ' + (a.value !== false ? 'да' : 'нет');
+    if (a.t === 'group') {
+      const g = SG.model.actionGroupById(project, a.groupId);
+      return 'группа «' + (g ? SG.model.actionGroupName(g) : '[' + (a.groupId || '—') + ']') + '»' +
+        (g ? ' (' + (g.actions || []).length + ' действ.)' : '');
+    }
     if (a.t === 'look') {
       const slot = a.slot || 'portrait';
       if (slot === 'detail') {
@@ -1288,6 +1705,16 @@ html, body { margin: 0; height: 100%; background: #101216; }
     if (a.t === 'msg') {
       const t = A.textOf(a, project);
       return 'сообщение «' + (t || '—') + '»';
+    }
+    if (a.t === 'image') {
+      const as = a.asset ? SG.model.assetById(project, a.asset) : null;
+      const mode = a.mode === 'alone' ? 'отдельно' : 'вместе';
+      return 'картинка ' + (as ? '«' + as.name + '»' : '[—]') + ' (' + mode + ')';
+    }
+    if (a.t === 'desc') {
+      const t = A.textOf(a, project);
+      if (a.op === 'clear') return 'описание персонажа → исходное';
+      return 'описание персонажа: ' + (a.op === 'set' ? 'заменить' : 'дописать') + ' «' + (t || '—') + '»';
     }
     if (a.t === 'sound') {
       const as = a.asset ? SG.model.assetById(project, a.asset) : null;
@@ -1347,14 +1774,15 @@ html, body { margin: 0; height: 100%; background: #101216; }
     this.ended = false;
     this.current = null;
     /* очереди для проигрывателя: сообщения и звуки, которые нужно показать/сыграть */
-    this.out = { messages: [], sounds: [] };
+    this.out = { messages: [], sounds: [], images: [] };
   }
   const R = Runtime.prototype;
 
   R.freshState = function () {
     /* look — внешность героя, переопределяемая в ходе игры:
        { portrait, full, clothing, name, role }. Пустой объект = как в проекте. */
-    const st = { params: {}, items: {}, visited: {}, flags: {}, look: {}, scene: null };
+    const st = { params: {}, items: {}, visited: {}, flags: {}, look: {}, scene: null,
+                 desc: {}, triggered: {} };
     (this.project.params || []).forEach(function (p) { st.params[p.id] = clampParam(p, p.initial); });
     (this.project.items || []).forEach(function (i) { st.items[i.id] = U.num(i.initial); });
     return st;
@@ -1400,6 +1828,7 @@ html, body { margin: 0; height: 100%; background: #101216; }
       name: pick('name', ch.name || ''),
       role: pick('role', ch.role || ''),
       portrait: pick('portrait', ch.portraitAsset),
+      avatar: pick('avatar', pick('portrait', ch.portraitAsset)),
       full: pick('full', ch.fullAsset),
       clothing: pick('clothing', ch.clothingAsset),
       details: details
@@ -1407,6 +1836,34 @@ html, body { margin: 0; height: 100%; background: #101216; }
   };
 
   /* Детали персонажа: подписи и порядок берём из проекта. */
+  /* ---------- описание персонажа ---------- */
+  /* Описание меняется по ходу игры: действие может дописать абзац, заменить
+     текст целиком или вернуть исходный. Хранится по языкам. */
+  R.description = function (lang) {
+    const d = this.state.desc || {};
+    const code = lang || SG.model.defaultLang(this.project);
+    if (d[code] != null && String(d[code]).trim() !== '') return String(d[code]);
+    const any = Object.keys(d).find(function (c) { return d[c] != null && String(d[c]).trim() !== ''; });
+    if (any) return String(d[any]);
+    return String((this.project.character || {}).description || '');
+  };
+
+  R.setDescription = function (op, texts, plain) {
+    if (!this.state.desc) this.state.desc = {};
+    const map = (texts && typeof texts === 'object' && Object.keys(texts).length)
+      ? texts : (plain ? { ru: plain } : {});
+    const langs = Object.keys(map).filter(function (c) { return map[c] != null && String(map[c]).trim() !== ''; });
+    if (op === 'clear' || !langs.length) { this.state.desc = {}; this.emit(); return; }
+    langs.forEach(function (c) {
+      const add = String(map[c]).trim();
+      if (op === 'set') { this.state.desc[c] = add; return; }
+      const base = this.state.desc[c] != null && String(this.state.desc[c]).trim() !== ''
+        ? String(this.state.desc[c]) : String((this.project.character || {}).description || '');
+      this.state.desc[c] = (base ? base.replace(/\s+$/, '') + '\n\n' : '') + add;
+    }, this);
+    this.emit();
+  };
+
   R.detailsList = function () {
     const ch = this.project.character || {};
     const cur = this.lookOf().details || {};
@@ -1445,7 +1902,68 @@ html, body { margin: 0; height: 100%; background: #101216; }
   };
   R.giveItem = function (id, n) {
     const it = this.itemMap[id];
-    this.setItem(id, it && !it.stackable ? 1 : this.itemCount(id) + (U.num(n) || 1));
+    if (!it) return false;
+    const want = it.stackable ? (U.num(n) || 1) : 1;
+    const problem = this.invProblem(id, want);
+    if (problem) {
+      /* Инвентарь не резиновый: показываем сообщение и НЕ выдаём предмет. */
+      this.out.messages.push({ kind: 'inventory-full', problem: problem, at: Date.now(), texts: {
+        ru: 'Достигнут предельный ' + (problem.kind === 'volume' ? 'объём' : 'вес') + ' инвентаря — избавьтесь от ненужного предмета и возьмите новый.',
+        en: 'Inventory ' + (problem.kind === 'volume' ? 'volume' : 'weight') + ' limit reached — drop something and pick it up again.'
+      } });
+      this.note('warn', 'Инвентарь переполнен: «' + SG.model.itemName(this.project, it) + '» не взят (' +
+        (problem.kind === 'volume' ? 'объём ' + problem.have + '+' + problem.add + ' > ' + problem.limit
+                                   : 'вес ' + problem.have + '+' + problem.add + ' г > ' + problem.limit + ' г') + ')');
+      this.emit();
+      return false;
+    }
+    this.setItem(id, it.stackable ? this.itemCount(id) + want : 1);
+    return true;
+  };
+
+  /* Суммарный объём и вес того, что сейчас в инвентаре */
+  R.invLimits = function () {
+    const inv = (this.project.ui || {}).inventory || {};
+    return { maxVolume: U.num(inv.maxVolume) || 0, maxWeightG: U.num(inv.maxWeightG) || 0 };
+  };
+  R.invTotals = function () {
+    let volume = 0, weight = 0;
+    (this.project.items || []).forEach(function (i) {
+      const n = this.itemCount(i.id);
+      if (n <= 0) return;
+      volume += SG.model.itemVolume(i) * n;
+      weight += SG.model.itemWeight(i) * n;
+    }, this);
+    return { volume: volume, weight: weight };
+  };
+  /* Почему предмет не поместится: null — поместится */
+  R.invProblem = function (id, addCount) {
+    const it = this.itemMap[id];
+    if (!it) return null;
+    const lim = this.invLimits();
+    if (!lim.maxVolume && !lim.maxWeightG) return null;
+    const n = Math.max(1, U.num(addCount) || 1);
+    const t = this.invTotals();
+    const vAdd = SG.model.itemVolume(it) * n;
+    const wAdd = SG.model.itemWeight(it) * n;
+    if (lim.maxVolume > 0 && t.volume + vAdd > lim.maxVolume) {
+      return { kind: 'volume', have: t.volume, add: vAdd, limit: lim.maxVolume };
+    }
+    if (lim.maxWeightG > 0 && t.weight + wAdd > lim.maxWeightG) {
+      return { kind: 'weight', have: t.weight, add: wAdd, limit: lim.maxWeightG };
+    }
+    return null;
+  };
+  /* Выбросить предмет: all=true — всю стопку, иначе одну штуку */
+  R.dropItem = function (id, all) {
+    const it = this.itemMap[id];
+    const cur = this.itemCount(id);
+    if (!it || cur <= 0) return false;
+    this.setItem(id, all ? 0 : cur - 1);
+    this.note('info', 'Выброшено: «' + SG.model.itemName(this.project, it) + '» ' +
+      (all ? 'вся стопка (' + cur + ')' : '1 шт.') + ', осталось ' + this.itemCount(id));
+    this.emit();
+    return true;
   };
   R.takeItem = function (id, n) {
     const it = this.itemMap[id];
@@ -1474,8 +1992,68 @@ html, body { margin: 0; height: 100%; background: #101216; }
     return list;
   };
 
+  /* ---------- картинка из действия ---------- */
+  /* mode: 'with' — показать вместе с остальными действиями (не блокирует),
+     'alone' — отдельно: пока игрок не закроет, дальше ничего не происходит. */
+  R.image = function (assetId, mode) {
+    if (!assetId) return;
+    this.out.images.push({ asset: assetId, mode: mode === 'alone' ? 'alone' : 'with', at: Date.now() });
+  };
+  R.drainImages = function () {
+    const list = this.out.images;
+    this.out.images = [];
+    return list;
+  };
+
+  /* ---------- постоянные события и триггеры ---------- */
+  /* Постоянные события: срабатывают после каждого шага игрока. На входе в сцену
+     их не применяем — иначе действие «−1 к параметру» считалось бы дважды за
+     один переход. */
+  R.applyPersistent = function () {
+    const out = { goto: null, end: false };
+    (this.project.persistent || []).forEach(function (g) {
+      if (this.ended) return;
+      if (!g || !g.actions || !g.actions.length) return;
+      const res = this.runActions(g.actions, 'постоянное событие');
+      if (res.end) { this.ended = true; out.end = true; return; }
+      if (res.goto) out.goto = res.goto;
+    }, this);
+    return out;
+  };
+
+  /* Триггеры проверяются и после действия игрока, и после каждого перехода —
+     автору не нужно ставить проверку в каждую карту. */
+  R.tick = function () {
+    const before = this.state.scene;
+    this.checkTriggers();
+    if (this.ended) return;
+    if (this.state.scene !== before) return;
+  };
+
+  /* Триггер срабатывает сам: не нужно ставить проверку на каждой карте.
+     Сработал — игрок немедленно попадает в сцену из настроек. */
+  R.checkTriggers = function () {
+    if (this._checkingTriggers) return false;
+    const list = this.project.triggers || [];
+    for (let i = 0; i < list.length; i++) {
+      const t = list[i];
+      if (!t || !t.sceneId) continue;
+      if (t.once && this.state.triggered[t.id]) continue;
+      if (!SG.cond.evaluate(t.cond, this.state, this.project)) continue;
+      const target = this.sceneMap[t.sceneId];
+      if (!target) { this.note('warn', 'Триггер «' + (t.name || t.id) + '»: сцена не найдена — ' + t.sceneId); continue; }
+      this.state.triggered[t.id] = true;
+      this._checkingTriggers = true;
+      this.note('info', 'Триггер «' + (t.name || t.id) + '» сработал → ' + (target.title || t.sceneId));
+      const r = this.enter(t.sceneId, { via: 'trigger:' + t.id });
+      this._checkingTriggers = false;
+      return r;
+    }
+    return false;
+  };
+
   R.reset = function (userState) {
-    this.out = { messages: [], sounds: [] };
+    this.out = { messages: [], sounds: [], images: [] };
     this.state = this.freshState();
     this.applyUserState(userState);
     this.history = [];
@@ -1491,7 +2069,7 @@ html, body { margin: 0; height: 100%; background: #101216; }
     this.ended = false;
     this.history = [];
     this.log = [];
-    this.out = { messages: [], sounds: [] };
+    this.out = { messages: [], sounds: [], images: [] };
     this.note('info', 'Старт: ' + (this.sceneMap[id].title || id));
     return this.enter(id, { via: 'start' });
   };
@@ -1521,30 +2099,74 @@ html, body { margin: 0; height: 100%; background: #101216; }
       this.emit();
       return true;
     }
+    if (res.blocked) {
+      this._pending = { rest: res.rest, target: null, enterScene: id };
+      this.note('info', 'Показана картинка: дальше — после закрытия');
+      this._guard = 0;
+      this.emit();
+      return true;
+    }
     if (res.goto && res.goto !== id) return this.enter(res.goto, { via: 'entry-action' });
     if (res.goto === id) this.note('warn', 'Сцена перенаправляет сама на себя при входе — пропущено');
     this._guard = 0;
+    /* постоянные события и триггеры работают и на входе в сцену, а не только
+       на нажатиях кнопок */
+    this.tick();
+    if (this.state.scene !== id) return true;
     this.emit();
     return true;
   };
 
   R.runActions = function (list, source) {
-    const out = { goto: null, end: false };
-    (list || []).forEach(function (a) {
-      if (!a || !a.t) return;
+    const out = { goto: null, end: false, blocked: false, rest: null };
+    /* группы действий раскрываются здесь: внутри работают и переход, и завершение игры,
+       и «картинка отдельно», и остаток очереди после картинки */
+    const arr = (SG.act.expand ? SG.act.expand(list, this.project) : (list || []));
+    for (let i = 0; i < arr.length; i++) {
+      const a = arr[i];
+      if (!a || !a.t) continue;
       if (a.t === 'goto') {
         if (a.id) {
           out.goto = a.id;
           const s = this.sceneMap[a.id];
           this.note('info', 'Действие: переход → ' + (s ? s.title : a.id));
         }
-        return;
+        continue;
       }
-      if (a.t === 'end') { out.end = true; this.note('info', 'Действие: завершение игры'); return; }
+      if (a.t === 'end') { out.end = true; this.note('info', 'Действие: завершение игры'); continue; }
       SG.act.apply(a, this);
-    }, this);
+      /* картинка «отдельно»: пока её не закроют, остальные действия не идут */
+      if (a.t === 'image' && a.mode === 'alone' && a.asset) {
+        out.blocked = true;
+        out.rest = arr.slice(i + 1);
+        break;
+      }
+    }
     return out;
   };
+
+  /* Продолжение после закрытия блокирующей картинки */
+  R.resumePending = function () {
+    const pend = this._pending;
+    if (!pend) return false;
+    this._pending = null;
+    const res = this.runActions(pend.rest, 'после картинки');
+    if (res.blocked) {
+      this._pending = { rest: res.rest, target: res.goto || pend.target, enterScene: pend.enterScene };
+      return false;
+    }
+    if (res.end) { this.ended = true; this.note('info', 'Игра завершена после картинки'); this.emit(); return true; }
+    const target = res.goto || pend.target;
+    if (target) { this.enter(target, { via: 'после картинки' }); return true; }
+    if (pend.enterScene) {
+      this.tick();
+      if (this.state.scene === pend.enterScene) this.emit();
+      return true;
+    }
+    this.tick();
+    return true;
+  };
+  R.hasPending = function () { return !!this._pending; };
 
   R.buttons = function (sc) {
     sc = sc || this.current;
@@ -1587,8 +2209,31 @@ html, body { margin: 0; height: 100%; background: #101216; }
       return { ok: true };
     }
     const target = res.goto || b.target;
+    if (res.blocked) {
+      this._pending = { rest: res.rest, target: target || null, enterScene: null };
+      this.note('info', 'Показана картинка: дальше — после закрытия');
+      this.emit();
+      return { ok: true };
+    }
+    /* постоянные события — после действий кнопки, но до перехода */
+    const pres = this.applyPersistent();
+    if (pres.end) {
+      this.ended = true;
+      this.emit();
+      return { ok: true };
+    }
+    if (pres.goto && pres.goto !== this.state.scene) {
+      this.enter(pres.goto, { via: 'persistent' });
+      return { ok: true };
+    }
+    if (this.ended) { this.emit(); return { ok: true }; }
     if (target) this.enter(target, { via: 'button:' + b.id });
-    else { this.note('warn', 'У кнопки «' + this.buttonLabel(b) + '» не задана сцена назначения'); this.emit(); }
+    else {
+      this.note('warn', 'У кнопки «' + this.buttonLabel(b) + '» не задана сцена назначения');
+      this.tick();
+      /* сцена не сменилась — сообщения и картинки этого шага всё равно надо показать */
+      if (this.state.scene === sc.id) this.emit();
+    }
     return { ok: true };
   };
 
@@ -1789,7 +2434,7 @@ html, body { margin: 0; height: 100%; background: #101216; }
       _lastScene: '__init__', overlay: null, userState: opts.userState || null,
       animating: false, audio: [], videoWarned: false,
       /* фоновый звук сцены: assetId — какой файл сейчас играет */
-      sceneAudio: { assetId: null, snd: null },
+      sceneAudio: { assetId: null, snd: null, data: null },
       /* стартовый экран с кнопкой «Начать»: в тесте конструктора не мешает */
       started: !(opts.startScreen !== false && opts.mode !== 'test' && menuCfg.start && menuCfg.start.enabled !== false)
     };
@@ -1800,6 +2445,15 @@ html, body { margin: 0; height: 100%; background: #101216; }
       return (l && langCodes().indexOf(l) >= 0) ? l : M.defaultLang(project);
     }
     function L(node, field) { return M.localized(node, field, project, currentLang()); }
+
+    /* Тему выбирает автор игры. Переключатель у игрока — только если автор это
+       разрешил; иначе всегда тема из конструктора. */
+    function themeNow() {
+      const base = ui.theme || ui.themeDefault || 'dark';
+      if (!ui.themeEditable) return base;
+      const picked = state.settings.theme;
+      return (picked === 'light' || picked === 'dark') ? picked : base;
+    }
 
     /* подпись интерфейса игры: перевод автора или значение по умолчанию */
     function t(key) {
@@ -1860,7 +2514,7 @@ html, body { margin: 0; height: 100%; background: #101216; }
 
     function applyUi() {
       const s = state.settings;
-      el.pg.dataset.theme = s.theme || ui.theme || 'dark';
+      el.pg.dataset.theme = themeNow();
       el.pg.dataset.layout = ui.layout || 'side';
       el.pg.style.setProperty('--p-size', (s.fontSize || ui.fontSize || 17) + 'px');
       const f = ui.fontFamily;
@@ -1923,10 +2577,31 @@ html, body { margin: 0; height: 100%; background: #101216; }
       if (bg.asset) {
         const a = M.assetById(project, bg.asset);
         if (a && a.data) {
-          el.media.style.backgroundImage = 'url("' + a.data + '")';
-          el.media.style.backgroundSize = bg.fit === 'stretch' ? '100% 100%' : (bg.fit || 'cover');
-          el.media.style.backgroundPosition = 'center';
-          el.media.style.backgroundRepeat = 'no-repeat';
+          if (bg.fit === 'center') {
+            /* Картинка по центру заданной высоты, по бокам — её же смазанные края, уходящие в темноту.
+               Высота берётся из настроек автора (ui.bgCenterHeight), 20…100 % высоты окна игры. */
+            const wrap = document.createElement('div');
+            wrap.className = 'pg-bgcenter';
+            const h = Math.min(100, Math.max(20, U.num(project.ui && project.ui.bgCenterHeight) || 70));
+            ['l', 'r'].forEach(function (side) {
+              const bl = document.createElement('div');
+              bl.className = 'pg-bgblur ' + side;
+              bl.style.backgroundImage = 'url("' + a.data + '")';
+              wrap.appendChild(bl);
+            });
+            const core = document.createElement('img');
+            core.className = 'pg-bgcore';
+            core.src = a.data;
+            core.alt = '';
+            core.style.height = h + '%';
+            wrap.appendChild(core);
+            el.media.appendChild(wrap);
+          } else {
+            el.media.style.backgroundImage = 'url("' + a.data + '")';
+            el.media.style.backgroundSize = bg.fit === 'stretch' ? '100% 100%' : (bg.fit || 'cover');
+            el.media.style.backgroundPosition = 'center';
+            el.media.style.backgroundRepeat = 'no-repeat';
+          }
           el.media.style.opacity = bg.opacity == null ? 1 : bg.opacity;
           has = true;
         }
@@ -2014,18 +2689,22 @@ html, body { margin: 0; height: 100%; background: #101216; }
       el.stats.hidden = false;
       el.statsList.innerHTML = params.map(function (p) {
         const v = rt.state.params[p.id];
+        const name = U.esc(M.paramName(project, p, currentLang()));
+        const hex = M.paramColorHex(p.color);
+        const dot = hex ? '<span class="pg-pdot" style="background:' + hex + '"></span>' : '';
+        const barHex = M.barColor(p, v, p.min, p.max) || hex;
         if (p.type === 'boolean') {
-          return '<div class="pg-stat"><span class="nm">' + U.esc(p.name) + '</span><span class="vl">' + (v ? 'да' : 'нет') + '</span></div>';
+          return '<div class="pg-stat">' + dot + '<span class="nm">' + name + '</span><span class="vl">' + (v ? 'да' : 'нет') + '</span></div>';
         }
         if (p.type === 'number' && p.widget === 'bar') {
           const min = p.min == null ? 0 : U.num(p.min);
           const max = p.max == null ? Math.max(10, U.num(v)) : U.num(p.max);
           const pct = max > min ? Math.max(0, Math.min(100, (U.num(v) - min) / (max - min) * 100)) : 0;
-          return '<div class="pg-stat"><div style="flex:1"><div class="nm">' + U.esc(p.name) + '</div>' +
-            '<div class="pg-bar"><i style="width:' + pct.toFixed(0) + '%"></i></div></div>' +
+          return '<div class="pg-stat">' + dot + '<div style="flex:1"><div class="nm">' + name + '</div>' +
+            '<div class="pg-bar" data-bar="' + M.paramBar(p) + '"><i' + (barHex ? ' style="background:' + barHex + ';width:' + pct.toFixed(0) + '%"' : ' style="width:' + pct.toFixed(0) + '%"') + '></i></div></div>' +
             '<div class="vl">' + U.esc(v) + '</div></div>';
         }
-        return '<div class="pg-stat"><span class="nm">' + U.esc(p.name) + '</span><span class="vl">' + U.esc(v) + '</span></div>';
+        return '<div class="pg-stat">' + dot + '<span class="nm">' + name + '</span><span class="vl">' + U.esc(v) + '</span></div>';
       }).join('');
     }
 
@@ -2035,18 +2714,37 @@ html, body { margin: 0; height: 100%; background: #101216; }
       });
     }
 
+    /* Иконки инвентаря всегда квадратные: картинка вписывается в квадрат и не
+       растягивает строку, какой бы пропорции ни был файл. */
+    function invIcon(i) {
+      const a = i.icon ? M.assetById(project, i.icon) : null;
+      const bad = M.iconIssue(project, i);
+      if (bad) return '<span class="pg-inv-icon empty" title="' + U.esc(bad) + '">?</span>';
+      return a && a.data ? '<img class="pg-inv-icon" src="' + a.data + '" alt="">' : '<span class="pg-inv-icon empty"></span>';
+    }
+
     function renderInventory() {
       if (ui.showInventory === false) { el.inv.hidden = true; return; }
       const items = invItems('item');
       el.inv.hidden = false;
+      const lim = rt.invLimits ? rt.invLimits() : { maxVolume: 0, maxWeightG: 0 };
+      const tot = rt.invTotals ? rt.invTotals() : { volume: 0, weight: 0 };
+      const facts = [];
+      if (lim.maxVolume) facts.push('объём ' + tot.volume + '/' + lim.maxVolume);
+      if (lim.maxWeightG) facts.push('вес ' + tot.weight + ' г / ' + lim.maxWeightG + ' г');
+      const head = el.inv.querySelector('h4');
+      if (head) head.innerHTML = U.esc(t('invTitle')) + (facts.length ? ' <span class="pg-inv-cap">' + U.esc(facts.join(' · ')) + '</span>' : '');
       if (!items.length) { el.invList.innerHTML = '<div class="pg-note">пусто</div>'; return; }
       el.invList.innerHTML = items.map(function (i) {
-        const a = i.icon ? M.assetById(project, i.icon) : null;
         const cnt = U.num(rt.state.items[i.id]);
-        return '<div class="pg-inv-item" title="' + U.esc(M.itemDesc(project, i, currentLang())) + '">' +
-          (a && a.data ? '<img src="' + a.data + '">' : '') +
-          '<span>' + U.esc(M.itemName(project, i, currentLang())) + '</span>' +
-          '<span class="cnt">' + (i.stackable && cnt > 1 ? '×' + cnt : '') + '</span></div>';
+        const canDropAll = i.stackable && cnt > 1;
+        return '<div class="pg-inv-item" data-inv-item="' + U.esc(i.id) + '" title="' + U.esc(M.itemDesc(project, i, currentLang())) + '">' +
+          invIcon(i) +
+          '<span class="nm">' + U.esc(M.itemName(project, i, currentLang())) + '</span>' +
+          (i.stackable && cnt > 1 ? '<span class="cnt">×' + cnt + '</span>' : '') +
+          '<button class="pg-drop" data-drop="' + U.esc(i.id) + '" title="Выбросить одну штуку">−</button>' +
+          (canDropAll ? '<button class="pg-drop all" data-drop-all="' + U.esc(i.id) + '" title="Выбросить всё">×</button>' : '') +
+          '</div>';
       }).join('');
     }
 
@@ -2110,6 +2808,7 @@ html, body { margin: 0; height: 100%; background: #101216; }
       back.addEventListener('click', function (e) {
         const z = e.target.closest('[data-zoom]');
         if (z) { openZoom(z.getAttribute('data-zoom'), z.getAttribute('data-zoom-label') || ''); return; }
+        if (state.blockingImage === back) return;   /* картинку «отдельно» закрывают кнопкой */
         if (e.target === back || e.target.hasAttribute('data-close')) closeOverlay();
       });
       el.pg.appendChild(back);
@@ -2147,7 +2846,8 @@ html, body { margin: 0; height: 100%; background: #101216; }
               (i.stackable && cnt > 1 ? '<span class="n">×' + cnt + '</span>' : '') + '</span>';
           }).join('') : '<span class="pg-note">пусто</span>') + '</div>';
       }
-      html += '<div class="pg-char-info">' + (ch.description ? SG.richtext.render(ch.description) : '<span class="pg-note">описание не задано</span>');
+      const descNow = rt.description ? rt.description(currentLang()) : (ch.description || '');
+      html += '<div class="pg-char-info">' + (descNow ? SG.richtext.render(descNow) : '<span class="pg-note">описание не задано</span>');
       const own = invItems('skill').concat(invItems('status'));
       if (own.length) {
         html += '<div class="pg-sub">Навыки и состояния</div>' + own.map(function (i) {
@@ -2205,14 +2905,21 @@ html, body { margin: 0; height: 100%; background: #101216; }
       openOverlay(html, 'wide');
     }
 
+    /* Навыки, достижения и изменения — то, что показывает панель «Атрибуты».
+       Если их нет, панель и её кнопка не нужны вовсе: пустая надпись только сбивает игрока. */
+    function attributeItems() {
+      return (project.items || []).filter(function (i) {
+        return i.visible !== false && i.category && i.category !== 'item';
+      });
+    }
+
     function openAttributes() {
+      if (!attributeItems().length) return;
       let html = '<h3>' + U.esc(t('attrsTitle')) + '</h3>';
       const cats = M.ITEM_CATEGORIES.filter(function (c) { return c.id !== 'item'; });
-      let any = false;
       cats.forEach(function (cat) {
         const list = (project.items || []).filter(function (i) { return i.visible !== false && i.category === cat.id; });
         if (!list.length) return;
-        any = true;
         html += '<div class="pg-sub">' + U.esc(cat.label) + '</div>';
         list.forEach(function (i) {
           const cnt = U.num(rt.state.items[i.id]);
@@ -2225,7 +2932,6 @@ html, body { margin: 0; height: 100%; background: #101216; }
             '</div>';
         });
       });
-      if (!any) html += '<div class="pg-note">' + U.esc(t('attrsEmpty')) + '</div>';
       html += '<div style="margin-top:10px;text-align:right"><button data-close>' + U.esc(t('close')) + '</button></div>';
       openOverlay(html);
     }
@@ -2461,9 +3167,11 @@ html, body { margin: 0; height: 100%; background: #101216; }
         '<h3>' + U.esc(t('settingsTitle')) + '</h3>' +
         '<div class="field" style="margin-bottom:10px"><label>' + U.esc(t('fontSize')) + '</label>' +
         '<input type="range" min="13" max="26" id="pg-size" value="' + (s.fontSize || ui.fontSize || 17) + '"></div>' +
-        '<div class="field" style="margin-bottom:10px"><label>' + U.esc(t('theme')) + '</label>' +
-        '<select id="pg-theme"><option value="dark"' + ((s.theme || ui.theme) !== 'light' ? ' selected' : '') + '>' + U.esc(t('themeDark')) + '</option>' +
-        '<option value="light"' + ((s.theme || ui.theme) === 'light' ? ' selected' : '') + '>' + U.esc(t('themeLight')) + '</option></select></div>' +
+        (ui.themeEditable
+          ? '<div class="field" style="margin-bottom:10px"><label>' + U.esc(t('theme')) + '</label>' +
+            '<select id="pg-theme"><option value="dark"' + (themeNow() !== 'light' ? ' selected' : '') + '>' + U.esc(t('themeDark')) + '</option>' +
+            '<option value="light"' + (themeNow() === 'light' ? ' selected' : '') + '>' + U.esc(t('themeLight')) + '</option></select></div>'
+          : '') +
         '<div class="field" style="margin-bottom:10px"><label class="pg-check"><input type="checkbox" id="pg-auto"' +
           (state.settings.autosave === false ? '' : ' checked') + '> Автосохранение при переходе между сценами</label></div>' +
         (langCodes().length > 1 ? '<div class="field" style="margin-bottom:10px"><label>' + U.esc(t('language')) + '</label>' +
@@ -2480,7 +3188,8 @@ html, body { margin: 0; height: 100%; background: #101216; }
         saveSettings(state.settings);
         applyUi();
       });
-      themeInput.addEventListener('change', function () {
+      /* переключателя может не быть: тема задана в конструкторе */
+      if (themeInput) themeInput.addEventListener('change', function () {
         state.settings.theme = themeInput.value;
         saveSettings(state.settings);
         applyUi();
@@ -2523,6 +3232,60 @@ html, body { margin: 0; height: 100%; background: #101216; }
       }).join('');
     }
 
+    /* титры «Над игрой работали»: рамка под кнопками стартового экрана.
+       Никнейм — ссылка на мастерскую, если задана; «чем занимался» — на языке игрока. */
+    function teamBlock() {
+      const list = (menuCfg.team || []).filter(function (e) {
+        if (!e) return false;
+        return String(e.nick || '').trim() || String(M.localized(e, 'role', project, currentLang()) || '').trim();
+      });
+      if (!list.length) return '';
+      const rows = list.map(function (e) {
+        const nick = String(e.nick || '').trim();
+        const href = safeUrl(e.url);
+        const role = String(M.localized(e, 'role', project, currentLang()) || '').trim();
+        let name = '';
+        if (nick) {
+          name = href
+            ? '<a class="pg-start-team-nick" href="' + U.esc(href) + '" target="_blank" rel="noopener noreferrer">' + U.esc(nick) + '</a>'
+            : '<span class="pg-start-team-nick">' + U.esc(nick) + '</span>';
+        }
+        return '<li class="pg-start-team-row">' + name +
+          (role ? (name ? '<span class="pg-start-team-dash">—</span>' : '') +
+            '<span class="pg-start-team-role">' + U.esc(role) + '</span>' : '') + '</li>';
+      }).join('');
+      return '<div class="pg-start-team">' +
+        '<div class="pg-start-team-title">' + U.esc(t('creditsTitle')) + '</div>' +
+        '<ul class="pg-start-team-list">' + rows + '</ul></div>';
+    }
+
+    /* «Нет» в предупреждении: гасим игру и процесс плеера, а не просто прячем окно */
+    function quitGame() {
+      try { fetch('/api/quit', { method: 'POST' }).catch(function () { }); } catch (e) { }
+      try { window.close(); } catch (e) { }
+      state.started = false;
+      el.pg.innerHTML = '<div class="pg-quit"><div>Игра завершена. Окно можно закрыть.</div></div>';
+    }
+
+    /* Предупреждение перед началом: вопрос с «Да/Нет» из настроек конструктора */
+    function warningGate() {
+      const w = menuCfg.warning || {};
+      if (!w.enabled || state.warnShown) return;
+      state.warnShown = true;
+      const text = M.localized(w, 'texts', project, currentLang()) ||
+        'Игра только для лиц со стабильной психикой. Вы готовы продолжить?';
+      const yes = M.localized(w, 'yes', project, currentLang()) || 'Да';
+      const no = M.localized(w, 'no', project, currentLang()) || 'Нет';
+      const back = openOverlay(
+        '<h3>' + U.esc(project.meta.title || '') + '</h3>' +
+        '<div class="pg-warn-text">' + SG.richtext.render(text) + '</div>' +
+        '<div class="pg-warn-btns"><button class="go" data-warn-yes>' + U.esc(yes) + '</button>' +
+        '<button data-warn-no>' + U.esc(no) + '</button></div>',
+        'pg-warn');
+      back.querySelector('[data-warn-yes]').onclick = function () { closeOverlay(); };
+      back.querySelector('[data-warn-no]').onclick = function () { quitGame(); };
+    }
+
     function renderStart() {
       const st = menuCfg.start || {};
       const title = ui.showTitle === false ? '' : (project.meta.title || 'Игра');
@@ -2553,6 +3316,7 @@ html, body { margin: 0; height: 100%; background: #101216; }
       if (st.showCredits !== false && credits) {
         html += '<div class="pg-start-credit">' + U.esc(credits) + '</div>';
       }
+      html += teamBlock();
       html += '</div>';
       el.start.innerHTML = html;
 
@@ -2600,7 +3364,7 @@ html, body { margin: 0; height: 100%; background: #101216; }
       let html = '';
       if (panels.character !== false) html += '<button data-m="character">' + U.esc(t('character')) + '</button>';
       if (panels.journal !== false) html += '<button data-m="journal">' + U.esc(t('journal')) + '</button>';
-      if (panels.attributes !== false) html += '<button data-m="attributes">' + U.esc(t('attributes')) + '</button>';
+      if (panels.attributes !== false && attributeItems().length) html += '<button data-m="attributes">' + U.esc(t('attributes')) + '</button>';
       if (panels.character !== false && (project.character || {}).detailsEnabled !== false) {
         html += '<button data-m="details">' + U.esc(t('details')) + '</button>';
       }
@@ -2700,21 +3464,31 @@ html, body { margin: 0; height: 100%; background: #101216; }
         cur.snd = null;
       }
       cur.assetId = null;
+      cur.data = null;
     }
 
     function syncSceneAudio(sc) {
       const spec = sceneAudioSpec(sc);
       const cur = state.sceneAudio;
-      if (cur.assetId === spec.assetId) {
-        /* та же сцена или тот же файл — только громкость, без перезапуска */
-        if (cur.snd) cur.snd.volume = spec.volume;
+      if (cur.assetId === spec.assetId || (cur.data && cur.data === (M.assetById(project, spec.assetId) || {}).data)) {
+        /* Тот же фоновый файл, что уже играет: НЕ останавливаем, НЕ начинаем заново и НЕ ставим
+           на паузу — просто продолжаем цикл. Меняются только громкость и зацикливание. */
+        if (cur.snd) {
+          cur.snd.volume = spec.volume;
+          cur.snd.loop = spec.loop;
+          /* если воспроизведение всё-таки прервалось (вкладка, автозапуск) — продолжаем с того же места */
+          if (cur.snd.paused && !cur.snd.ended) cur.snd.play().catch(function () { });
+        }
+        cur.assetId = spec.assetId;
         return;
       }
       if (cur.snd) { try { cur.snd.pause(); cur.snd.currentTime = 0; } catch (e) { } cur.snd = null; }
       cur.assetId = spec.assetId;
+      cur.data = null;
       if (!spec.assetId || typeof Audio === 'undefined') return;
       const a = M.assetById(project, spec.assetId);
       if (!a || !a.data) return;
+      cur.data = a.data;
       const snd = new Audio(a.data);
       snd.volume = spec.volume;
       snd.loop = spec.loop;
@@ -2749,16 +3523,62 @@ html, body { margin: 0; height: 100%; background: #101216; }
       if (p && p.catch) p.catch(function () { /* автозапуск запрещён до первого клика — молчим */ });
     }
 
+    /* Картинка из действия. «Отдельно» — модальное окно: пока не закрыто,
+       дальше ничего не происходит (рантайм держит остаток действий). */
+    function showActionImage(entry) {
+      const a = entry && entry.asset ? M.assetById(project, entry.asset) : null;
+      if (!a || !a.data) return;
+      if (entry.mode === 'alone') {
+        const back = openOverlay(
+          '<div class="pg-shot"><img src="' + a.data + '" alt="' + U.esc(a.name || '') + '"></div>' +
+          '<div style="margin-top:10px;text-align:right"><button data-close>' + U.esc(t('close')) + '</button></div>',
+          'pg-shot-dialog');
+        back.setAttribute('data-blocking', '1');
+        const closeBtn = back.querySelector('[data-close]');
+        if (closeBtn) closeBtn.onclick = function () { closeBlockingImage(); };
+        state.blockingImage = back;
+        return;
+      }
+      /* «вместе» — картинка в области сцены, игре не мешает */
+      const box = document.createElement('div');
+      box.className = 'pg-media-shot';
+      const img = document.createElement('img');
+      img.src = a.data;
+      img.alt = a.name || '';
+      img.className = 'zoomable';
+      img.onclick = function () { openZoom(entry.asset, a.name || ''); };
+      box.appendChild(img);
+      el.media.appendChild(box);
+      el.media.style.display = '';
+      state.shots = (state.shots || []).concat([box]);
+      if (state.shots.length > 3) { const first = state.shots.shift(); first.remove(); }
+    }
+
+    function closeBlockingImage() {
+      state.blockingImage = null;
+      closeOverlay();
+      if (rt.resumePending) rt.resumePending();
+      sync(true);
+    }
+
     /* вынимаем из рантайма всё, что накопилось за шаг */
     function flush() {
       if (rt.drainMessages) {
-        rt.drainMessages().forEach(function (m) { showMessage(m && m.texts); });
+        rt.drainMessages().forEach(function (m) {
+          showMessage(m && m.texts);
+          if (m && m.kind === 'inventory-full') renderInventory();
+        });
+      }
+      if (rt.drainImages) {
+        rt.drainImages().forEach(showActionImage);
       }
       if (rt.drainSounds) rt.drainSounds().forEach(playSound);
     }
 
     /* ---------- переход между сценами ---------- */
-    const TR_MS = { torch: [330, 700], page: [360, 740], doors: [260, 620] };
+    /* Длительности перехода: [когда меняем сцену, когда снимаем занавес].
+       Было 330/700 и 260/620 — на глаз сцена менялась раньше, чем глаз успевал её прочитать. */
+    const TR_MS = { torch: [560, 1150], page: [600, 1250], doors: [470, 1050] };
 
     function reduceMotion() {
       try {
@@ -2851,6 +3671,7 @@ html, body { margin: 0; height: 100%; background: #101216; }
         el.pg.classList.add('at-start');
         el.start.hidden = false;
         renderStart();
+        warningGate();
         el.end.hidden = true;
         return;
       }
@@ -2907,6 +3728,18 @@ html, body { margin: 0; height: 100%; background: #101216; }
         el.end.hidden = !rt.ended;
         flush();
       }
+    }
+
+    /* выбрасывание предметов: поштучно и всей стопкой */
+    if (el.invList) {
+      el.invList.addEventListener('click', function (e) {
+        const one = e.target.getAttribute('data-drop');
+        const all = e.target.getAttribute('data-drop-all');
+        if (!one && !all) return;
+        e.preventDefault();
+        if (rt.dropItem) rt.dropItem(one || all, !!all);
+        renderInventory();
+      });
     }
 
     el.end.querySelector('.pg-restart').onclick = restart;
@@ -3272,7 +4105,7 @@ html, body { margin: 0; height: 100%; background: #101216; }
 })();
 
 </script>
-<script>window.__SG_GAME__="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";</script>
+<script>window.__SG_GAME__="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";</script>
 <script>
   document.addEventListener("DOMContentLoaded", function () {
     SG.playerBoot(document.getElementById("app"));

@@ -7,12 +7,19 @@
   M.FORMAT_VERSION = 2;
   M.APP = 'StoryGame Builder 1.1';
 
+  /* Категории «Предметов и атрибутов». Категории «Изменения» здесь больше нет:
+     внешность и прочие изменения персонажа живут во вкладке «Изменения» (project.changes).
+     Старые элементы с категорией status остаются читаемыми (LEGACY_ITEM_CATEGORIES), но в UI
+     для новых элементов не предлагаются. */
   M.ITEM_CATEGORIES = [
     { id: 'item', label: 'Предметы', plural: 'предметы' },
     { id: 'skill', label: 'Навыки', plural: 'навыки' },
-    { id: 'achievement', label: 'Достижения', plural: 'достижения' },
-    { id: 'status', label: 'Изменения', plural: 'изменения' }
+    { id: 'achievement', label: 'Достижения', plural: 'достижения' }
   ];
+  M.LEGACY_ITEM_CATEGORIES = [
+    { id: 'status', label: 'Изменения (устаревшее)', plural: 'устаревшие изменения' }
+  ];
+  M.allItemCategories = function () { return M.ITEM_CATEGORIES.concat(M.LEGACY_ITEM_CATEGORIES); };
 
   M.COLORS = [
     { hex: '', label: 'по умолчанию' },
@@ -130,6 +137,36 @@
     const w = U.num(item && item.weight);
     return Math.max(0, Math.round(w));
   };
+  /* Выбросить из инвентаря можно только предмет (категория «item»), у которого не снята
+     галочка «можно выбросить». Навыки, достижения и изменения не выбрасываются никогда:
+     они или есть, или их нет. Старые проекты без поля droppable считаются разрешёнными. */
+  M.itemDroppable = function (item) {
+    return !!item && item.category === 'item' && item.droppable !== false;
+  };
+
+  /* Использование предмета из инвентаря в любой момент. Настройка живёт в item.use:
+     enabled — показывать у предмета кнопку «Использовать»;
+     mode: consume — расходуется (минус одна штука), keep — остаётся (многоразовое),
+           replace — заменяется на предмет replaceId (например, вода → пустая бутылка);
+     image — картинка действия (ассет); actions — обычные действия автора (параметры,
+     сообщения, звук, картинка) — те же, что у кнопок. */
+  M.normItemUse = function (u) {
+    if (!u || typeof u !== 'object' || Array.isArray(u)) return null;
+    return {
+      enabled: u.enabled === true,
+      mode: (u.mode === 'keep' || u.mode === 'replace') ? u.mode : 'consume',
+      replaceId: u.replaceId || null,
+      image: u.image || null,
+      actions: M.normActions(Array.isArray(u.actions) ? u.actions : [])
+    };
+  };
+  /* Готовая настройка использования; null — предмет из инвентаря использовать нельзя. */
+  M.itemUseCfg = function (item) {
+    if (!item || item.category !== 'item') return null;
+    const u = M.normItemUse(item.use);
+    return (u && u.enabled) ? u : null;
+  };
+  M.itemUsable = function (item) { return !!M.itemUseCfg(item); };
 
   /* Иконки инвентаря: только PNG с прозрачным фоном. Проверяем тип файла и
      альфа-канал, который проставляется при загрузке (imaging.js). */
@@ -160,8 +197,9 @@
       portraitAsset: null, textAlign: 'left',
       menu: { save: true, load: true, settings: true, restart: true },
       slots: 3, buttonsStyle: 'blocks',
-      /* Высота картинки при размещении фона «по центру»: доля высоты окна игры, % (20…100) */
-      bgCenterHeight: 70,
+      /* Высота картинки локации (блока медиа сцены) в пикселях; 0 — автоматически, по размеру окна.
+         Игрок может переопределить её в настройках игры. */
+      mediaHeight: 0,
       /* Тему выбирает автор в конструкторе. Игрок может переключать её, только
          если это разрешено здесь; иначе берётся themeDefault. */
       themeEditable: false, themeDefault: 'dark',
@@ -183,6 +221,9 @@
       /* Предупреждение на входе: вопрос с «Да/Нет». «Нет» закрывает игру. */
       warning: { enabled: false, texts: {}, yes: {}, no: {} },
       links: [],
+      /* титры «Над игрой работали»: [{ id, nick, url, role: { ru: '…', en: '…' } }].
+         Никнейм не переводится, «чем занимался» (role) переводится по языкам проекта. */
+      team: [],
       labels: {}             /* перевод подписей кнопок меню: key -> { ru: '…', en: '…' } */
     };
   };
@@ -204,11 +245,15 @@
     close: 'Закрыть',
     backToMenu: 'В меню',
     startOver: 'Начать заново',
+    creditsTitle: 'Над игрой работали:',
     noActions: 'Нет доступных действий.',
     endTitle: 'Конец',
     endNote: 'Это финальная сцена.',
     statsTitle: 'Характеристики',
     invTitle: 'Инвентарь',
+    itemUse: 'Использовать',
+    itemDrop: 'Выбросить',
+    itemDropAll: 'Выбросить всё',
     charFace: 'Лицо',
     charFull: 'Полный образ',
     charClothing: 'Одежда',
@@ -218,6 +263,8 @@
     attrsTitle: 'Атрибуты',
     settingsTitle: 'Настройки',
     fontSize: 'Размер текста',
+    mediaHeight: 'Высота картинки локации',
+    mediaHeightAuto: 'подгонять автоматически',
     theme: 'Тема',
     themeDark: 'тёмная',
     themeLight: 'светлая',
@@ -286,7 +333,7 @@
     return {
       id: U.uid('btn'), texts: text ? { ru: text } : {}, action: 'goto', target: null,
       visibility: 'always', conditions: { op: 'and', items: [] }, actions: [], reason: '',
-      color: '', style: 'default'
+      color: '', style: 'default', mapSide: 'auto'
     };
   };
 
@@ -301,8 +348,9 @@
   M.newItem = function (category) {
     return {
       id: U.uid('it'), names: {}, descriptions: {}, icon: null,
-      category: category || 'item', stackable: true, initial: 0, max: null, visible: true,
-      volume: 1, weight: 0
+      category: category == null ? '' : category, stackable: true, initial: 0, max: null, visible: true,
+      droppable: true, volume: 1, weight: 0,
+      use: M.normItemUse({ enabled: false })
     };
   };
 
@@ -315,11 +363,45 @@
   /* Триггер: условие, за которым следит рантайм. Сработал — игрок попадает
      в указанную сцену, независимо от того, куда шёл. */
   M.newTrigger = function () {
-    return { id: U.uid('trg'), name: 'Новый триггер', cond: null, sceneId: null, once: true };
+    return { id: U.uid('trg'), name: 'Новый триггер', cond: { op: 'and', items: [] }, sceneId: null, once: true };
   };
 
   M.newChapter = function (name) { return { id: U.uid('ch'), name: name || 'Новая глава' }; };
   M.newGroup = function (name) { return { id: U.uid('grp'), name: name || 'Новый каталог' }; };
+
+  /* ---------- изменения персонажа (вкладка «Изменения») ----------
+     Правило: при выполненных условиях (cond; пусто — всегда) указанные поля меняются на заданные.
+     Чего нет в fields — не меняется вовсе: берётся исходное значение персонажа (или результат
+     действий «изменить внешность», если они использовались). Хранятся по порядку: позднее правило
+     перекрывает раннее. */
+  M.CHANGE_IMAGE_FIELDS = [
+    { id: 'portrait', label: 'Лицо' },
+    { id: 'avatar', label: 'Аватар' },
+    { id: 'full', label: 'Полный образ' },
+    { id: 'clothing', label: 'Одежда' }
+  ];
+  M.CHANGE_TEXT_FIELDS = [
+    { id: 'name', label: 'Имя' },
+    { id: 'role', label: 'Роль' }
+  ];
+  M.newChange = function (name) {
+    return { id: U.uid('chg'), name: name || 'Новое изменение', enabled: true, cond: { op: 'and', items: [] }, fields: {} };
+  };
+  M.changeFieldLabel = function (id) {
+    const f = M.CHANGE_IMAGE_FIELDS.concat(M.CHANGE_TEXT_FIELDS).find(function (x) { return x.id === id; });
+    if (f) return f.label;
+    if (id === 'description') return 'Описание';
+    if (id === 'details') return 'Детали';
+    return id;
+  };
+  M.changeSpecified = function (field) {
+    const f = field && field.fields && typeof field.fields === 'object' ? field.fields : {};
+    return Object.keys(f).filter(function (k) {
+      if (k === 'details') return !!(f.details && Object.keys(f.details).length);
+      if (k === 'description') return !!(f.description && Object.keys(f.description).some(function (c) { return String(f.description[c] == null ? '' : f.description[c]).trim(); }));
+      return true;
+    });
+  };
 
   /* Группа действий: один раз собранный набор действий, который потом вставляется в любую кнопку,
      постоянное событие или другую группу. В действии хранится ссылка {t:'group', groupId},
@@ -340,7 +422,7 @@
       start: null,
       languages: [{ code: 'ru', name: 'Русский' }], defaultLang: 'ru',
       chapters: [], params: [], items: [], assets: [], mediaGroups: [],
-      persistent: [], triggers: [],
+      persistent: [], triggers: [], actionGroups: [], changes: [],
       menu: M.defaultMenu(), character: M.defaultCharacter(),
       folder: { name: '', autosave: true, savedAt: null, files: 0 },
       ui: M.defaultUI(), scenes: []
@@ -413,13 +495,93 @@
 
   /* ---------- поиск ---------- */
   M.assetById = function (p, id) { return (!p || !id) ? null : (p.assets || []).find(function (a) { return a.id === id; }) || null; };
+  /* Поиск уже загруженного файла по имени (без учёта регистра и пробелов по краям) и типу.
+     Нужен, чтобы повторная загрузка того же файла не плодила дубликаты в медиатеке. */
+  M.findAssetByName = function (p, name, kind) {
+    const want = String(name == null ? '' : name).trim().toLowerCase();
+    if (!want) return null;
+    return (p && p.assets || []).find(function (a) {
+      return (!kind || a.kind === kind) && String(a.name == null ? '' : a.name).trim().toLowerCase() === want;
+    }) || null;
+  };
+  M.assetExt = function (name) {
+    const m = String(name == null ? '' : name).match(/(\.[A-Za-z0-9]{1,8})$/);
+    return m ? m[1] : '';
+  };
+  M.withAssetExt = function (base, oldName) {
+    const b = String(base == null ? '' : base).trim() || 'Файл';
+    return b + M.assetExt(oldName);
+  };
+  /* Читаемое имя файла локации: фон — просто название сцены, иллюстрации/видео — с уточнением. */
+  M.sceneAssetBase = function (scene, role, index) {
+    const title = String((scene && scene.title) || '').trim() || 'Локация';
+    if (role === 'bg') return title;
+    if (role === 'image') return title + ' — иллюстрация' + (index ? ' ' + index : '');
+    if (role === 'video') return title + ' — видео';
+    if (role === 'fallback') return title + ' — постер';
+    return title;
+  };
+  /* Где файл используется в сценах: фон, иллюстрация, видео, постер. Возвращает объекты с самой сценой. */
+  M.assetSceneUsages = function (p, assetId) {
+    const out = [];
+    (p && p.scenes || []).forEach(function (sc) {
+      const m = sc.media || {};
+      if (m.bg && m.bg.asset === assetId) out.push({ scene: sc, role: 'bg', where: 'фон' });
+      const ims = m.images || [];
+      ims.forEach(function (im, idx) {
+        if (im && im.asset === assetId) out.push({ scene: sc, role: 'image', where: 'иллюстрация', index: ims.length > 1 ? idx + 1 : 0 });
+      });
+      (m.videos || []).forEach(function (v) {
+        if (!v) return;
+        if (v.asset === assetId) out.push({ scene: sc, role: 'video', where: 'видео' });
+        if (v.fallback === assetId) out.push({ scene: sc, role: 'fallback', where: 'постер' });
+      });
+    });
+    return out;
+  };
+  /* Переименовать файлы по локациям: файл, занятый в сцене, получает её название (фон — без уточнения,
+     иллюстрации/видео — с уточнением; для нескольких сцен — с перечислением). Расширение сохраняется.
+     Возвращает количество переименованных файлов. */
+  M.renameAssetsByLocations = function (p) {
+    let renamed = 0;
+    const used = {};
+    (p.assets || []).forEach(function (a) { used[String(a.name || '').trim().toLowerCase()] = a.id; });
+    function uniqueName(base, ext, assetId, oldName) {
+      let candidate = base + ext;
+      let n = 2;
+      while (used[candidate.toLowerCase()] && used[candidate.toLowerCase()] !== assetId) {
+        candidate = base + ' (' + n + ')' + ext;
+        n++;
+      }
+      used[candidate.toLowerCase()] = assetId;
+      return candidate;
+    }
+    (p.assets || []).forEach(function (a) {
+      const us = M.assetSceneUsages(p, a.id);
+      if (!us.length) return;
+      const primary = us.find(function (u) { return u.role === 'bg'; }) || us[0];
+      const titles = [];
+      us.forEach(function (u) {
+        const t = String((u.scene && u.scene.title) || '').trim();
+        if (t && titles.indexOf(t) < 0) titles.push(t);
+      });
+      let base;
+      if (titles.length <= 1) base = M.sceneAssetBase(primary.scene, primary.role, primary.index || 0);
+      else if (primary.role === 'bg') base = titles.join(', ');
+      else base = M.sceneAssetBase(primary.scene, primary.role, primary.index || 0) + ' (+' + (titles.length - 1) + ')';
+      const ext = M.assetExt(a.name) || (a.kind === 'image' ? '.png' : (a.kind === 'video' ? '.mp4' : (a.kind === 'audio' ? '.mp3' : '')));
+      const nn = uniqueName(base, ext, a.id, a.name);
+      if (nn !== a.name) { a.name = nn; renamed++; }
+    });
+    return renamed;
+  };
   M.sceneById = function (p, id) { return (!p || !id) ? null : (p.scenes || []).find(function (s) { return s.id === id; }) || null; };
   M.paramById = function (p, id) { return (!p || !id) ? null : (p.params || []).find(function (x) { return x.id === id; }) || null; };
   M.itemById = function (p, id) { return (!p || !id) ? null : (p.items || []).find(function (x) { return x.id === id; }) || null; };
   M.groupById = function (p, id) { return (!p || !id) ? null : (p.mediaGroups || []).find(function (g) { return g.id === id; }) || null; };
 
   M.categoryLabel = function (id) {
-    const c = M.ITEM_CATEGORIES.find(function (x) { return x.id === id; });
+    const c = M.allItemCategories().find(function (x) { return x.id === id; });
     return c ? c.label : 'Предметы';
   };
 
@@ -506,6 +668,25 @@
     p.menu.links = (Array.isArray(p.menu.links) ? p.menu.links : []).map(function (l) {
       return { id: l.id || U.uid('link'), label: l.label || '', url: l.url || '', kind: l.kind || 'link' };
     });
+    /* титры: никнейм и ссылка — строки, «чем занимался» — по языкам */
+    p.menu.team = (Array.isArray(p.menu.team) ? p.menu.team : []).filter(function (e) {
+      return e && typeof e === 'object' && !Array.isArray(e);
+    }).map(function (e) {
+      let role = e.role;
+      if (typeof role === 'string') {
+        const o = {};
+        if (role.trim()) o[p.defaultLang] = role;
+        role = o;
+      } else if (!role || typeof role !== 'object' || Array.isArray(role)) {
+        role = {};
+      }
+      return {
+        id: e.id || U.uid('team'),
+        nick: String(e.nick == null ? '' : e.nick).trim(),
+        url: String(e.url == null ? '' : e.url).trim(),
+        role: role
+      };
+    });
     p.folder = Object.assign({ name: '', autosave: true, savedAt: null, files: 0 }, p.folder || {});
     if (p.folder.autosave == null) p.folder.autosave = true;
     p.character = Object.assign(M.defaultCharacter(), p.character || {});
@@ -536,6 +717,7 @@
     if (p.ui.themeDefault !== 'light') p.ui.themeDefault = 'dark';
     if (p.ui.theme !== 'light' && p.ui.theme !== 'dark') p.ui.theme = p.ui.themeDefault;
     p.ui.themeEditable = p.ui.themeEditable === true;
+    p.ui.mediaHeight = Math.max(0, Math.round(U.num(p.ui.mediaHeight)));
 
     p.mediaGroups.forEach(function (g) {
       g.id = g.id || U.uid('grp');
@@ -600,6 +782,45 @@
       return g;
     });
 
+    p.changes = (Array.isArray(p.changes) ? p.changes : []).filter(function (c) { return c && typeof c === 'object'; }).map(function (c) {
+      c.id = c.id || U.uid('chg');
+      c.name = M.textOf(c.name) || 'Изменение';
+      c.enabled = c.enabled !== false;
+      if (!c.cond || typeof c.cond !== 'object' || Array.isArray(c.cond)) c.cond = { op: 'and', items: [] };
+      const src = (c.fields && typeof c.fields === 'object' && !Array.isArray(c.fields)) ? c.fields : {};
+      const out = {};
+      M.CHANGE_IMAGE_FIELDS.forEach(function (f) {
+        if (Object.prototype.hasOwnProperty.call(src, f.id)) {
+          out[f.id] = (src[f.id] == null || src[f.id] === '') ? null : String(src[f.id]);
+        }
+      });
+      M.CHANGE_TEXT_FIELDS.forEach(function (f) {
+        if (Object.prototype.hasOwnProperty.call(src, f.id)) out[f.id] = src[f.id] == null ? '' : String(src[f.id]);
+      });
+      if (Object.prototype.hasOwnProperty.call(src, 'description')) {
+        const d = src.description;
+        const obj = {};
+        if (typeof d === 'string') { if (d.trim()) obj[p.defaultLang] = d; }
+        else if (d && typeof d === 'object' && !Array.isArray(d)) {
+          Object.keys(d).forEach(function (code) {
+            const v = M.textOf(d[code]);
+            if (v && String(v).trim()) obj[code] = String(v);
+          });
+        }
+        out.description = obj;
+      }
+      if (src.details && typeof src.details === 'object' && !Array.isArray(src.details)) {
+        const det = {};
+        Object.keys(src.details).forEach(function (k) {
+          if (src.details[k] === undefined) return;
+          det[k] = (src.details[k] == null || src.details[k] === '') ? null : String(src.details[k]);
+        });
+        if (Object.keys(det).length) out.details = det;
+      }
+      c.fields = out;
+      return c;
+    });
+
     p.items.forEach(function (x) {
       x.id = x.id || U.uid('it');
       /* старое одиночное название/описание переезжает в основной язык, как у сцен */
@@ -617,12 +838,15 @@
           else x[field][c] = String(x[field][c]);
         });
       });
-      x.category = M.ITEM_CATEGORIES.some(function (c) { return c.id === x.category; }) ? x.category : 'item';
+      if (x.category !== '') x.category = M.allItemCategories().some(function (c) { return c.id === x.category; }) ? x.category : 'item';
       if (x.stackable === undefined) x.stackable = x.category === 'item';
+      x.droppable = x.droppable !== false;
       x.initial = U.num(x.initial);
       x.visible = x.visible !== false;
       x.volume = M.itemVolume(x);
       x.weight = M.itemWeight(x);
+      if (x.use) x.use = M.normItemUse(x.use) || null;
+      if (!x.use) delete x.use;
     });
 
     const legacyLangs = {};
@@ -679,8 +903,25 @@
         b.target = b.target || null;
         b.reason = b.reason || '';
         b.color = typeof b.color === 'string' ? b.color : '';
+        b.mapSide = ['auto', 'right', 'left', 'top', 'bottom'].indexOf(b.mapSide) >= 0 ? b.mapSide : 'auto';
       });
     });
+
+    /* Действия «изменить предмет» из старых проектов: если элемент — навык, достижение или
+       изменение, действие получает собственный тип. Иначе оно остаётся «предметом». */
+    const itemCats = {};
+    p.items.forEach(function (x) { itemCats[x.id] = x.category; });
+    function migrateActionKinds(list) {
+      (list || []).forEach(function (a) {
+        if (a && a.t === 'item' && a.id && itemCats[a.id] && itemCats[a.id] !== 'item') a.t = itemCats[a.id];
+      });
+    }
+    p.scenes.forEach(function (s) {
+      migrateActionKinds(s.entry.actions);
+      s.buttons.forEach(function (b) { migrateActionKinds(b.actions); });
+    });
+    p.persistent.forEach(function (x) { migrateActionKinds(x.actions); });
+    p.actionGroups.forEach(function (g) { migrateActionKinds(g.actions); });
 
     if (!p.start && p.scenes.length) p.start = p.scenes[0].id;
     if (p.meta.lastScene && !p.scenes.some(function (s) { return s.id === p.meta.lastScene; })) p.meta.lastScene = null;
@@ -696,7 +937,7 @@
       delete s.pos;
       delete s.notes;
       delete s.style;
-      (s.buttons || []).forEach(function (b) { delete b.style; });
+      (s.buttons || []).forEach(function (b) { delete b.style; delete b.mapSide; });
       (s.media && s.media.images || []).forEach(function (im) { delete im.x; delete im.y; delete im.w; });
     });
     delete g.folder;
@@ -721,7 +962,7 @@
       (g.scenes || []).forEach(function (s) {
         delete s.notes;
         delete s.pos;
-        (s.buttons || []).forEach(function (b) { delete b.style; });
+        (s.buttons || []).forEach(function (b) { delete b.style; delete b.mapSide; });
       });
       delete g.app;
       delete g.meta.lastScene;

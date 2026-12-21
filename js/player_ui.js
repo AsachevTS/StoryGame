@@ -109,6 +109,17 @@
       el.pg.style.setProperty('--p-font', f === 'sans' ? 'system-ui, "Segoe UI", sans-serif'
         : f === 'mono' ? 'ui-monospace, monospace' : 'Georgia, "Times New Roman", serif');
       el.pg.style.setProperty('--p-accent', ui.accent || '#c8a24a');
+      /* Высота картинки локации: если игрок задал свою — берём её; 0 значит «авто».
+         Если игрок ничего не выбирал — действует значение автора (ui.mediaHeight). */
+      const rawMh = s.mediaHeight != null ? s.mediaHeight : ui.mediaHeight;
+      const mh = Math.round(U.num(rawMh));
+      if (mh > 0) {
+        el.pg.style.setProperty('--p-media-h', Math.max(100, Math.min(1200, mh)) + 'px');
+        el.pg.dataset.mediaH = '1';
+      } else {
+        el.pg.style.removeProperty('--p-media-h');
+        delete el.pg.dataset.mediaH;
+      }
       el.buttons.className = 'pg-buttons' + (ui.buttonsStyle === 'inline' ? ' inline' : '');
       el.pg.querySelector('.pg-end-credit').textContent = menuText('credits') || 'Инструмент для ваших игровых идей (с) 2026';
       const stHead = el.stats.querySelector('h4');
@@ -166,11 +177,11 @@
         const a = M.assetById(project, bg.asset);
         if (a && a.data) {
           if (bg.fit === 'center') {
-            /* Картинка по центру заданной высоты, по бокам — её же смазанные края, уходящие в темноту.
-               Высота берётся из настроек автора (ui.bgCenterHeight), 20…100 % высоты окна игры. */
+            /* Картинка по центру — на всю высоту блока медиа (её задаёт ползунок «Высота картинки
+               локации» в настройках игрока или автора); ширина подтягивается по пропорциям.
+               По бокам, если картинка уже блока, — её же смазанные края, уходящие в темноту. */
             const wrap = document.createElement('div');
             wrap.className = 'pg-bgcenter';
-            const h = Math.min(100, Math.max(20, U.num(project.ui && project.ui.bgCenterHeight) || 70));
             ['l', 'r'].forEach(function (side) {
               const bl = document.createElement('div');
               bl.className = 'pg-bgblur ' + side;
@@ -181,7 +192,7 @@
             core.className = 'pg-bgcore';
             core.src = a.data;
             core.alt = '';
-            core.style.height = h + '%';
+            core.style.height = '100%';
             wrap.appendChild(core);
             el.media.appendChild(wrap);
           } else {
@@ -307,8 +318,8 @@
     function invIcon(i) {
       const a = i.icon ? M.assetById(project, i.icon) : null;
       const bad = M.iconIssue(project, i);
-      if (bad) return '<span class="pg-inv-icon empty" title="' + U.esc(bad) + '">?</span>';
-      return a && a.data ? '<img class="pg-inv-icon" src="' + a.data + '" alt="">' : '<span class="pg-inv-icon empty"></span>';
+      if (bad) return '<span class="pg-inv-icon pg-inv-empty" title="' + U.esc(bad) + '">?</span>';
+      return a && a.data ? '<img class="pg-inv-icon" src="' + a.data + '" alt="">' : '<span class="pg-inv-icon pg-inv-empty"></span>';
     }
 
     function renderInventory() {
@@ -325,15 +336,72 @@
       if (!items.length) { el.invList.innerHTML = '<div class="pg-note">пусто</div>'; return; }
       el.invList.innerHTML = items.map(function (i) {
         const cnt = U.num(rt.state.items[i.id]);
-        const canDropAll = i.stackable && cnt > 1;
+        const canDrop = M.itemDroppable(i);
+        const canDropAll = canDrop && i.stackable && cnt > 1;
         return '<div class="pg-inv-item" data-inv-item="' + U.esc(i.id) + '" title="' + U.esc(M.itemDesc(project, i, currentLang())) + '">' +
           invIcon(i) +
           '<span class="nm">' + U.esc(M.itemName(project, i, currentLang())) + '</span>' +
           (i.stackable && cnt > 1 ? '<span class="cnt">×' + cnt + '</span>' : '') +
-          '<button class="pg-drop" data-drop="' + U.esc(i.id) + '" title="Выбросить одну штуку">−</button>' +
-          (canDropAll ? '<button class="pg-drop all" data-drop-all="' + U.esc(i.id) + '" title="Выбросить всё">×</button>' : '') +
+          (canDrop
+            ? '<button class="pg-inv-drop" data-drop="' + U.esc(i.id) + '" title="Выбросить одну штуку">−</button>' +
+              (canDropAll ? '<button class="pg-inv-drop all" data-drop-all="' + U.esc(i.id) + '" title="Выбросить всё">×</button>' : '')
+            : '<span class="pg-nodrop" title="Невозможно выбросить" aria-label="Невозможно выбросить">🔒</span>') +
           '</div>';
       }).join('');
+    }
+
+    /* Окно предмета: клик по иконке в инвентаре. Картинка (примерно 350×350), название,
+       описание и только доступные кнопки: «Использовать» — если автор включил использование
+       в настройках предмета, «Выбросить» — если предмет можно выбросить. */
+    function openItemWindow(id) {
+      const it = M.itemById(project, id);
+      if (!it) return null;
+      const cnt = U.num(rt.state.items[id]);
+      if (cnt <= 0) return null;
+      const a = it.icon ? M.assetById(project, it.icon) : null;
+      const name = M.itemName(project, it, currentLang());
+      const desc = M.itemDesc(project, it, currentLang());
+      const canDrop = M.itemDroppable(it);
+      const canUse = rt.canUseItem ? rt.canUseItem(id) : false;
+      const stack = !!it.stackable && cnt > 1;
+      const html = '<div class="pg-itemview">' +
+        '<div class="pg-itemview-img">' + (a && a.data
+          ? '<img src="' + a.data + '" alt="' + U.esc(name) + '">'
+          : U.imgPlaceholder(name, 'pg-itemview-empty')) + '</div>' +
+        '<div class="pg-itemview-name">' + U.esc(name) +
+          (stack ? ' <span class="cnt">×' + cnt + '</span>' : '') + '</div>' +
+        (desc ? '<div class="pg-itemview-desc">' + U.esc(desc) + '</div>' : '') +
+        '<div class="pg-itemview-btns">' +
+          (canUse ? '<button class="pg-itembtn use" data-item-use="' + U.esc(id) + '">' + U.esc(t('itemUse')) + '</button>' : '') +
+          (canDrop ? '<button class="pg-itembtn drop" data-item-drop="' + U.esc(id) + '">' + U.esc(t('itemDrop')) + '</button>' : '') +
+          (canDrop && stack ? '<button class="pg-itembtn dropall" data-item-dropall="' + U.esc(id) + '">' + U.esc(t('itemDropAll')) + '</button>' : '') +
+        '</div>' +
+        '<div class="pg-itemview-close"><button data-close>' + U.esc(t('close')) + '</button></div>' +
+        '</div>';
+      const back = openOverlay(html, 'pg-item-dialog');
+      back.addEventListener('click', function (e) {
+        const useB = e.target.closest ? e.target.closest('[data-item-use]') : null;
+        if (useB) {
+          e.preventDefault();
+          const iid = useB.getAttribute('data-item-use');
+          closeOverlay();
+          const res = rt.useItem ? rt.useItem(iid) : null;
+          if (res && !res.ok && res.msg) toast(res.msg, 'err');
+          return;
+        }
+        const dropB = e.target.closest ? e.target.closest('[data-item-drop], [data-item-dropall]') : null;
+        if (dropB) {
+          e.preventDefault();
+          const all = dropB.hasAttribute('data-item-dropall');
+          const iid = dropB.getAttribute(all ? 'data-item-dropall' : 'data-item-drop');
+          if (rt.dropItem) rt.dropItem(iid, all);
+          renderInventory();
+          if (U.num(rt.state.items[iid]) > 0) openItemWindow(iid);
+          else closeOverlay();
+          return;
+        }
+      });
+      return back;
     }
 
     function renderPortrait() {
@@ -755,6 +823,11 @@
         '<h3>' + U.esc(t('settingsTitle')) + '</h3>' +
         '<div class="field" style="margin-bottom:10px"><label>' + U.esc(t('fontSize')) + '</label>' +
         '<input type="range" min="13" max="26" id="pg-size" value="' + (s.fontSize || ui.fontSize || 17) + '"></div>' +
+        '<div class="field" style="margin-bottom:10px"><label>' + U.esc(t('mediaHeight')) + '</label>' +
+        '<input type="range" min="120" max="800" step="10" id="pg-media-h" value="' +
+        (function () { const v = U.num(s.mediaHeight != null ? s.mediaHeight : ui.mediaHeight); return Math.max(120, Math.min(800, v > 0 ? v : 320)); })() + '">' +
+        '<label class="pg-check"><input type="checkbox" id="pg-media-auto"' +
+        ((U.num(s.mediaHeight != null ? s.mediaHeight : ui.mediaHeight) > 0) ? '' : ' checked') + '> ' + U.esc(t('mediaHeightAuto')) + '</label></div>' +
         (ui.themeEditable
           ? '<div class="field" style="margin-bottom:10px"><label>' + U.esc(t('theme')) + '</label>' +
             '<select id="pg-theme"><option value="dark"' + (themeNow() !== 'light' ? ' selected' : '') + '>' + U.esc(t('themeDark')) + '</option>' +
@@ -769,10 +842,27 @@
         '<div style="margin-top:10px;text-align:right"><button data-close>' + U.esc(t('done')) + '</button></div>'
       );
       const sizeInput = back.querySelector('#pg-size');
+      const mediaInput = back.querySelector('#pg-media-h');
+      const mediaAuto = back.querySelector('#pg-media-auto');
       const themeInput = back.querySelector('#pg-theme');
       const langInput = back.querySelector('#pg-lang');
       sizeInput.addEventListener('input', function () {
         state.settings.fontSize = Number(sizeInput.value);
+        saveSettings(state.settings);
+        applyUi();
+      });
+      if (mediaInput) mediaInput.addEventListener('input', function () {
+        state.settings.mediaHeight = Number(mediaInput.value);
+        if (mediaAuto) mediaAuto.checked = false;
+        saveSettings(state.settings);
+        applyUi();
+      });
+      if (mediaAuto) mediaAuto.addEventListener('change', function () {
+        if (mediaAuto.checked) {
+          state.settings.mediaHeight = 0;
+        } else {
+          state.settings.mediaHeight = Number(mediaInput ? mediaInput.value : 320) || 320;
+        }
         saveSettings(state.settings);
         applyUi();
       });
@@ -818,6 +908,33 @@
         return '<a class="' + cls + '" href="' + U.esc(href) + '" target="_blank" rel="noopener noreferrer">' +
           U.esc(l.label || 'Ссылка') + '</a>';
       }).join('');
+    }
+
+    /* титры «Над игрой работали»: рамка под кнопками стартового экрана.
+       Никнейм — ссылка на мастерскую, если задана; «чем занимался» — на языке игрока. */
+    function teamBlock() {
+      const list = (menuCfg.team || []).filter(function (e) {
+        if (!e) return false;
+        return String(e.nick || '').trim() || String(M.localized(e, 'role', project, currentLang()) || '').trim();
+      });
+      if (!list.length) return '';
+      const rows = list.map(function (e) {
+        const nick = String(e.nick || '').trim();
+        const href = safeUrl(e.url);
+        const role = String(M.localized(e, 'role', project, currentLang()) || '').trim();
+        let name = '';
+        if (nick) {
+          name = href
+            ? '<a class="pg-start-team-nick" href="' + U.esc(href) + '" target="_blank" rel="noopener noreferrer">' + U.esc(nick) + '</a>'
+            : '<span class="pg-start-team-nick">' + U.esc(nick) + '</span>';
+        }
+        return '<li class="pg-start-team-row">' + name +
+          (role ? (name ? '<span class="pg-start-team-dash">—</span>' : '') +
+            '<span class="pg-start-team-role">' + U.esc(role) + '</span>' : '') + '</li>';
+      }).join('');
+      return '<div class="pg-start-team">' +
+        '<div class="pg-start-team-title">' + U.esc(t('creditsTitle')) + '</div>' +
+        '<ul class="pg-start-team-list">' + rows + '</ul></div>';
     }
 
     /* «Нет» в предупреждении: гасим игру и процесс плеера, а не просто прячем окно */
@@ -877,6 +994,7 @@
       if (st.showCredits !== false && credits) {
         html += '<div class="pg-start-credit">' + U.esc(credits) + '</div>';
       }
+      html += teamBlock();
       html += '</div>';
       el.start.innerHTML = html;
 
@@ -890,6 +1008,7 @@
     }
 
     function begin() {
+      closeOverlay();
       state.started = true;
       state._lastScene = '__init__';
       el.pg.classList.remove('at-start');
@@ -984,8 +1103,10 @@
       return '';
     }
 
-    function showMessage(texts) {
-      const text = msgText(texts);
+    function showMessage(texts, strict) {
+      /* строгий режим (сообщение предмета, заданное автором): только язык игрока;
+         пусто на этом языке — сообщение не выводится, без отката на чужой язык */
+      const text = strict ? String((texts || {})[currentLang()] == null ? '' : (texts || {})[currentLang()]).trim() : msgText(texts);
       if (!text) return;
       const box = document.createElement('div');
       box.className = 'pg-msg';
@@ -1125,7 +1246,7 @@
     function flush() {
       if (rt.drainMessages) {
         rt.drainMessages().forEach(function (m) {
-          showMessage(m && m.texts);
+          showMessage(m && m.texts, !!(m && m.strict));
           if (m && m.kind === 'inventory-full') renderInventory();
         });
       }
@@ -1295,10 +1416,15 @@
       el.invList.addEventListener('click', function (e) {
         const one = e.target.getAttribute('data-drop');
         const all = e.target.getAttribute('data-drop-all');
-        if (!one && !all) return;
-        e.preventDefault();
-        if (rt.dropItem) rt.dropItem(one || all, !!all);
-        renderInventory();
+        if (one || all) {
+          e.preventDefault();
+          if (rt.dropItem) rt.dropItem(one || all, !!all);
+          renderInventory();
+          return;
+        }
+        /* клик по иконке/строке предмета — окно предмета с кнопками «Использовать» и «Выбросить» */
+        const row = e.target.closest ? e.target.closest('[data-inv-item]') : null;
+        if (row) openItemWindow(row.getAttribute('data-inv-item'));
       });
     }
 

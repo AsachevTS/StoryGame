@@ -10,6 +10,7 @@
     'missing-scene': 'Выберите существующую сцену или создайте нужную.',
     'missing-scene-cond': 'Условие ссылается на удалённую сцену — выберите другую или уберите условие.',
     'deleted-param': 'Параметр удалён: выберите существующий или создайте заново.',
+    'bad-formula': 'Проверьте формулу: числа, + − × ÷, скобки, [Имя] — существующий числовой параметр или элемент.',
     'deleted-item': 'Предмет удалён: выберите существующий или создайте заново.',
     'deleted-asset': 'Файл удалён из медиатеки: выберите другой или загрузите файл заново.',
     'unused-asset': 'Файл нигде не используется — его можно удалить из медиатеки.',
@@ -23,7 +24,8 @@
     'missing-param-translation': 'Допишите перевод названия на вкладке «Параметры».',
     'empty-sound': 'Выберите файл или удалите действие.',
     'empty-image': 'Выберите картинку или удалите действие.',
-    'bad-item-icon': 'Загрузите PNG с прозрачным фоном.'
+    'bad-item-icon': 'Загрузите PNG с прозрачным фоном.',
+    'missing-team-translation': 'Откройте «Меню игры» → «Титры» и допишите перевод или нажмите «перевести „чем занимался“ на другие языки».'
   };
 
   V.run = function (project) {
@@ -115,7 +117,14 @@
       });
     }
     if (project.ui && project.ui.portraitAsset) usedAssets[project.ui.portraitAsset] = true;
-    (project.items || []).forEach(function (i) { if (i.icon) usedAssets[i.icon] = true; });
+    (project.items || []).forEach(function (i) {
+      if (i.icon) usedAssets[i.icon] = true;
+      const u = i.use || {};
+      if (u.image) usedAssets[u.image] = true;
+      (u.actions || []).forEach(function (a) {
+        if (a && a.asset && (a.t === 'image' || a.t === 'sound' || a.t === 'look')) usedAssets[a.asset] = true;
+      });
+    });
     (project.assets || []).forEach(function (a) {
       checkGroup(a.group, { go: { tab: 'media', anchor: '[data-asset="' + a.id + '"]' } });
     });
@@ -135,7 +144,20 @@
           push(errors, 'missing-group', 'Действие «выполнить группу» ссылается на удалённую группу (' + where + ')', ref);
         }
         if (a.t === 'param' && !paramIds[a.id]) push(errors, 'deleted-param', 'Действие изменяет удалённый параметр (' + where + ')', ref);
-        if (a.t === 'item' && !itemIds[a.id]) push(errors, 'deleted-item', 'Действие ссылается на удалённый предмет (' + where + ')', ref);
+        const isItemAct = (SG.act && SG.act.isItemKind) ? SG.act.isItemKind(a.t) : ['item', 'skill', 'achievement', 'status'].indexOf(a.t) >= 0;
+        if (isItemAct && !itemIds[a.id]) push(errors, 'deleted-item', 'Действие ссылается на удалённый элемент (' + where + ')', ref);
+        if (a.t === 'param') {
+          const target = M.paramById(project, a.id);
+          const checks = [['value', ''], ['elseValue', ' (ветка «иначе»)']];
+          checks.forEach(function (pair) {
+            const raw = a[pair[0]];
+            if (!SG.act.isFormula(raw)) return;
+            const err = SG.act.checkFormula(raw, project);
+            if (err) push(errors, 'bad-formula', 'Действие с параметром: формула' + pair[1] + ' «' + raw + '» — ' + err + ' (' + where + ')', ref);
+            else if (target && target.type !== 'number') push(warnings, 'formula-non-number', 'Действие с параметром «' + M.paramName(project, target) + '»: формула допустима только для числового параметра (' + where + ')', ref);
+          });
+          if (a.cond && a.cond.items && a.cond.items.length) checkCond(a.cond, ref, 'условие действия с параметром (' + where + ')');
+        }
         if (a.t === 'look' && a.asset) usedAssets[a.asset] = true;
         if (a.t === 'look' && a.asset && !assetIds[a.asset]) {
           push(errors, 'deleted-asset', 'Действие меняет внешность на удалённое изображение (' + where + ')', ref);
@@ -295,6 +317,14 @@
       if (!incoming[s.id]) push(warnings, 'no-incoming', 'Сцена «' + s.title + '» недостижима: нет входящих переходов', { sceneId: s.id });
     });
 
+    /* ресурсы из действий внутри групп действий: сами группы проверяются ниже, но предупреждение
+       «нигде не используется» считается здесь — иначе файл, показанный из группы, ложно считался бы лишним */
+    (project.actionGroups || []).forEach(function (g) {
+      (g.actions || []).forEach(function (a) {
+        if (a && a.asset && (a.t === 'image' || a.t === 'sound' || a.t === 'look')) usedAssets[a.asset] = true;
+      });
+    });
+
     (project.assets || []).forEach(function (a) {
       if (!usedAssets[a.id]) push(warnings, 'unused-asset', 'Ресурс не используется: ' + (a.name || a.id),
         { go: { tab: 'media', anchor: '[data-asset="' + a.id + '"]' } });
@@ -350,6 +380,17 @@
         push(warnings, 'missing-label-translation',
           'Подписи интерфейса без перевода на язык ' + langName + ': ' + miss.length +
           ' — ' + shown + (miss.length > 4 ? ' и другие' : ''));
+      }
+      /* титры: «чем занимался» без перевода (никнейм не переводится) */
+      const teamMiss = (menu.team || []).filter(function (e) {
+        if (!e || !filledCodes(e, 'role').length) return false;
+        return !String(M.localizedExact(e, 'role', code) || '').trim();
+      });
+      if (teamMiss.length) {
+        push(warnings, 'missing-team-translation',
+          'В титрах «чем занимался» без перевода на язык ' + langName + ': ' + teamMiss.length +
+          ' — ' + teamMiss.slice(0, 3).map(function (e) { return '«' + (e.nick || 'без никнейма') + '»'; }).join(', ') +
+          (teamMiss.length > 3 ? ' и другие' : ''));
       }
     });
 
@@ -430,6 +471,18 @@
       if (issue) push(warnings, 'bad-item-icon', 'Иконка предмета ' + nm + ': ' + issue + ' — нужен PNG с прозрачным фоном', goIt);
       if (it.category === 'item' && U.num(invLim.maxVolume) > 0 && M.itemVolume(it) > U.num(invLim.maxVolume)) {
         push(warnings, 'item-bigger-than-inventory', 'Предмет ' + nm + ' больше предельного объёма инвентаря — его нельзя будет взять', goIt);
+      }
+      /* использование предмета из инвентаря в любой момент */
+      const useCfg = M.itemUseCfg(it);
+      if (useCfg) {
+        if (useCfg.mode === 'replace' && (!useCfg.replaceId || useCfg.replaceId === it.id || !M.itemById(project, useCfg.replaceId))) {
+          push(warnings, 'item-use-replace', 'Предмет ' + nm + ': включено использование «заменяется на другой предмет», но замена не выбрана — предмет будет расходоваться', goIt);
+        }
+        if (useCfg.image) {
+          usedAssets[useCfg.image] = true;
+          if (!assetIds[useCfg.image]) push(errors, 'deleted-asset', 'Картинка действия при использовании ' + nm + ' ссылается на удалённый файл', goIt);
+        }
+        checkActions(useCfg.actions, goIt, 'использование предмета ' + nm);
       }
     });
 

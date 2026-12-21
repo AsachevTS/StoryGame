@@ -43,13 +43,16 @@
 .pg-inv-item img { width: 22px; height: 22px; object-fit: contain; border-radius: 3px; }
 .pg-inv-item .cnt { margin-left: auto; color: var(--p-accent); }
 .pg-media { position: relative; border-radius: var(--p-radius); overflow: hidden; background: #0a0c0e; min-height: 260px; flex: 1 1 auto; }
+/* Высота картинки локации, выбранная игроком в настройках (или заданная автором): фиксируем блок медиа */
+.pg[data-media-h="1"] .pg-media { flex: 0 0 var(--p-media-h); height: var(--p-media-h); min-height: 0; }
 
 /* Фон «по центру»: сама картинка заданной высоты, по бокам — её смазанные края, уходящие в темноту */
 .pg-bgcenter { position: absolute; inset: 0; }
 .pg-bgcore {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  max-width: 94%; object-fit: contain; border-radius: 4px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, .55);
+  /* картинка занимает всю высоту блока медиа; ширина — по пропорциям, не шире блока */
+  height: 100%; width: auto; max-width: 100%; max-height: 100%;
+  object-fit: contain; object-position: center; display: block;
 }
 .pg-bgblur {
   position: absolute; top: 0; bottom: 0; width: 56%;
@@ -76,7 +79,9 @@
 .pg-end { position: absolute; inset: 0; background: rgba(8,9,11,.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
 .pg-end[hidden] { display: none; }
 .pg-end h2 { margin: 0; font-size: 26px; letter-spacing: 2px; text-transform: uppercase; color: var(--p-accent); }
-.pg-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; z-index: 5; }
+/* окна поверх всего, включая стартовый экран (у него z-index: 6): иначе «Настройки» на старте
+   открываются ПОД стартовым экраном и становятся видны только после начала игры */
+.pg-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; z-index: 8; }
 .pg-dialog { background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 12px; padding: 16px; max-width: 420px; width: 100%; font-family: system-ui, sans-serif; font-size: 14px; }
 .pg-dialog h3 { margin: 0 0 12px; font-size: 15px; }
 .pg-slot { display: flex; align-items: center; gap: 8px; padding: 8px; border: 1px solid var(--p-line); border-radius: 8px; margin-bottom: 8px; }
@@ -185,6 +190,17 @@
 .pg-start-link.patreon { border-color: #9a6a4a; color: #d59a6e; }
 .pg-start-link.patreon:hover { background: rgba(213,154,110,.12); }
 .pg-start-credit { margin-top: 18px; color: var(--p-fg2); font-size: 12px; font-family: system-ui, sans-serif; opacity: .85; }
+/* титры на стартовом экране: рамка «Над игрой работали» под всеми кнопками */
+.pg-start-team { width: 100%; margin-top: 16px; padding: 10px 16px 12px; border: 1px solid var(--p-line);
+  border-radius: var(--p-radius); background: var(--p-panel); text-align: left; font-family: system-ui, sans-serif;
+  font-size: 13px; line-height: 1.5; color: var(--p-fg); }
+.pg-start-team-title { font-size: 11px; letter-spacing: .7px; text-transform: uppercase; color: var(--p-fg2); margin-bottom: 6px; }
+.pg-start-team-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.pg-start-team-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.pg-start-team-nick { color: var(--p-accent); font-weight: 600; text-decoration: none; }
+a.pg-start-team-nick:hover { text-decoration: underline; }
+.pg-start-team-dash { color: var(--p-fg2); }
+.pg-start-team-role { color: var(--p-fg); }
 
 /* описание игры на стартовом экране */
 .pg-start-about { display: flex; gap: 14px; align-items: flex-start; text-align: left; margin-top: 6px;
@@ -343,26 +359,35 @@
 
 /* Иконка всегда занимает квадрат: файл любой пропорции вписывается внутрь,
    а не растягивает строку и не прыгает по высоте. */
+.pg-inv .list { display: flex; flex-direction: column; gap: 2px; align-items: stretch; }
+.pg-inv-item { flex: 0 0 auto; width: 100%; min-width: 0; }
+.pg-inv-item img.pg-inv-icon,
 .pg-inv-icon {
-  width: 24px; height: 24px; flex: 0 0 24px;
+  width: 24px; height: 24px; min-width: 24px; max-width: 24px; min-height: 24px; max-height: 24px;
+  flex: 0 0 24px; display: block; padding: 0;
   object-fit: contain; object-position: center;
   border-radius: 3px;
   background: rgba(255, 255, 255, .05);
 }
-.pg-inv-icon.empty { display: inline-block; opacity: .35; }
+/* пустая иконка: свой класс pg-inv-empty, а НЕ .empty — в конструкторе (предпросмотр/тест) класс .empty
+   общий для заглушек и несёт padding: 40px, из-за которого строка инвентаря раздувалась на всю панель */
+.pg-inv-icon.pg-inv-empty { display: inline-flex; align-items: center; justify-content: center; opacity: .35; }
+.pg-nodrop { flex: 0 0 auto; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; opacity: .55; cursor: default; }
 .pg-inv-item .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pg-inv-item .cnt { color: var(--p-accent); font-variant-numeric: tabular-nums; }
 .pg-inv-cap { font-weight: normal; font-size: 11px; color: var(--p-fg2); opacity: .8; margin-left: 6px; }
 
-/* кнопки выброса: одна штука и вся стопка */
-.pg-drop {
+/* кнопки выброса в инвентаре: одна штука и вся стопка.
+   ВАЖНО: свой класс .pg-inv-drop, а НЕ .pg-drop — .pg-drop занят большой областью
+   выбора файла на входном экране плеера, и общие правила ломали его вёрстку. */
+.pg-inv-drop {
   flex: 0 0 auto; width: 20px; height: 20px; line-height: 1;
   border-radius: 3px; border: 1px solid var(--p-line);
   background: transparent; color: var(--p-fg2);
   font: 13px/1 system-ui, sans-serif; cursor: pointer; padding: 0;
 }
-.pg-drop:hover { border-color: var(--p-accent); color: var(--p-accent); }
-.pg-drop.all:hover { border-color: #d4655a; color: #d4655a; }
+.pg-inv-drop:hover { border-color: var(--p-accent); color: var(--p-accent); }
+.pg-inv-drop.all:hover { border-color: #d4655a; color: #d4655a; }
 
 /* цветной маркер параметра в боковой панели */
 .pg-pdot {
@@ -395,4 +420,37 @@
 .pg-quit {
   display: flex; align-items: center; justify-content: center;
   height: 100%; min-height: 60vh; font: 15px/1.5 system-ui, sans-serif; color: #8d97a5;
+}
+
+/* ---------- окно предмета: клик по иконке в инвентаре ---------- */
+.pg-item-dialog { max-width: 420px; }
+.pg-itemview { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.pg-itemview-img {
+  width: 350px; height: 350px; max-width: 100%;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, .04); border: 1px solid var(--p-line); border-radius: 10px;
+  overflow: hidden;
+}
+.pg-itemview-img img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+.pg-itemview-img .img-empty { margin: 0; width: 100%; height: 100%; }
+.pg-itemview-name { font-size: 17px; font-weight: 600; text-align: center; }
+.pg-itemview-name .cnt { color: var(--p-accent); font-weight: 400; font-variant-numeric: tabular-nums; }
+.pg-itemview-desc { font-size: 13px; color: var(--p-fg2); text-align: center; line-height: 1.45; max-height: 92px; overflow: auto; }
+.pg-itemview-btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; width: 100%; }
+.pg-itemview-btns:empty { display: none; }
+.pg-itembtn {
+  font: inherit; font-size: 14px; color: var(--p-fg); background: transparent;
+  border: 1px solid var(--p-line); border-radius: 8px; padding: 7px 16px; cursor: pointer;
+}
+.pg-itembtn:hover { border-color: var(--p-accent); color: var(--p-accent); }
+.pg-itembtn.use { border-color: var(--p-accent); color: var(--p-accent); }
+.pg-itembtn.use:hover { background: var(--p-accent); color: #14161a; }
+.pg-itembtn.dropall:hover { border-color: #d4655a; color: #d4655a; }
+.pg-itemview-close { width: 100%; text-align: center; }
+.pg-itemview-close button { font: inherit; font-size: 13px; color: var(--p-fg2); background: transparent; border: 0; cursor: pointer; padding: 4px 10px; }
+.pg-itemview-close button:hover { color: var(--p-fg); }
+.pg-inv-item[data-inv-item] { cursor: pointer; }
+.pg-inv-item[data-inv-item]:hover .nm { color: var(--p-accent); }
+@media (max-width: 480px) {
+  .pg-itemview-img { width: 100%; height: auto; aspect-ratio: 1 / 1; }
 }

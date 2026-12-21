@@ -15,7 +15,7 @@
           edges.push({
             from: s.id, to: b.target, kind: 'button',
             label: M.buttonText(project, b, M.defaultLang(project)) || 'кнопка',
-            buttonId: b.id,
+            buttonId: b.id, side: b.mapSide || 'auto',
             conditional: !!(b.conditions && b.conditions.items && b.conditions.items.length)
           });
         }
@@ -24,7 +24,7 @@
             edges.push({
               from: s.id, to: a.id, kind: 'action',
               label: (M.buttonText(project, b, M.defaultLang(project)) || 'кнопка') + ' → действие',
-              buttonId: b.id, conditional: false
+              buttonId: b.id, side: b.mapSide || 'auto', conditional: false
             });
           }
         });
@@ -110,10 +110,14 @@
       '<button class="btn small" data-map="add">+ Сцена</button>' +
       '<label class="chk"><input type="checkbox" data-map="hl"' + (view.highlightBranch ? ' checked' : '') + '> ветка</label>' +
       '</div>' +
-      '<div class="map-hint">перетаскивание — карточка · пустая область — панорама · колесо — масштаб · двойной клик — открыть сцену · F — к последнему изменённому</div>';
+      '<div class="map-hint">перетаскивание — карточка · пустая область — панорама · колесо — масштаб · двойной клик — открыть сцену · сторона выхода — «Выход на карте» у кнопки</div>';
 
     host.innerHTML = '';
     host.appendChild(wrap);
+    /* размер видимой области карты: нужен, чтобы новая сцена появлялась в центре экрана,
+       а не в случайном месте за пределами видимой части (в jsdom размеры нулевые — берём окно) */
+    st.vw = wrap.clientWidth || host.clientWidth || (typeof window !== 'undefined' && window.innerWidth ? Math.max(320, window.innerWidth - 320) : 900);
+    st.vh = wrap.clientHeight || host.clientHeight || (typeof window !== 'undefined' && window.innerHeight ? Math.max(240, window.innerHeight - 140) : 600);
 
     const layer = wrap.querySelector('.map-layer');
     const svg = wrap.querySelector('.map-svg');
@@ -216,6 +220,31 @@
       if (e.from === e.to) {
         const x = from.pos.x + a.w, y = from.pos.y + 20;
         return 'M ' + x + ' ' + y + ' C ' + (x + 70) + ' ' + (y - 50) + ', ' + (x + 70) + ' ' + (y + 70) + ', ' + x + ' ' + (y + 46);
+      }
+      /* Сторона выхода задана у кнопки: линия идёт от нужного края карточки и приходит
+         в противоположный край сцены-получателя. «Авто» — прежнее поведение. */
+      const side = e.side || 'auto';
+      if (side !== 'auto') {
+        const d = 80;
+        let x1, y1, x2, y2, c1x, c1y, c2x, c2y;
+        if (side === 'right') {
+          x1 = from.pos.x + a.w; y1 = from.pos.y + a.h / 2;
+          x2 = to.pos.x; y2 = to.pos.y + b.h / 2;
+          c1x = x1 + d; c1y = y1; c2x = x2 - d; c2y = y2;
+        } else if (side === 'left') {
+          x1 = from.pos.x; y1 = from.pos.y + a.h / 2;
+          x2 = to.pos.x + b.w; y2 = to.pos.y + b.h / 2;
+          c1x = x1 - d; c1y = y1; c2x = x2 + d; c2y = y2;
+        } else if (side === 'bottom') {
+          x1 = from.pos.x + a.w / 2; y1 = from.pos.y + a.h;
+          x2 = to.pos.x + b.w / 2; y2 = to.pos.y;
+          c1x = x1; c1y = y1 + d; c2x = x2; c2y = y2 - d;
+        } else { /* top */
+          x1 = from.pos.x + a.w / 2; y1 = from.pos.y;
+          x2 = to.pos.x + b.w / 2; y2 = to.pos.y + b.h;
+          c1x = x1; c1y = y1 - d; c2x = x2; c2y = y2 + d;
+        }
+        return 'M ' + x1 + ' ' + y1 + ' C ' + c1x + ' ' + c1y + ', ' + c2x + ' ' + c2y + ', ' + x2 + ' ' + y2;
       }
       const x1 = from.pos.x + (to.pos.x > from.pos.x ? a.w : 0);
       const y1 = from.pos.y + a.h / 2;
@@ -327,6 +356,21 @@
       if (m === 'locate') V.locateLast(host, project, view, actions);
       if (m === 'locateStart') V.locateStart(host, project, view, actions);
     });
+  };
+
+  /* --- где сейчас смотрит пользователь ---
+     Возвращает точку в координатах карты (не экрана): центр видимой области с учётом панорамы и масштаба.
+     Нужна для «+ Сцена»: новый блок появляется ровно посередине того, что видно на экране. */
+  V.viewCenter = function () {
+    const wrap = typeof document !== 'undefined' ? document.querySelector('#content .map-wrap') : null;
+    const w = (wrap && wrap.clientWidth) || st.vw || 900;
+    const h = (wrap && wrap.clientHeight) || st.vh || 600;
+    return { x: (w / 2 - st.panX) / st.zoom, y: (h / 2 - st.panY) / st.zoom, w: w, h: h };
+  };
+  /* координаты (левый верхний угол) для новой карточки — по центру видимой области */
+  V.centerSpot = function () {
+    const c = V.viewCenter();
+    return { x: Math.max(0, Math.round(c.x - CARD_W / 2)), y: Math.max(0, Math.round(c.y - 48)) };
   };
 
   /* --- центрирование на карточке --- */

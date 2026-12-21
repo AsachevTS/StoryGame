@@ -33,7 +33,9 @@
       SG.store.edit(function (p) {
         const s = M.newScene('Сцена ' + (p.scenes.length + 1));
         s.chapter = SG.store.view.chapter || null;
-        s.pos = { x: 120 + (p.scenes.length % 6) * 240, y: 100 + Math.floor(p.scenes.length / 6) * 160 };
+        /* новый блок — в центре того, что пользователь сейчас видит на карте (не рандомно) */
+        const spot = (SG.views.map && SG.views.map.centerSpot) ? SG.views.map.centerSpot() : null;
+        s.pos = spot || { x: 120, y: 100 };
         p.scenes.push(s);
         created = s.id;
       }, 'scene-add');
@@ -41,6 +43,47 @@
       SG.ui.toast('Сцена добавлена', 'ok');
       app.renderSidebar();
       render();
+    },
+    /* перетаскивание в списке слева: сцена встаёт перед/после targetId (after=true — после),
+       а без targetId — в конец выбранной главы chapterId */
+    moveScene: function (dragId, targetId, after, chapterId) {
+      const p = project();
+      const drag = M.sceneById(p, dragId);
+      if (!drag) return false;
+      const target = targetId ? M.sceneById(p, targetId) : null;
+      if (targetId && !target) return false;
+      if (targetId === dragId) return false;
+      SG.store.edit(function () {
+        const arr = p.scenes;
+        arr.splice(arr.indexOf(drag), 1);
+        if (target) {
+          const ti = arr.indexOf(target);
+          arr.splice(ti + (after ? 1 : 0), 0, drag);
+          drag.chapter = target.chapter || null;
+        } else {
+          arr.push(drag);
+          drag.chapter = chapterId || null;
+        }
+      }, 'scene-reorder');
+      app.renderSidebar();
+      render();
+      return true;
+    },
+    /* перетаскивание глав в списке слева */
+    moveChapter: function (dragId, targetId, after) {
+      const p = project();
+      const drag = (p.chapters || []).find(function (c) { return c.id === dragId; });
+      const target = (p.chapters || []).find(function (c) { return c.id === targetId; });
+      if (!drag || !target || dragId === targetId) return false;
+      SG.store.edit(function () {
+        const arr = p.chapters;
+        arr.splice(arr.indexOf(drag), 1);
+        const ti = arr.indexOf(target);
+        arr.splice(ti + (after ? 1 : 0), 0, drag);
+      }, 'chapter-reorder');
+      app.renderSidebar();
+      render();
+      return true;
     },
     deleteScene: function (id) {
       const sc = M.sceneById(project(), id);
@@ -127,28 +170,35 @@
       g.items.push(s);
     });
 
+    const filtering = !!(String(view.search || '').trim() || String(view.tag || '').trim());
     groups.forEach(function (g) {
-      if (!g.items.length) return;
+      /* «Без главы» показываем только если там есть сцены; настоящие главы — всегда,
+         чтобы их можно было переставлять и наполнять даже пустыми */
+      if (!g.items.length && (g.id === null || filtering)) return;
       const collapsed = !!view.collapsed[g.id || '_none'];
       const block = document.createElement('div');
       block.className = 'chapter-block';
-      block.innerHTML = '<div class="chapter-head" data-ch="' + (g.id || '') + '">' +
+      if (g.id) block.setAttribute('data-chapter-block', g.id);
+      const head = '<div class="chapter-head" data-ch="' + (g.id || '') + '"' + (g.id ? ' draggable="true"' : '') + '>' +
+        (g.id ? '<span class="drag-grip" title="Перетащите, чтобы изменить порядок глав">⋮⋮</span>' : '') +
         '<span>' + (collapsed ? '▸' : '▾') + '</span><span style="flex:1">' + U.esc(g.name) + '</span>' +
-        '<span class="badge">' + g.items.length + '</span></div>' +
-        '<div class="chapter-items"' + (collapsed ? ' hidden' : '') + '>' +
-        g.items.map(function (s) {
-          const filled = M.filledLangs(s, 'texts').length;
-          return '<div class="scene-item' + (s.id === view.sceneId ? ' active' : '') + '" data-id="' + U.esc(s.id) + '" title="' +
-            U.esc(M.langList(p).map(function (l) {
-              const has = M.filledLangs(s, 'texts').indexOf(l.code) >= 0;
-              return l.name + ': ' + (has ? 'есть' : 'нет');
-            }).join('\n')) + '">' +
-            '<span class="s-title">' + U.esc(s.title) + '</span>' +
-            (p.start === s.id ? '<span class="badge green">▶</span>' : '') +
-            (s.isEnd ? '<span class="badge red">■</span>' : '') +
-            (langCount > 1 ? '<span class="badge tiny' + (filled >= langCount ? ' green' : '') + '">' + filled + '/' + langCount + '</span>' : '') +
-            ((s.buttons || []).length ? '<span class="badge">' + s.buttons.length + '</span>' : '') + '</div>';
-        }).join('') + '</div>';
+        '<span class="badge">' + g.items.length + '</span></div>';
+      const items = g.items.map(function (s) {
+        const filled = M.filledLangs(s, 'texts').length;
+        return '<div class="scene-item' + (s.id === view.sceneId ? ' active' : '') + '" data-id="' + U.esc(s.id) + '" draggable="true" title="Перетащите, чтобы изменить порядок. ' +
+          U.esc(M.langList(p).map(function (l) {
+            const has = M.filledLangs(s, 'texts').indexOf(l.code) >= 0;
+            return l.name + ': ' + (has ? 'есть' : 'нет');
+          }).join('\n')) + '">' +
+          '<span class="drag-grip" title="Перетащите, чтобы изменить порядок сцен">⋮⋮</span>' +
+          '<span class="s-title">' + U.esc(s.title) + '</span>' +
+          (p.start === s.id ? '<span class="badge green">▶</span>' : '') +
+          (s.isEnd ? '<span class="badge red">■</span>' : '') +
+          (langCount > 1 ? '<span class="badge tiny' + (filled >= langCount ? ' green' : '') + '">' + filled + '/' + langCount + '</span>' : '') +
+          ((s.buttons || []).length ? '<span class="badge">' + s.buttons.length + '</span>' : '') + '</div>';
+      }).join('');
+      block.innerHTML = head + '<div class="chapter-items"' + (collapsed ? ' hidden' : '') + '>' +
+        (items || (g.id ? '<div class="chapter-empty hint">пусто — перетащите сцену сюда</div>' : '')) + '</div>';
       list.appendChild(block);
     });
 
@@ -185,6 +235,91 @@
       if (item) actions.openScene(item.getAttribute('data-id'));
     });
 
+    /* --- перестановка сцен и глав перетаскиванием --- */
+    let dragCtx = null;
+    function clearDropMarks() {
+      list.querySelectorAll('.dragging, .drop-before, .drop-after, .drop-into').forEach(function (el) {
+        el.classList.remove('dragging', 'drop-before', 'drop-after', 'drop-into');
+      });
+    }
+    function dropAfter(el, e) {
+      const r = el.getBoundingClientRect();
+      /* в jsdom высота нулевая — считаем «перед», в браузере делим элемент пополам */
+      return !!(r.height > 0 && typeof e.clientY === 'number' && e.clientY > r.top + r.height / 2);
+    }
+    list.addEventListener('dragstart', function (e) {
+      const item = e.target.closest ? e.target.closest('.scene-item') : null;
+      const ch = e.target.closest ? e.target.closest('.chapter-head[draggable="true"]') : null;
+      if (item) {
+        dragCtx = { type: 'scene', id: item.getAttribute('data-id') };
+        item.classList.add('dragging');
+      } else if (ch) {
+        dragCtx = { type: 'chapter', id: ch.getAttribute('data-ch') };
+        const block = ch.closest('[data-chapter-block]');
+        if (block) block.classList.add('dragging');
+      } else return;
+      if (e.dataTransfer) {
+        try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragCtx.type + ':' + dragCtx.id); } catch (err) { }
+      }
+    });
+    list.addEventListener('dragend', function () { dragCtx = null; clearDropMarks(); });
+    list.addEventListener('dragover', function (e) {
+      if (!dragCtx) return;
+      if (e.preventDefault) e.preventDefault();
+      if (e.dataTransfer) { try { e.dataTransfer.dropEffect = 'move'; } catch (err) { } }
+      list.querySelectorAll('.drop-before, .drop-after, .drop-into').forEach(function (el) {
+        el.classList.remove('drop-before', 'drop-after', 'drop-into');
+      });
+      if (dragCtx.type === 'scene') {
+        const item = e.target.closest ? e.target.closest('.scene-item') : null;
+        if (item && item.getAttribute('data-id') !== dragCtx.id) {
+          item.classList.add(dropAfter(item, e) ? 'drop-after' : 'drop-before');
+          return;
+        }
+        const block = e.target.closest ? e.target.closest('[data-chapter-block]') : null;
+        if (block) {
+          const box = block.querySelector('.chapter-items');
+          if (box) box.classList.add('drop-into');
+        }
+      } else if (dragCtx.type === 'chapter') {
+        const block = e.target.closest ? e.target.closest('[data-chapter-block]') : null;
+        if (block && block.getAttribute('data-chapter-block') !== dragCtx.id) {
+          block.classList.add(dropAfter(block, e) ? 'drop-after' : 'drop-before');
+        }
+      }
+    });
+    list.addEventListener('drop', function (e) {
+      if (!dragCtx) return;
+      if (e.preventDefault) e.preventDefault();
+      const ctx = dragCtx;
+      if (ctx.type === 'scene') {
+        const item = e.target.closest ? e.target.closest('.scene-item') : null;
+        if (item && item.getAttribute('data-id') !== ctx.id) {
+          const after = dropAfter(item, e);
+          dragCtx = null; clearDropMarks();
+          actions.moveScene(ctx.id, item.getAttribute('data-id'), after);
+          return;
+        }
+        const block = e.target.closest ? e.target.closest('[data-chapter-block]') : null;
+        if (block) {
+          const chId = block.getAttribute('data-chapter-block') || null;
+          dragCtx = null; clearDropMarks();
+          actions.moveScene(ctx.id, null, false, chId);
+          return;
+        }
+      } else if (ctx.type === 'chapter') {
+        const block = e.target.closest ? e.target.closest('[data-chapter-block]') : null;
+        const tid = block ? block.getAttribute('data-chapter-block') : '';
+        if (tid && tid !== ctx.id) {
+          const after = dropAfter(block, e);
+          dragCtx = null; clearDropMarks();
+          actions.moveChapter(ctx.id, tid, after);
+          return;
+        }
+      }
+      dragCtx = null; clearDropMarks();
+    });
+
     sb.querySelector('[data-act="addScene"]').onclick = actions.addScene;
     sb.querySelector('[data-act="addChapter"]').onclick = function () {
       SG.ui.prompt('Новая глава', 'Название главы', 'Глава ' + ((project().chapters || []).length + 1)).then(function (name) {
@@ -208,6 +343,7 @@
     else if (currentTab === 'scene') SG.views.scene.render(host, p, SG.store.view, actions, SG.store.view.edge);
     else if (currentTab === 'params') SG.views.params.apply(null, args);
     else if (currentTab === 'items') SG.views.items.apply(null, args);
+    else if (currentTab === 'changes') SG.views.changes.apply(null, args);
     else if (currentTab === 'media') SG.views.media.apply(null, args);
     else if (currentTab === 'ui') SG.views.ui.apply(null, args);
     else if (currentTab === 'check') SG.views.check.render.apply(null, args);

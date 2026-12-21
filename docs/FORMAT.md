@@ -96,6 +96,10 @@ JSON → gzip → AES-GCM. Payload — JSON проекта (раздел 2), м�
     "start": { "enabled": true, "showContinue": true, "showSettings": true, "showCredits": true },
     "links": [
       { "id": "lnk_1", "label": "Patreon автора", "url": "https://www.patreon.com/author", "kind": "patreon" }
+    ],
+    "team": [                                // титры «Над игрой работали»
+      { "id": "team_1", "nick": "Анна", "url": "https://example.org/workshop",
+        "role": { "ru": "сценарий", "en": "writing" } }
     ]
   },
   "character": { "name": "Герой", "role": "", "description": "",
@@ -130,7 +134,15 @@ JSON → gzip → AES-GCM. Payload — JSON проекта (раздел 2), м�
                "category": "item",   // item|skill|achievement|status
                "stackable": false, "initial": 0, "max": null, "visible": true,
                "volume": 1,          // 1…10 условных единиц
-               "weight": 0 } ],      // граммы
+               "weight": 0,          // граммы
+               "droppable": true,    // можно ли выбросить из инвентаря (только для category: "item")
+               "use": {              // использование из инвентаря в любой момент (см. docs/PLAYER.md)
+                 "enabled": true,    // показать игроку кнопку «Использовать»
+                 "mode": "consume",  // consume — −1 шт. | keep — предмет остаётся (многоразовое) | replace — заменить на replaceId
+                 "replaceId": "i_lamp", // предмет-замена при mode: "replace" (например, вода → пустая бутылка)
+                 "image": "media_id|null", // картинка действия («Игрок пьёт из бутылки»)
+                 "actions": []       // те же действия, что у кнопок: параметры, сообщения, звук, картинка
+               } } ],
 
   "assets": [ { "id": "media_...", "name": "harbor.png", "kind": "image",  // image|video|audio
                 "mime": "image/png", "size": 123456, "group": "grp_1|null",
@@ -454,6 +466,11 @@ JSON → gzip → AES-GCM. Payload — JSON проекта (раздел 2), м�
 кнопки **«Начать»**, «Продолжить» (если есть сохранения), «Настройки» и подпись автора
 (`menu.credits`). `menu.links` — кнопки-ссылки под ними; ссылка вида `https://...`
 открывается в новой вкладке, адрес без `http://`/`https://` не выводится.
+
+`menu.team` — титры «Над игрой работали»: список `{ id, nick, url, role }`. `nick` — никнейм (не переводится),
+`url` — ссылка на мастерскую (не обязательно, только `http://`/`https://`), `role` — «чем занимался», хранится
+по языкам проекта и переводится как остальные тексты. В плеере список выводится рамкой на стартовом экране под
+всеми кнопками; заголовок рамки — подпись `menu.labels.creditsTitle` (по умолчанию «Над игрой работали:»).
 
 ```json
 "start": { "enabled": true, "showContinue": true, "showSettings": true, "showCredits": true },

@@ -189,6 +189,10 @@ textarea { resize: vertical; min-height: 80px; font-family: inherit; }
 .card-head .idx { color: var(--accent); font-weight: 700; }
 .card-head .grow { flex: 1; }
 
+/* использование предмета из инвентаря в любой момент: блок на карточке предмета */
+.use-box { border-top: 1px dashed var(--line2); padding-top: 8px; display: grid; gap: 8px; }
+.use-box > label.chk { font-weight: 600; }
+
 .cond-group { border-left: 2px solid var(--line2); padding-left: 10px; margin: 6px 0; }
 .cond-group > .cond-head { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
 .cond-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
@@ -234,6 +238,33 @@ textarea { resize: vertical; min-height: 80px; font-family: inherit; }
 .modal-head .x { margin-left: auto; background: transparent; border: none; color: var(--fg2); font-size: 18px; }
 .modal-body { padding: 16px; overflow: auto; }
 .modal-foot { padding: 12px 16px; border-top: 1px solid var(--line); display: flex; gap: 8px; justify-content: flex-end; }
+/* Крупное окно предпросмотра: почти весь экран, размер меняется за правый нижний угол */
+.modal.modal-preview {
+  width: min(1400px, 96vw); height: 94vh; max-width: 96vw; max-height: 96vh;
+  min-width: 420px; min-height: 320px; resize: both; overflow: hidden;
+}
+.modal.modal-preview .modal-body { padding: 10px; display: flex; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.preview-stage { flex: 1 1 auto; min-width: 0; min-height: 0; height: 100%; border: 1px solid #2f3540; border-radius: 8px; overflow: hidden; background: #0d0f12; }
+.modal.resizable { position: relative; }
+.modal-resize {
+  position: absolute; right: 0; bottom: 0; width: 20px; height: 20px; cursor: nwse-resize;
+  background: linear-gradient(135deg, transparent 0 45%, var(--fg3) 45% 52%, transparent 52% 63%, var(--fg3) 63% 70%, transparent 70%);
+  opacity: .8;
+}
+.modal-resize:hover { opacity: 1; }
+.act-cond { flex: 1 1 100%; margin-top: 4px; padding: 6px 8px; border: 1px dashed var(--line2); border-radius: 8px; background: #12141a; }
+/* Маленький значок «?» с всплывающей подсказкой (title) вместо длинной строки у каждого действия */
+.help-tip {
+  flex: 0 0 18px; display: inline-flex; align-items: center; justify-content: center;
+  width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line2);
+  color: var(--fg2); font: 700 11px/1 system-ui, Arial, sans-serif; cursor: help;
+  user-select: none; margin-top: 6px;
+}
+.help-tip:hover, .help-tip:focus { color: var(--accent, #c8a24a); border-color: var(--accent, #c8a24a); outline: none; }
+.act-itemmsg { flex: 1 1 100%; max-width: 560px; }
+.act-itemmsg > .hint { margin-bottom: 2px; }
+.act-cond > .cond-editor { margin-top: 2px; }
+.cond-editor .cond-row { margin-bottom: 4px; }
 
 #toasts { position: fixed; right: 16px; bottom: 40px; display: grid; gap: 8px; z-index: 200; max-width: 380px; }
 .toast {
@@ -483,3 +514,17 @@ body.quitting #topbar, body.quitting #workspace, body.quitting #statusbar { opac
 
 /* иконки инвентаря в конструкторе показываем квадратом */
 .mini-thumb.sq img, .mini-thumb.sq .img-box img { width: 32px; height: 32px; object-fit: contain; }
+
+/* ---------- 1.5.11: порядок сцен/глав, сворачиваемые группы, изменения, поиск предмета ---------- */
+.drag-grip { color: var(--fg3); cursor: grab; user-select: none; font-size: 11px; letter-spacing: -2px; padding: 0 2px; flex: 0 0 auto; }
+.scene-item.dragging, .chapter-block.dragging { opacity: .45; }
+.scene-item.drop-before { box-shadow: inset 0 2px 0 var(--accent); }
+.scene-item.drop-after { box-shadow: inset 0 -2px 0 var(--accent); }
+.chapter-block.drop-before { box-shadow: inset 0 2px 0 var(--accent); }
+.chapter-block.drop-after { box-shadow: inset 0 -2px 0 var(--accent); }
+.chapter-items.drop-into { outline: 1px dashed var(--accent); outline-offset: -2px; border-radius: 4px; }
+.chapter-empty { padding: 4px 8px; font-style: italic; opacity: .8; }
+.card.collapsed .grp-body { display: none; }
+.grp-toggle { min-width: 28px; padding: 2px 7px; line-height: 1.2; }
+.change-card.disabled-change { opacity: .62; }
+.act-item-search { min-width: 190px; flex: 1 1 190px; }

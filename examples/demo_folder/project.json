@@ -4,12 +4,12 @@
   "projectVersion": 2,
   "app": "StoryGame Builder 1.1",
   "meta": {
-    "id": "game_mxq041fh1vz5n",
+    "id": "game_mxqfxhws1p4d3",
     "title": "Тени над Порто-Веккьо",
     "description": "Демонстрация возможностей конструктора: ветвление, параметры, **разметка** и два языка.",
     "author": "StoryGame Builder",
-    "created": "2026-12-16T10:42:16.253Z",
-    "modified": "2026-12-16T10:42:16.254Z",
+    "created": "2026-12-16T18:05:04.876Z",
+    "modified": "2026-12-16T18:05:04.876Z",
     "lastScene": null,
     "descriptionAsset": null
   },
@@ -211,7 +211,7 @@
       "size": 4844,
       "duration": 0.3,
       "group": "grp_common",
-      "addedAt": "2026-12-16T10:42:16.257Z",
+      "addedAt": "2026-12-16T18:05:04.881Z",
       "path": "media/chime.wav"
     },
     {
@@ -221,7 +221,7 @@
       "mime": "image/svg+xml",
       "size": 1157,
       "group": "grp_port",
-      "addedAt": "2026-12-16T10:42:16.261Z",
+      "addedAt": "2026-12-16T18:05:04.883Z",
       "path": "media/harbor.svg"
     },
     {
@@ -231,7 +231,7 @@
       "mime": "image/svg+xml",
       "size": 713,
       "group": "grp_hold",
-      "addedAt": "2026-12-16T10:42:16.261Z",
+      "addedAt": "2026-12-16T18:05:04.883Z",
       "path": "media/hold.svg"
     },
     {
@@ -241,7 +241,7 @@
       "mime": "image/svg+xml",
       "size": 342,
       "group": "grp_common",
-      "addedAt": "2026-12-16T10:42:16.261Z",
+      "addedAt": "2026-12-16T18:05:04.883Z",
       "path": "media/portrait.svg"
     },
     {
@@ -251,7 +251,7 @@
       "mime": "image/svg+xml",
       "size": 406,
       "group": "grp_common",
-      "addedAt": "2026-12-16T10:42:16.261Z",
+      "addedAt": "2026-12-16T18:05:04.883Z",
       "path": "media/full-body.svg"
     },
     {
@@ -261,7 +261,7 @@
       "mime": "image/svg+xml",
       "size": 394,
       "group": "grp_common",
-      "addedAt": "2026-12-16T10:42:16.261Z",
+      "addedAt": "2026-12-16T18:05:04.883Z",
       "path": "media/cloak.svg"
     }
   ],
@@ -324,6 +324,25 @@
         "kind": "link"
       }
     ],
+    "team": [
+      {
+        "id": "team_author",
+        "nick": "Автор",
+        "url": "https://example.com/workshop",
+        "role": {
+          "ru": "сценарий, тексты",
+          "en": "story, writing"
+        }
+      },
+      {
+        "id": "team_artist",
+        "nick": "Художник",
+        "role": {
+          "ru": "иллюстрации",
+          "en": "illustrations"
+        }
+      }
+    ],
     "labels": {
       "start": {
         "en": "Start"
@@ -345,6 +364,9 @@
       },
       "startOver": {
         "en": "Start over"
+      },
+      "creditsTitle": {
+        "en": "Made by:"
       },
       "noActions": {
         "en": "No available actions."
@@ -409,7 +431,7 @@
     "kind": "storygame-folder",
     "version": 1,
     "name": "",
-    "savedAt": "2026-12-16T10:42:16.271Z",
+    "savedAt": "2026-12-16T18:05:04.892Z",
     "files": 0
   },
   "ui": {
@@ -432,6 +454,7 @@
     },
     "slots": 3,
     "buttonsStyle": "blocks",
+    "bgCenterHeight": 70,
     "themeEditable": false,
     "themeDefault": "dark",
     "inventory": {
@@ -478,7 +501,7 @@
       },
       "buttons": [
         {
-          "id": "btn_mxq041fl3ik1c",
+          "id": "btn_mxqfxhwx34izg",
           "texts": {
             "ru": "Спуститься к причалу",
             "en": "Go down to the pier"
@@ -496,7 +519,7 @@
           "style": "default"
         },
         {
-          "id": "btn_mxq041fl4xh0f",
+          "id": "btn_mxqfxhwx4ci3i",
           "texts": {
             "ru": "Поговорить с торговцем",
             "en": "Talk to the merchant"
@@ -514,7 +537,7 @@
           "style": "default"
         },
         {
-          "id": "btn_mxq041fl5bjts",
+          "id": "btn_mxqfxhwx5o5y8",
           "texts": {
             "ru": "Уйти из города",
             "en": "Leave the town"
@@ -581,7 +604,7 @@
       },
       "buttons": [
         {
-          "id": "btn_mxq041fl6xe45",
+          "id": "btn_mxqfxhwx663bn",
           "texts": {
             "ru": "Взять фонарь",
             "en": "Take the lamp"
@@ -616,7 +639,7 @@
           "style": "default"
         },
         {
-          "id": "btn_mxq041fl74utd",
+          "id": "btn_mxqfxhwx7ckn3",
           "texts": {
             "ru": "Вернуться",
             "en": "Go back"
@@ -677,7 +700,7 @@
       },
       "buttons": [
         {
-          "id": "btn_mxq041fl8pg68",
+          "id": "btn_mxqfxhwx87bfi",
           "texts": {
             "ru": "Спуститься в трюм",
             "en": "Climb into the hold"
@@ -714,7 +737,7 @@
           "style": "default"
         },
         {
-          "id": "btn_mxq041fl93lvp",
+          "id": "btn_mxqfxhwx9wjb7",
           "texts": {
             "ru": "Вернуться",
             "en": "Go back"
@@ -774,7 +797,7 @@
       },
       "buttons": [
         {
-          "id": "btn_mxq041flacyst",
+          "id": "btn_mxqfxhwxa25as",
           "texts": {
             "ru": "Купить карту за 3 золотых",
             "en": "Buy the map for 3 gold"
@@ -812,7 +835,7 @@
           "style": "default"
         },
         {
-          "id": "btn_mxq041flbcjob",
+          "id": "btn_mxqfxhwxb9n9r",
           "texts": {
             "ru": "Отказаться",
             "en": "Refuse"
@@ -872,7 +895,7 @@
       },
       "buttons": [
         {
-          "id": "btn_mxq041flc2ser",
+          "id": "btn_mxqfxhwxc30a0",
           "texts": {
             "ru": "Вернуться в порт",
             "en": "Back to the port"
@@ -933,7 +956,7 @@
       },
       "buttons": [
         {
-          "id": "btn_mxq041fld3kj0",
+          "id": "btn_mxqfxhwxd0mx5",
           "texts": {
             "ru": "Найти выход по карте",
             "en": "Find the way with the map"
@@ -977,7 +1000,7 @@
           "style": "default"
         },
         {
-          "id": "btn_mxq041flewogm",
+          "id": "btn_mxqfxhwxexu3h",
           "texts": {
             "ru": "Наверх, на воздух",
             "en": "Up to the fresh air"
@@ -1117,5 +1140,5 @@
       ]
     }
   ],
-  "exportedAt": "2026-12-16T10:42:16.271Z"
+  "exportedAt": "2026-12-16T18:05:04.892Z"
 }

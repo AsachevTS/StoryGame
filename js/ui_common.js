@@ -25,11 +25,13 @@
     const back = document.createElement('div');
     back.className = 'modal-back';
     back.innerHTML =
-      '<div class="modal">' +
+      '<div class="modal' + (opts.className ? ' ' + U.esc(opts.className) : '') + (opts.resizable ? ' resizable' : '') + '">' +
       '<div class="modal-head">' + U.esc(opts.title || '') + '<button class="x" data-close>×</button></div>' +
       '<div class="modal-body"></div>' +
       (opts.footer === false ? '' : '<div class="modal-foot"></div>') +
+      (opts.resizable ? '<div class="modal-resize" title="Потяните, чтобы изменить размер"></div>' : '') +
       '</div>';
+    const modalEl = back.querySelector('.modal');
     const body = back.querySelector('.modal-body');
     if (typeof opts.body === 'string') body.innerHTML = opts.body;
     else if (opts.body) body.appendChild(opts.body);
@@ -55,6 +57,28 @@
     back.addEventListener('mousedown', function (e) { if (e.target === back) api.close(); });
     document.addEventListener('keydown', onKey);
     document.body.appendChild(back);
+    if (opts.resizable) {
+      const grip = back.querySelector('.modal-resize');
+      if (grip) grip.addEventListener('mousedown', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const r = modalEl.getBoundingClientRect();
+        const sx = e.clientX, sy = e.clientY, sw = r.width, sh = r.height;
+        const maxW = Math.max(320, window.innerWidth - 24), maxH = Math.max(260, window.innerHeight - 24);
+        function move(ev) {
+          const w = Math.max(420, Math.min(maxW, sw + ev.clientX - sx));
+          const h = Math.max(320, Math.min(maxH, sh + ev.clientY - sy));
+          modalEl.style.width = w + 'px';
+          modalEl.style.height = h + 'px';
+        }
+        function up() {
+          document.removeEventListener('mousemove', move);
+          document.removeEventListener('mouseup', up);
+        }
+        document.addEventListener('mousemove', move);
+        document.addEventListener('mouseup', up);
+      });
+    }
     if (opts.onMount) opts.onMount(api);
     return api;
   };
@@ -175,13 +199,20 @@
       return { id: x.id, label: mark + nm + ' (' + x.type + ')' };
     }), sel, '— параметр —');
   };
-  UI.itemOpts = function (p, sel) {
+  UI.itemOpts = function (p, sel, category) {
     const lang = M.defaultLang(p);
-    return UI.options((p.items || []).map(function (x) {
+    const catNames = { item: 'предмет', skill: 'навык', achievement: 'достижение', status: 'изменение' };
+    const list = (p.items || []).filter(function (x) {
+      /* выбранный элемент показываем всегда, даже если его категория другая:
+         иначе смена типа действия молча сбрасывала бы ссылку */
+      return !category || x.category === category || x.id === sel;
+    });
+    return UI.options(list.map(function (x) {
       /* без названия — показываем категорию и id, чтобы пункт нельзя было спутать */
       const nm = M.itemName(p, x, lang) || ('[' + (x.id || '?') + ']');
-      return { id: x.id, label: M.textOf(nm) };
-    }), sel, '— предмет —');
+      const other = category && x.category !== category;
+      return { id: x.id, label: M.textOf(nm) + (other ? ' (' + (catNames[x.category] || 'другой раздел') + ')' : '') };
+    }), sel, '— ' + (catNames[category] || 'элемент') + ' —');
   };
   UI.actionGroupOpts = function (p, sel) {
     return UI.options((p.actionGroups || []).map(function (g) {
@@ -207,8 +238,12 @@
   UI.langOpts = function (p, sel) {
     return UI.options(M.langList(p).map(function (l) { return { id: l.code, label: l.name + ' (' + l.code + ')' }; }), sel);
   };
-  UI.catOpts = function (p, sel) {
-    return UI.options(M.ITEM_CATEGORIES.map(function (c) { return { id: c.id, label: c.label }; }), sel);
+  UI.catOpts = function (p, sel, withEmpty) {
+    const list = M.ITEM_CATEGORIES.map(function (c) { return { id: c.id, label: c.label }; });
+    /* старая категория «Изменения» больше не предлагается, но у старых элементов выбор не слетает */
+    if (sel === 'status') list.push({ id: 'status', label: 'Изменения (устаревшее)' });
+    if (withEmpty) list.unshift({ id: '', label: '-- без раздела --' });
+    return UI.options(list, sel);
   };
 
   /* поле выбора ресурса с кнопкой загрузки */
@@ -308,46 +343,69 @@
     });
   };
 
-  UI.uploadMedia = function (project, kind) {
+  /* Положить уже разобранные импортом файлы (drafts из SG.imaging.importFiles) в медиатеку.
+     Если файл с таким именем и типом уже есть — второй раз не грузим: в выбранное место
+     возвращается существующий ресурс (пункт «повторная загрузка не плодит дубликаты»).
+     В массив результата кладём .created (новые) и .reused (взятые из медиатеки). */
+  UI.ingestDrafts = function (project, drafts, opts) {
+    opts = opts || {};
+    const added = [], created = [], reused = [];
+    let squeezed = 0;
+    (drafts || []).forEach(function (d) {
+      const same = M.findAssetByName(project, d.name, d.kind);
+      if (same) { reused.push(same); added.push(same); return; }
+      const a = {
+        id: U.uid('media'), name: d.name, kind: d.kind, mime: d.mime || '',
+        size: d.size || 0, data: d.data, group: opts.group || null, addedAt: U.nowIso(),
+        /* прозрачность нужна для правил иконок инвентаря */
+        hasAlpha: d.mime === 'image/png'
+      };
+      if (d.width) { a.width = d.width; a.height = d.height; }
+      if (d.resized) squeezed++;
+      SG.store.edit(function (p) { p.assets.push(a); }, 'asset-add');
+      created.push(a); added.push(a);
+      if (SG.folder) SG.folder.onAssetAdded(a);
+    });
+    added.created = created;
+    added.reused = reused;
+    if (!opts.silent) {
+      if (created.length) {
+        UI.toast('Загружено файлов: ' + created.length +
+          (squeezed ? ' · сжато до ' + SG.imaging.MAX_IMAGE + ' px: ' + squeezed : '') +
+          (reused.length ? ' · уже были в медиатеке: ' + reused.length : ''), 'ok');
+      } else if (reused.length) {
+        UI.toast(reused.length === 1
+          ? 'Файл уже есть в медиатеке — использован существующий: «' + reused[0].name + '»'
+          : 'Файлы уже есть в медиатеке — использованы существующие: ' + reused.length, 'ok');
+      }
+    }
+    return added;
+  };
+
+  UI.uploadMedia = function (project, kind, opts) {
+    opts = opts || {};
     return new Promise(function (resolve) {
       const inp = document.createElement('input');
       inp.type = 'file';
       inp.multiple = true;
-      inp.accept = kind === 'video' ? 'video/*' : (kind === 'audio' ? 'audio/*' : 'image/*');
+      inp.accept = kind === 'video' ? 'video/*' : (kind === 'audio' ? 'audio/*' : (kind === 'any' ? 'image/*,video/*,audio/*' : 'image/*'));
       inp.style.display = 'none';
       document.body.appendChild(inp);
       inp.onchange = function () {
         const files = Array.from(inp.files || []);
         inp.remove();
         if (!files.length) return resolve([]);
-        const created = [];
+        const empty = [];
+        empty.created = []; empty.reused = [];
         SG.imaging.importFiles(files, {
           warnVideo: UI.videoWarning,
           warnAudio: UI.audioWarning,
           onError: function (err) { UI.toast('Ошибка загрузки: ' + err.message, 'err'); }
         }).then(function (drafts) {
-          let squeezed = 0;
-          drafts.forEach(function (d) {
-            const a = {
-              id: U.uid('media'), name: d.name, kind: d.kind, mime: d.mime || '',
-              size: d.size || 0, data: d.data, group: null, addedAt: U.nowIso(),
-              /* прозрачность нужна для правил иконок инвентаря */
-              hasAlpha: d.mime === 'image/png'
-            };
-            if (d.width) { a.width = d.width; a.height = d.height; }
-            if (d.resized) squeezed++;
-            SG.store.edit(function (p) { p.assets.push(a); }, 'asset-add');
-            created.push(a);
-            if (SG.folder) SG.folder.onAssetAdded(a);
-          });
-          if (created.length) {
-            UI.toast('Загружено файлов: ' + created.length +
-              (squeezed ? ' · сжато до ' + SG.imaging.MAX_IMAGE + ' px: ' + squeezed : ''), 'ok');
-          }
-          resolve(created);
+          resolve(UI.ingestDrafts(project, drafts, opts));
         }).catch(function (err) {
           UI.toast('Ошибка загрузки: ' + err.message, 'err');
-          resolve(created);
+          resolve(empty);
         });
       };
       inp.click();
@@ -455,6 +513,8 @@
   }
 
   UI.condEditor = function (host, cond, ctx) {
+    host.classList.add('cond-editor');
+    host.setAttribute('data-cond-host', '1');
     const state = { cond: ensureGroups(cond) };
     function rerender() { host.innerHTML = condGroup(state.cond, '', ctx, 0); }
     function lookup(el) {
@@ -466,6 +526,8 @@
     host.addEventListener('change', function (e) {
       const role = e.target.getAttribute('data-role');
       if (!role) return;
+      /* условие может жить внутри строки действия — наверх его события не отдаём */
+      e.stopPropagation();
       const node = lookup(e.target);
       if (!node) return;
       const v = e.target.value;
@@ -484,13 +546,14 @@
           : (e.target.type === 'number' && /^-?\d+(\.\d+)?$/.test(v) ? Number(v) : v);
       }
       rerender();
-      if (ctx.onChange) ctx.onChange();
+      if (ctx.onChange) ctx.onChange(state.cond);
     });
 
     host.addEventListener('click', function (e) {
       const act = e.target.getAttribute('data-act');
       if (!act) return;
       e.preventDefault();
+      e.stopPropagation();
       const path = e.target.getAttribute('data-path') || '';
       if (act === 'addCond') {
         const g = nodeAt(state.cond, path);
@@ -516,7 +579,7 @@
         if (parent && parent.items) parent.items.splice(idx, 1);
       } else return;
       rerender();
-      if (ctx.onChange) ctx.onChange();
+      if (ctx.onChange) ctx.onChange(state.cond);
     });
 
     rerender();
@@ -531,24 +594,66 @@
       return (project.assets || []).filter(function (x) { return x.kind === 'audio'; });
     };
     function rerender() {
+      /* Поиск по предметам и фокус переживают перерисовку строки: автор вводит слово,
+         выбирает найденный предмет из списка — поле поиска и найденный список остаются
+         на месте (раньше после выбора поиск сбрасывался и результаты терялись). */
+      const activeEl = document.activeElement;
+      const activeRow = (activeEl && host.contains(activeEl) && activeEl.closest) ? activeEl.closest('[data-i]') : null;
+      const focusIdx = activeRow ? activeRow.getAttribute('data-i') : null;
+      const focusRole = (activeRow && activeEl.getAttribute) ? activeEl.getAttribute('data-role') : null;
+      const keptFilters = {};
+      host.querySelectorAll('[data-role="idFilter"]').forEach(function (inp) {
+        const r = inp.closest('[data-i]');
+        if (r && String(inp.value || '').trim()) keptFilters[r.getAttribute('data-i')] = inp.value;
+      });
       let html = '';
       if (!list.length) html += '<div class="hint">Действий нет.</div>';
       list.forEach(function (a, i) {
         let fields = '';
         if (a.t === 'param') {
+          const hasCond = !!a.cond;
           fields = '<select data-role="id">' + UI.paramOpts(project, a.id) + '</select>' +
             '<select data-role="op">' + ['set', 'add', 'sub', 'mul'].map(function (o) {
               return '<option value="' + o + '"' + (a.op === o ? ' selected' : '') + '>' +
                 ({ set: '=', add: '+', sub: '−', mul: '×' })[o] + '</option>';
             }).join('') + '</select>' +
-            '<input type="text" data-role="value" value="' + U.esc(a.value == null ? 0 : a.value) + '" style="min-width:80px">';
-        } else if (a.t === 'item') {
-          fields = '<select data-role="id">' + UI.itemOpts(project, a.id) + '</select>' +
+            '<input type="text" data-role="value" value="' + U.esc(a.value == null ? 0 : a.value) + '" style="min-width:170px"' +
+            ' placeholder="число или формула: 50 - [Выносливость]" title="Число или формула. В квадратных скобках — имя параметра (его значение) или элемента (его количество): 50 - [Выносливость], [Фонарик] * 2">' +
+            '<label class="chk" title="Действие выполняется только при выполнении условия; можно задать значение «иначе»"><input type="checkbox" data-role="condOn"' + (hasCond ? ' checked' : '') + '> по условию</label>' +
+            (hasCond
+              ? '<input type="text" data-role="elseValue" value="' + U.esc(a.elseValue == null ? '' : a.elseValue) + '" style="min-width:170px"' +
+                ' placeholder="иначе (пусто — не менять)" title="Значение или формула, если условие НЕ выполнено. Пустое поле — действие пропускается">' +
+                '<div class="act-cond"><div class="hint">Условие выполнения действия:</div><div data-act-cond="' + i + '"></div></div>'
+              : '') +
+            '<span class="help-tip" tabindex="0" role="img" aria-label="Подсказка по формулам" title="Формула: + − × ÷, скобки; [Имя] — параметр или элемент. Пример: если Выносливость &gt; 0, то Здоровье − (50 − [Выносливость]); иначе — другое значение.">?</span>';
+        } else if (SG.act.isItemKind(a.t)) {
+          const itemObj = a.id ? M.itemById(project, a.id) : null;
+          const isItem = !!(itemObj && itemObj.category === 'item');
+          const hasMsgEditor = isItem && (a.op === 'give' || a.op === 'take');
+          const textsNow = (a.texts && typeof a.texts === 'object') ? a.texts : {};
+          const textsEmpty = !Object.keys(textsNow).length;
+          const msgBlock = hasMsgEditor
+            ? '<div class="act-loc act-itemmsg">' +
+              '<div class="hint">Сообщение игроку: {name} — название предмета, {n} — количество штук. Очистите поле, чтобы не выводить сообщение.</div>' +
+              langs.map(function (l) {
+                const has = Object.prototype.hasOwnProperty.call(textsNow, l.code);
+                const val = has ? textsNow[l.code] : (textsEmpty ? SG.act.itemMsgDefault(a.op, l.code) : '');
+                return '<div class="loc-row"><span class="loc-code">' + U.esc(l.code) + '</span>' +
+                  '<textarea rows="2" data-role="itemmsg" data-lang="' + U.esc(l.code) + '"' +
+                  ' placeholder="Получен предмет: {name}, {n} шт.">' + U.esc(val == null ? '' : val) + '</textarea></div>';
+              }).join('') + '</div>'
+            : '';
+          /* поиск по фрагменту названия или id: длинный список предметов больше не надо листать целиком */
+          fields = '<input type="text" class="act-item-search" data-role="idFilter" autocomplete="off"' +
+            ' placeholder="поиск: часть названия или id" title="Начните вводить слово — в списке останутся только подходящие элементы">' +
+            '<select data-role="id" data-filterable="1">' + UI.itemOpts(project, a.id, a.t) + '</select>' +
+            '<span class="hint act-item-count" data-role="idCount"></span>' +
             '<select data-role="op">' + ['give', 'take', 'set'].map(function (o) {
               return '<option value="' + o + '"' + (a.op === o ? ' selected' : '') + '>' +
                 ({ give: 'выдать', take: 'забрать', set: '=' })[o] + '</option>';
             }).join('') + '</select>' +
-            '<input type="number" data-role="value" value="' + U.esc(a.value == null ? 1 : a.value) + '" style="min-width:70px">';
+            '<input type="number" data-role="value" value="' + U.esc(a.value == null ? 1 : a.value) + '" style="min-width:70px">' +
+            msgBlock;
         } else if (a.t === 'flag') {
           fields = '<input type="text" data-role="id" value="' + U.esc(a.id || '') + '" placeholder="имя признака" style="min-width:120px">' +
             '<select data-role="value"><option value="true"' + (a.value !== false ? ' selected' : '') + '>да</option>' +
@@ -620,7 +725,7 @@
         } else {
           fields = '<span class="hint">игра завершится</span>';
         }
-        html += '<div class="cond-row' + ((a.t === 'msg' || a.t === 'sound' || a.t === 'desc') ? ' wide' : '') + '" data-i="' + i + '">' +
+        html += '<div class="cond-row' + ((a.t === 'msg' || a.t === 'sound' || a.t === 'desc' || SG.act.isItemKind(a.t) || (a.t === 'param' && a.cond)) ? ' wide' : '') + '" data-i="' + i + '">' +
           '<select data-role="t">' + SG.act.types.map(function (tt) {
             return '<option value="' + tt.id + '"' + (a.t === tt.id ? ' selected' : '') + '>' + tt.label + '</option>';
           }).join('') + '</select>' + fields +
@@ -629,11 +734,80 @@
       });
       html += '<div style="margin-top:6px"><button class="btn small" data-act="add">+ действие</button></div>';
       host.innerHTML = html;
+      /* возвращаем введённый поиск и найденный список */
+      Object.keys(keptFilters).forEach(function (idx) {
+        const frow = host.querySelector('[data-i="' + idx + '"]');
+        const inp = frow ? frow.querySelector('[data-role="idFilter"]') : null;
+        if (!inp) return;
+        inp.value = keptFilters[idx];
+        filterItemSelect(frow, keptFilters[idx]);
+      });
+      /* и фокус — туда же, откуда ушёл: в поле поиска или в список найденных предметов */
+      if (focusIdx != null && focusRole) {
+        const frow = host.querySelector('[data-i="' + focusIdx + '"]');
+        const target = frow ? frow.querySelector('[data-role="' + focusRole + '"]') : null;
+        if (target && target.focus) {
+          try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); }
+        }
+      }
+      host.querySelectorAll('[data-act-cond]').forEach(function (el) {
+        const ai = Number(el.getAttribute('data-act-cond'));
+        const act = list[ai];
+        if (!act || !act.cond) return;
+        UI.condEditor(el, act.cond, {
+          project: project,
+          onChange: function (c) {
+            if (c && act.cond !== c) act.cond = c;
+            if (ctx.onChange) ctx.onChange();
+          }
+        });
+      });
     }
 
+    /* фильтр выпадающего списка выбора предмета по подстроке (название или id) */
+    function filterItemSelect(row, query) {
+      const sel = row ? row.querySelector('select[data-role="id"][data-filterable="1"]') : null;
+      if (!sel) return;
+      if (!sel._allOpts) {
+        sel._allOpts = Array.from(sel.options).map(function (o) { return { value: o.value, text: o.textContent }; });
+        sel._origValue = sel.value;
+      }
+      const q = String(query == null ? '' : query).trim().toLowerCase();
+      const orig = sel._origValue;
+      const all = sel._allOpts;
+      const matches = !q ? all : all.filter(function (o) { return o.value && (String(o.text).toLowerCase().indexOf(q) >= 0 || String(o.value).toLowerCase().indexOf(q) >= 0); });
+      sel.innerHTML = '';
+      const origIn = !q || matches.some(function (o) { return o.value === orig; });
+      if (!origIn) {
+        const ph = document.createElement('option');
+        ph.value = ''; ph.selected = true;
+        ph.textContent = matches.length ? '— найдено: ' + matches.length + ', выберите —' : '— не найдено —';
+        sel.appendChild(ph);
+      }
+      matches.forEach(function (o) {
+        if (!o.value && q) return;
+        const op = document.createElement('option');
+        op.value = o.value; op.textContent = o.text;
+        if (o.value === orig && origIn) op.selected = true;
+        sel.appendChild(op);
+      });
+      const cnt = row.querySelector('[data-role="idCount"]');
+      if (cnt) cnt.textContent = q ? 'найдено: ' + matches.length : '';
+    }
+
+    host.addEventListener('input', function (e) {
+      if (e.target.getAttribute('data-role') === 'idFilter') {
+        filterItemSelect(e.target.closest('[data-i]'), e.target.value);
+      }
+    });
+
     host.addEventListener('change', function (e) {
+      if (e.target.closest && e.target.closest('.cond-editor')) return;
       const role = e.target.getAttribute('data-role');
       if (!role) return;
+      /* поле поиска — не данные действия: уход фокуса из него не должен перерисовывать строку,
+         иначе список найденных предметов схлопывается прямо под курсором */
+      if (role === 'idFilter') return;
       const row = e.target.closest('[data-i]');
       if (!row) return;
       const a = list[Number(row.getAttribute('data-i'))];
@@ -643,8 +817,24 @@
         Object.keys(a).forEach(function (k) { delete a[k]; });
         Object.assign(a, nw);
       } else if (role === 'op') a.op = e.target.value;
-      else if (role === 'id') a.id = e.target.value;
+      else if (role === 'id') {
+        /* выбор предмета из найденного списка: пустая подсказка «выберите» не должна сбрасывать
+           уже выбранный предмет; после выбора поиск очищается и список снова показывается целиком */
+        const fInp = row.querySelector('[data-role="idFilter"]');
+        if (fInp) {
+          const picked = e.target.value;
+          if (picked) a.id = picked;
+          fInp.value = '';
+        } else {
+          a.id = e.target.value;
+        }
+      }
       else if (role === 'value') a.value = (e.target.value === 'true') ? true : (e.target.value === 'false') ? false : e.target.value;
+      else if (role === 'condOn') {
+        if (e.target.checked) a.cond = a.cond || SG.cond.empty();
+        else { delete a.cond; delete a.elseValue; }
+      }
+      else if (role === 'elseValue') a.elseValue = e.target.value;
       else if (role === 'slot') {
         a.slot = e.target.value;
         if (a.slot === 'name' || a.slot === 'role') { delete a.asset; delete a.detail; a.text = a.text || ''; }
@@ -658,6 +848,19 @@
       else if (role === 'detail') a.detail = e.target.value;
       else if (role === 'msgtext') {
         a.texts = a.texts || {};
+        a.texts[e.target.getAttribute('data-lang')] = e.target.value;
+      }
+      else if (role === 'itemmsg') {
+        /* если автор ещё не трогал текст, сначала сохраняем шаблон по умолчанию для основного
+           языка — иначе очистка одного поля не должна превращаться в «язык без текста» */
+        if (!a.texts || typeof a.texts !== 'object') a.texts = {};
+        if (!Object.keys(a.texts).length) {
+          /* при первом редактировании фиксируем шаблоны по умолчанию для всех известных языков */
+          const defs = SG.act.itemMsgDefaults(a.op);
+          Object.keys(defs).forEach(function (code) { a.texts[code] = defs[code]; });
+          const dl = M.defaultLang(project);
+          if (a.texts[dl] == null) a.texts[dl] = SG.act.itemMsgDefault(a.op, dl);
+        }
         a.texts[e.target.getAttribute('data-lang')] = e.target.value;
       }
       else if (role === 'desctext') {

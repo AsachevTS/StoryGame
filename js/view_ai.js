@@ -49,6 +49,15 @@
       '<button class="btn" data-act="forget">Забыть ключ</button>' +
       '<span class="hint" id="aiStatus">' + (sess.test ? statusText(sess.test) : 'связь ещё не проверялась') + '</span></div>');
 
+    /* --- улучшение текста --- */
+    html += UI.collapsibleSection('Улучшение и стилизация текста',
+      '<div class="hint" style="margin-bottom:8px">Этот промт использует кнопка «Обработать через ИИ» в тексте сцены (вкладка «Сцена» → блок «Текст сцены»): ' +
+      'написанный текст заменяется переписанным по этому промту. Если оставить поле пустым — берётся промт по умолчанию.</div>' +
+      '<div class="field"><label>Промт для улучшения/стилизации текста</label>' +
+      '<textarea id="aiImprovePrompt" rows="9" placeholder="Опишите, как модель должна переписать текст...">' + U.esc(cfg.improvePrompt || SG.ai.DEFAULT_IMPROVE_PROMPT) + '</textarea></div>' +
+      '<div class="row" style="align-items:center"><button class="btn" data-act="improveReset">Вернуть промт по умолчанию</button>' +
+      '<span class="hint" id="improveState">промт хранится в этом браузере</span></div>');
+
     /* --- перевод --- */
     let langRows = '';
     if (langs.length < 2) {
@@ -100,6 +109,7 @@
     bind('aiBase', 'base');
     bind('aiModel', 'model');
     bind('aiTemp', 'temperature', function (v) { return U.num(v); });
+    bind('aiImprovePrompt', 'improvePrompt');
 
     function refreshBadge() {
       const b = pane.querySelector('.badge');
@@ -156,6 +166,15 @@
           st.textContent = list.length ? '✔ доступно моделей: ' + list.length + ' — список подсказывается в поле «Модель»' : 'список пуст';
           actions.rerender();
         }).catch(function (err) { st.textContent = '✘ ' + err.message; });
+        return;
+      }
+
+      if (act === 'improveReset') {
+        const ta = pane.querySelector('#aiImprovePrompt');
+        if (ta) ta.value = SG.ai.DEFAULT_IMPROVE_PROMPT;
+        SG.ai.set({ improvePrompt: SG.ai.DEFAULT_IMPROVE_PROMPT });
+        const st = pane.querySelector('#improveState');
+        if (st) st.textContent = '✔ восстановлен промт по умолчанию';
         return;
       }
 

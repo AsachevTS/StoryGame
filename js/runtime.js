@@ -76,24 +76,51 @@
   R.paramById = function (id) { return this.paramMap[id] || null; };
   R.itemById = function (id) { return this.itemMap[id] || null; };
 
-  /* Текущая внешность: свои значения из состояния, иначе — из проекта. */
+  /* Активные правила вкладки «Изменения»: условия проверяются по текущему состоянию,
+     правила применяются по порядку (позднее перекрывает раннее). Возвращает итоговые поля:
+     только те, что реально указаны в сработавших правилах. */
+  R.activeChanges = function () {
+    const fields = {};
+    const list = [];
+    (this.project.changes || []).forEach(function (ch) {
+      if (!ch || ch.enabled === false) return;
+      const f = ch.fields || {};
+      const hasCond = !!(ch.cond && ch.cond.items && ch.cond.items.length);
+      if (hasCond && !SG.cond.evaluate(ch.cond, this.state, this.project)) return;
+      Object.keys(f).forEach(function (k) {
+        if (k === 'details') fields.details = Object.assign({}, fields.details || {}, f.details || {});
+        else if (k === 'description') fields.description = f.description;
+        else fields[k] = f[k];
+      });
+      list.push(ch.id);
+    }, this);
+    return { fields: fields, list: list };
+  };
+
+  /* Текущая внешность: проект -> действия «изменить внешность» (state.look) -> активные правила
+     «Изменений». Если поле нигде не задано — остаётся исходным. */
   R.lookOf = function () {
     const ch = this.project.character || {};
     const L = this.state.look || {};
+    const has = Object.prototype.hasOwnProperty;
     const pick = function (key, fallback) {
-      return Object.prototype.hasOwnProperty.call(L, key) ? L[key] : (fallback == null ? null : fallback);
+      return has.call(L, key) ? L[key] : (fallback == null ? null : fallback);
     };
+    const A = this.activeChanges().fields;
     const details = {};
     (ch.details || []).forEach(function (d) { details[d.id] = d.asset || null; });
     const Ld = (L && L.details) || {};
     Object.keys(Ld).forEach(function (k) { details[k] = Ld[k]; });
+    if (A.details) Object.keys(A.details).forEach(function (k) { details[k] = A.details[k]; });
+    const portrait = has.call(A, 'portrait') ? A.portrait : pick('portrait', ch.portraitAsset);
+    const baseAvatar = pick('avatar', pick('portrait', ch.portraitAsset));
     return {
-      name: pick('name', ch.name || ''),
-      role: pick('role', ch.role || ''),
-      portrait: pick('portrait', ch.portraitAsset),
-      avatar: pick('avatar', pick('portrait', ch.portraitAsset)),
-      full: pick('full', ch.fullAsset),
-      clothing: pick('clothing', ch.clothingAsset),
+      name: has.call(A, 'name') ? A.name : pick('name', ch.name || ''),
+      role: has.call(A, 'role') ? A.role : pick('role', ch.role || ''),
+      portrait: portrait,
+      avatar: has.call(A, 'avatar') ? A.avatar : (has.call(A, 'portrait') ? portrait : baseAvatar),
+      full: has.call(A, 'full') ? A.full : pick('full', ch.fullAsset),
+      clothing: has.call(A, 'clothing') ? A.clothing : pick('clothing', ch.clothingAsset),
       details: details
     };
   };
@@ -103,8 +130,17 @@
   /* Описание меняется по ходу игры: действие может дописать абзац, заменить
      текст целиком или вернуть исходный. Хранится по языкам. */
   R.description = function (lang) {
-    const d = this.state.desc || {};
     const code = lang || SG.model.defaultLang(this.project);
+    const A = this.activeChanges().fields;
+    if (Object.prototype.hasOwnProperty.call(A, 'description')) {
+      const map = A.description || {};
+      const order = [code, SG.model.defaultLang(this.project)].concat(Object.keys(map));
+      for (let i = 0; i < order.length; i++) {
+        const v = map[order[i]];
+        if (v != null && String(v).trim() !== '') return String(v);
+      }
+    }
+    const d = this.state.desc || {};
     if (d[code] != null && String(d[code]).trim() !== '') return String(d[code]);
     const any = Object.keys(d).find(function (c) { return d[c] != null && String(d[c]).trim() !== ''; });
     if (any) return String(d[any]);
@@ -222,6 +258,13 @@
     const it = this.itemMap[id];
     const cur = this.itemCount(id);
     if (!it || cur <= 0) return false;
+    /* Навыки, достижения и изменения не выбрасываются в принципе; предметы — только если
+       у элемента не снята галочка «можно выбросить». */
+    if (!SG.model.itemDroppable(it)) {
+      this.note('warn', 'Нельзя выбросить: «' + SG.model.itemName(this.project, it) + '»' +
+        (it.category === 'item' ? ' помечен как «невозможно выбросить»' : ' — это не предмет инвентаря'));
+      return false;
+    }
     this.setItem(id, all ? 0 : cur - 1);
     this.note('info', 'Выброшено: «' + SG.model.itemName(this.project, it) + '» ' +
       (all ? 'вся стопка (' + cur + ')' : '1 шт.') + ', осталось ' + this.itemCount(id));
@@ -233,9 +276,70 @@
     this.setItem(id, it && !it.stackable ? 0 : this.itemCount(id) - (U.num(n) || 1));
   };
 
+  /* ---------- использование предмета из инвентаря ---------- */
+  /* Предмет можно использовать в любой момент игры, если это включено в настройках предмета
+     (item.use). mode: consume — минус одна штука; keep — предмет остаётся (многоразовое);
+     replace — предмет заменяется на другой (вода → пустая бутылка). Действия — обычный список
+     действий автора: параметры, сообщения, звук, картинка. */
+  R.itemUseCfg = function (id) {
+    return SG.model.itemUseCfg(this.itemMap[id]);
+  };
+  R.canUseItem = function (id) {
+    return !this.ended && this.itemCount(id) > 0 && !!this.itemUseCfg(id);
+  };
+  R.useItem = function (id) {
+    const it = this.itemMap[id];
+    if (!it) return { ok: false, msg: 'Предмет не найден' };
+    const cfg = this.itemUseCfg(id);
+    if (!cfg) return { ok: false, msg: 'Этот предмет нельзя использовать' };
+    if (this.itemCount(id) <= 0) return { ok: false, msg: 'Предмета нет в инвентаре' };
+    if (this.ended) return { ok: false, msg: 'Игра уже завершена' };
+
+    const name = SG.model.itemName(this.project, it);
+    const before = this.itemCount(id);
+    if (cfg.mode === 'consume') {
+      this.takeItem(id, 1);
+    } else if (cfg.mode === 'replace') {
+      const to = (cfg.replaceId && cfg.replaceId !== id) ? this.itemMap[cfg.replaceId] : null;
+      this.takeItem(id, 1);
+      if (to && !this.giveItem(to.id, 1)) {
+        /* замене не хватило места в инвентаре — возвращаем предмет как был */
+        this.setItem(id, before);
+        this.note('warn', 'Использование «' + name + '»: «' + SG.model.itemName(this.project, to) + '» не помещается в инвентарь');
+        return { ok: false, msg: '' };
+      }
+    }
+    this.note('info', 'Использован предмет: «' + name + '»' +
+      (cfg.mode === 'consume' || cfg.mode === 'replace' ? ' (осталось ' + this.itemCount(id) + ')' : ' (предмет остался)'));
+
+    /* картинка действия — как «показать картинку (отдельно)»: показывается поверх сцены */
+    if (cfg.image) this.image(cfg.image, 'alone');
+
+    const res = this.runActions(cfg.actions, 'предмет: ' + name);
+    if (res.end) {
+      this.ended = true;
+      this.note('info', 'Игра завершена (использование предмета)');
+      this.emit();
+      return { ok: true };
+    }
+    if (res.blocked) {
+      this._pending = { rest: res.rest, target: res.goto || null, enterScene: null };
+      this.note('info', 'Показана картинка: далее — после закрытия');
+      this.emit();
+      return { ok: true };
+    }
+    const pres = this.applyPersistent();
+    if (pres.end) { this.ended = true; this.emit(); return { ok: true }; }
+    if (pres.goto && pres.goto !== this.state.scene) { this.enter(pres.goto, { via: 'persistent' }); return { ok: true }; }
+    if (res.goto) { this.enter(res.goto, { via: 'предмет:' + id }); return { ok: true }; }
+    this.tick();
+    this.emit();
+    return { ok: true };
+  };
+
   /* Сообщение для игрока: текст по языкам, показывает проигрыватель */
-  R.message = function (texts) {
-    this.out.messages.push({ texts: texts || {}, at: Date.now() });
+  R.message = function (texts, strict) {
+    this.out.messages.push({ texts: texts || {}, strict: strict === true, at: Date.now() });
   };
   R.drainMessages = function () {
     const list = this.out.messages;

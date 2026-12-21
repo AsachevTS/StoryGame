@@ -88,7 +88,9 @@
       UI.assetField(project, project.meta.descriptionAsset, 'image', 'meta-desc', { attrs: ' data-mf-asset="meta.descriptionAsset"' }) +
       '</div></div>' +
       '<div class="row"><div class="field grow"><label>Копирайт / подпись в меню · перевод по языкам</label>' +
-      locInputs('credits', 'Инструмент для ваших игровых идей (с) 2026') + '</div></div>');
+      locInputs('credits', 'Инструмент для ваших игровых идей (с) 2026') + '</div>' +
+      '<div class="field" style="max-width:210px"><label>Кто работал над игрой</label>' +
+      '<button class="btn" data-act="gotoTeam" title="Перейти к разделу «Титры»: рамка «Над игрой работали» на стартовом экране">Титры →</button></div></div>');
 
     /* --- языки --- */
     let langRows = '';
@@ -196,6 +198,35 @@
       '<div style="margin-top:6px"><button class="btn small" data-act="linkPatreon">+ Patreon автора</button> ' +
       '<button class="btn small" data-act="linkAdd">+ ссылка</button></div>' +
       '<div class="hint">Ссылки открываются в новой вкладке браузера. Адрес должен начинаться с http:// или https://.</div></div>');
+
+    /* --- титры: «Над игрой работали» — постоянный, неснимаемый раздел --- */
+    const team = project.menu.team || [];
+    let teamHtml = '<div class="hint" style="margin-bottom:8px">Рамка показывается на стартовом экране игры под всеми кнопками: заголовок «Над игрой работали:» и список тех, кто работал над игрой. ' +
+      'Никнейм не переводится, «чем занимался» переводится на другие языки через модель. ' +
+      'Заголовок рамки — подпись «creditsTitle» в разделе «Подписи кнопок и надписей».</div>';
+    if (!team.length) teamHtml += '<div class="hint">Пока никого нет — нажмите «+ добавить».</div>';
+    team.forEach(function (e, i) {
+      teamHtml += '<div class="card" data-team="' + i + '">' +
+        '<div class="row" style="align-items:flex-end">' +
+        '<div class="field" style="flex:1 1 160px"><label>Никнейм</label>' +
+        '<input type="text" data-team-field="nick" data-i="' + i + '" value="' + U.esc(e.nick || '') + '" placeholder="Никнейм"></div>' +
+        '<div class="field" style="flex:2 1 240px"><label>Ссылка на мастерскую (не обязательно)</label>' +
+        '<input type="text" data-team-field="url" data-i="' + i + '" value="' + U.esc(e.url || '') + '" placeholder="https://..."></div>' +
+        '<button class="del" data-act="teamDel" data-i="' + i + '" title="Удалить">×</button>' +
+        '</div>' +
+        '<div class="field"><label>Чем занимался · перевод по языкам</label><div class="loc-rows">' + langs.map(function (l) {
+          return '<div class="loc-row"><span class="loc-code">' + U.esc(l.code) + '</span>' +
+            '<input type="text" data-team-role="' + i + '" data-lang="' + U.esc(l.code) + '"' +
+            ' value="' + U.esc(M.localizedExact(e, 'role', l.code)) + '" placeholder="например: сценарий, иллюстрации, музыка"></div>';
+        }).join('') + '</div></div>' +
+        '</div>';
+    });
+    teamHtml += '<div class="row" style="align-items:center;margin-top:6px">' +
+      '<button class="btn small" data-act="teamAdd">+ добавить</button>' +
+      trBtn('trMenuTeam', 'перевести «чем занимался» на другие языки') +
+      '</div>';
+    html += UI.collapsibleSection('Титры', teamHtml,
+      { attrs: ' data-anchor="team"', right: '<span class="badge gold">постоянный раздел</span> <span class="badge">' + team.length + '</span>' });
 
     /* --- панели меню --- */
     const panels = project.menu.panels || {};
@@ -366,9 +397,14 @@
       const ti = Number(h.getAttribute('data-trg-cond'));
       const t = (project.triggers || [])[ti];
       if (!t) return;
+      if (!t.cond || typeof t.cond !== 'object') t.cond = SG.cond.empty();
       UI.condEditor(h, t.cond, {
         project: project,
-        onChange: function () { SG.store.touch('trigger'); }
+        onChange: function (c) {
+          /* редактор меняет объект условия на месте; если он вернул новый — сохраняем его */
+          t.cond = (c && typeof c === 'object') ? c : t.cond;
+          SG.store.touch('trigger');
+        }
       });
     });
 
@@ -501,6 +537,26 @@
         SG.store.touch('menu:links');
         return;
       }
+      const tmf = t.getAttribute('data-team-field');
+      if (tmf) {
+        const ti = Number(t.getAttribute('data-i'));
+        if (project.menu.team && project.menu.team[ti]) {
+          project.menu.team[ti][tmf] = t.value;
+          SG.store.touch('team:' + tmf);
+          previewIfOpen();
+        }
+        return;
+      }
+      const tmr = t.getAttribute('data-team-role');
+      if (tmr != null) {
+        const ti = Number(tmr);
+        if (project.menu.team && project.menu.team[ti]) {
+          M.setLocalized(project.menu.team[ti], 'role', t.getAttribute('data-lang'), t.value);
+          SG.store.touch('team:role');
+          previewIfOpen();
+        }
+        return;
+      }
       if (pf) {
         project.menu.panels[pf] = t.checked;
         SG.store.touch('menu:panels');
@@ -586,14 +642,16 @@
         }
         return;
       }
-      if (act === 'trMenuFields' || act === 'trMenuLabels') {
+      if (act === 'trMenuFields' || act === 'trMenuLabels' || act === 'trMenuTeam') {
         if (!SG.ai.hasKey()) {
           UI.alert('Перевод через модель недоступен: не задан ключ API. Вкладка «ИИ» → «Подключение».');
           return;
         }
         const btn = e.target;
         const targets = SG.translate.targets(project).filter(function (t) {
-          return act === 'trMenuFields' ? t.kind === 'menu' : t.kind === 'label';
+          if (act === 'trMenuFields') return t.kind === 'menu';
+          if (act === 'trMenuTeam') return t.kind === 'team';
+          return t.kind === 'label';
         });
         btn.setAttribute('disabled', 'disabled');
         const old = btn.textContent;
@@ -695,6 +753,16 @@
         const li = Number(e.target.getAttribute('data-i'));
         SG.store.edit(function () { project.menu.links.splice(li, 1); }, 'link-del');
         actions.rerender();
+      } else if (act === 'teamAdd') {
+        SG.store.edit(function () {
+          project.menu.team = project.menu.team || [];
+          project.menu.team.push({ id: U.uid('team'), nick: '', url: '', role: {} });
+        }, 'team-add');
+        actions.rerender();
+      } else if (act === 'teamDel') {
+        const ti = Number(e.target.getAttribute('data-i'));
+        SG.store.edit(function () { project.menu.team.splice(ti, 1); }, 'team-del');
+        actions.rerender();
       } else if (act === 'slotClear') {
         const key = e.target.getAttribute('data-slot');
         SG.store.edit(function () { project.character[key] = null; }, 'char-' + key + '-clear');
@@ -712,14 +780,16 @@
         actions.rerender();
       } else if (act === 'folder') {
         SG.views.folder.open(project, actions);
+      } else if (act === 'gotoTeam') {
+        if (SG.app && SG.app.focusAnchor) SG.app.focusAnchor('[data-anchor="team"]');
       } else if (act === 'goto') {
         actions.openTab(e.target.getAttribute('data-tab'));
       } else if (act === 'preview') {
         const rt = SG.createRuntime(project);
         const api = UI.modal({
-          title: 'Предпросмотр меню',
-          body: '<div style="height:64vh;border:1px solid #2f3540;border-radius:8px;overflow:hidden" id="__menuPrev"></div>',
-          footer: false
+          title: 'Предпросмотр меню — окно можно растянуть за правый нижний угол',
+          body: '<div class="preview-stage" id="__menuPrev"></div>',
+          footer: false, className: 'modal-preview', resizable: true
         });
         /* предпросмотр с настоящим стартовым экраном: «Начать» запускает игру */
         SG.PlayerUI.create({ root: api.body.querySelector('#__menuPrev'), project: project, rt: rt, mode: 'play' });

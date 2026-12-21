@@ -3,6 +3,8 @@
 (function () {
   const SG = window.SG, U = SG.util, M = SG.model, UI = SG.ui;
   const V = {};
+  /* свёрнутые группы: состояние переживает перерисовку вкладки, по умолчанию все развёрнуты */
+  V.folded = {};
 
   V.render = function (host, project, view, actions) {
     const pane = document.createElement('div');
@@ -22,17 +24,23 @@
 
     groups.forEach(function (g, gi) {
       const flat = SG.act.expand ? SG.act.expand(g.actions, project) : (g.actions || []);
-      html += '<div class="card" data-group="' + U.esc(g.id) + '">' +
-        '<div class="card-head"><span class="idx">#' + (gi + 1) + '</span>' +
+      const collapsed = !!V.folded[g.id];
+      html += '<div class="card grp-card' + (collapsed ? ' collapsed' : '') + '" data-group="' + U.esc(g.id) + '">' +
+        '<div class="card-head">' +
+        '<button class="btn small grp-toggle" data-act="toggleGroup" data-i="' + gi + '" aria-expanded="' + (collapsed ? 'false' : 'true') + '"' +
+        ' title="' + (collapsed ? 'Развернуть группу' : 'Свернуть группу') + '">' + (collapsed ? '▸' : '▾') + '</button>' +
+        '<span class="idx">#' + (gi + 1) + '</span>' +
         '<input type="text" class="grow" data-agf="name" data-i="' + gi + '" value="' + U.esc(g.name || '') + '" placeholder="название группы">' +
         '<span class="badge mono">' + U.esc(g.id) + '</span>' +
+        (collapsed ? '<span class="badge">действий: ' + flat.length + '</span>' : '') +
         '<button class="btn small danger" data-act="delGroup" data-i="' + gi + '">удалить</button></div>' +
+        '<div class="grp-body">' +
         '<div class="row"><div class="field grow"><label>Заметка (видна только вам)</label>' +
         '<input type="text" data-agf="note" data-i="' + gi + '" value="' + U.esc(g.note || '') + '" placeholder="зачем эта группа"></div></div>' +
         '<div data-ag-actions="' + gi + '"></div>' +
         '<div class="hint" style="margin-top:6px">Итого при выполнении: ' +
         (flat.length ? U.esc(SG.act.describeList(flat, project)) : 'ничего не произойдёт — добавьте действия') + '</div>' +
-        '</div>';
+        '</div></div>';
     });
 
     pane.innerHTML = html;
@@ -66,6 +74,14 @@
       if (!act) return;
       if (act === 'addGroup') {
         SG.store.edit(function () { project.actionGroups.push(M.newActionGroup()); }, 'action-group-add');
+        actions.rerender();
+        return;
+      }
+      if (act === 'toggleGroup') {
+        const gi = Number(e.target.getAttribute('data-i'));
+        const g = groups[gi];
+        if (!g) return;
+        V.folded[g.id] = !V.folded[g.id];
         actions.rerender();
         return;
       }

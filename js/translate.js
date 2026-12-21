@@ -14,7 +14,8 @@
     itemName: 'название элемента',
     itemDesc: 'описание элемента',
     paramName: 'название параметра',
-    message: 'сообщение из действия'
+    message: 'сообщение из действия',
+    team: 'чем занимался (титры)'
   };
 
   function mk(kind, label, node, field) {
@@ -58,6 +59,11 @@
     Object.keys(p.menu.labels || {}).forEach(function (key) {
       if (!Object.keys(p.menu.labels[key] || {}).length) return;
       out.push(mk('label', 'Надпись «' + (M.LABEL_DEFAULTS[key] || key) + '»', p.menu.labels, key));
+    });
+    /* титры: переводится только «чем занимался», никнейм остаётся как есть */
+    (p.menu.team || []).forEach(function (e) {
+      if (!e) return;
+      out.push(mk('team', 'Чем занимался: ' + (String(e.nick || '').trim() || 'без никнейма'), e, 'role'));
     });
     (p.params || []).forEach(function (pm) {
       const pn = M.paramName(p, pm, def);
@@ -170,6 +176,7 @@
       if (!Object.keys(p.menu.labels[key] || {}).length) return;
       list.push(mk('label', key, p.menu.labels, key));
     });
+    (p.menu.team || []).forEach(function (e) { list.push(mk('team', 'Чем занимался', e, 'role')); });
     return T.run(p, { targets: list }).then(function (r) { return r.translated; });
   };
 

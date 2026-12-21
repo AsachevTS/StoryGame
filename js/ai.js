@@ -6,12 +6,23 @@
   const AI = {};
   const LS_KEY = 'sg.ai.settings';
 
+  /* Промт по умолчанию для кнопки «Обработать через ИИ» в описании/тексте локации.
+     Автор может изменить его во вкладке «ИИ» → «Улучшение и стилизация текста». */
+  AI.DEFAULT_IMPROVE_PROMPT =
+    'Ты — литературный редактор и стилист текстов для интерактивных игр.\n' +
+    'Перепиши текст пользователя: улучши стиль, грамматику, ритм и образность, убери повторы и канцеляризмы, ' +
+    'сделай язык живым и выразительным. Сохрани смысл, факты, имена, реплики и язык оригинала. ' +
+    'Не сокращай и не добавляй новых событий.\n' +
+    'Обязательно сохрани HTML-теги (<b>, <i>, <br>), переносы строк и подстановки вроде {name}, {gold}.\n' +
+    'Верни только переписанный текст — без пояснений, без заголовков и без обёртки в кавычки или ```.';
+
   AI.DEFAULTS = {
     key: '',
     model: 'gpt-5-mini',
     base: 'https://ask.chadgpt.ru/api/v1',
     temperature: 0.2,
-    timeout: 90000
+    timeout: 90000,
+    improvePrompt: AI.DEFAULT_IMPROVE_PROMPT
   };
 
   /* localStorage может быть недоступен (приватный режим, страница открыта как файл):
@@ -118,6 +129,27 @@
     const content = msg ? (msg.content || '') : '';
     if (!content) throw new Error('Провайдер вернул пустой ответ');
     return { text: content, model: data.model || body.model, usage: data.usage || null };
+  };
+
+  /* Улучшение/стилизация текста по промту из настроек ИИ. Возвращает { text, model }. */
+  AI.improveText = async function (text, opts) {
+    opts = opts || {};
+    const src = String(text == null ? '' : text).trim();
+    if (!src) throw new Error('Текст пуст — сначала напишите, что улучшать.');
+    const saved = AI.get();
+    const prompt = String(opts.prompt != null ? opts.prompt : (saved.improvePrompt || '')).trim() || AI.DEFAULT_IMPROVE_PROMPT;
+    const r = await AI.chat([
+      { role: 'system', content: prompt },
+      { role: 'user', content: src }
+    ], opts);
+    let out = String(r.text || '').trim();
+    /* модель иногда всё же заворачивает ответ в ``` или кавычки — снимаем обёртку */
+    out = out.replace(/^```[a-zA-Z0-9_-]*\s*\n?/, '').replace(/\n?```\s*$/, '').trim();
+    if (out.length >= 2 && /^(["«»“”']).*\1$/s.test(out) && out.slice(1, -1).indexOf(out[0]) < 0) {
+      out = out.slice(1, -1).trim();
+    }
+    if (!out) throw new Error('Модель вернула пустой текст');
+    return { text: out, model: r.model };
   };
 
   AI.models = async function () {
