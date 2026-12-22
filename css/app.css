@@ -129,6 +129,18 @@ body.desktop .footer-credit::after { content: " · desktop"; color: var(--fg3); 
   radial-gradient(circle at 1px 1px, #262b33 1px, transparent 0) 0 0 / 24px 24px, var(--bg); }
 .map-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: 0 0; }
 .map-svg { position: absolute; left: 0; top: 0; width: 6000px; height: 4000px; overflow: visible; pointer-events: none; }
+/* сетка карты («По сетке»): младшие линии — шаг сетки, старшие — каждые 5 шагов.
+   Размеры (background-size) ставит view_map.js; масштабируется вместе с картой. */
+.map-grid {
+  position: absolute; left: 0; top: 0; width: 6000px; height: 4000px; pointer-events: none; display: none;
+  background-image:
+    linear-gradient(to right, rgba(200, 162, 74, .22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(200, 162, 74, .22) 1px, transparent 1px),
+    linear-gradient(to right, rgba(130, 142, 160, .14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(130, 142, 160, .14) 1px, transparent 1px);
+  background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+}
+.map-hud select[data-map="gridStep"] { font-size: 12px; padding: 2px 4px; }
 .map-svg path.edge { fill: none; stroke: #4a515e; stroke-width: 2; pointer-events: stroke; cursor: pointer; }
 .map-svg path.edge:hover { stroke: var(--accent); }
 .map-svg path.edge.hl { stroke: var(--accent); stroke-width: 2.5; }

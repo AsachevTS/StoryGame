@@ -454,3 +454,18 @@ a.pg-start-team-nick:hover { text-decoration: underline; }
 @media (max-width: 480px) {
   .pg-itemview-img { width: 100%; height: auto; aspect-ratio: 1 / 1; }
 }
+
+/* ---------- большой текст из действия «вывести текст»: поле и кнопка «ОК» ---------- */
+.pg-dialog.pg-text-dialog { max-width: min(92vw, 760px); width: 100%; }
+.pg-bigtext {
+  white-space: pre-wrap; line-height: 1.6; font-size: 15px; text-align: left;
+  min-height: 46vh; max-height: 60vh; overflow: auto;
+  padding: 14px 16px; background: var(--p-bg); color: var(--p-fg);
+  border: 1px solid var(--p-line); border-radius: 10px;
+}
+.pg-bigtext:focus { outline: 1px solid var(--p-accent); outline-offset: 2px; }
+.pg-bigtext strong { color: #fff; }
+.pg[data-theme="light"] .pg-bigtext strong { color: #000; }
+.pg-bigtext-foot { display: flex; justify-content: flex-end; margin-top: 12px; }
+.pg-bigtext-foot .pg-ok { min-width: 120px; padding: 8px 18px; color: var(--p-fg); border-color: var(--p-accent); }
+.pg-bigtext-foot .pg-ok:hover { background: var(--p-accent); color: #14161a; }

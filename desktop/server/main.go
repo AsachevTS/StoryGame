@@ -37,8 +37,8 @@ var assets embed.FS
    StoryGameBuilder — конструктор, StoryGamePlayer — плеер без карты и сцен. */
 var appName = "StoryGame Builder"
 
-const appVersion = "1.5.6"
-const buildStamp = "2026-12-16.6"
+const appVersion = "1.5.13"
+const buildStamp = "2026-12-22.1"
 const credit = "Инструмент для ваших игровых идей (с) 2026"
 /* Провайдер текстовой модели: OpenAI-совместимый API chad.
    Ключ приходит от интерфейса в заголовке X-AI-Key и дальше не сохраняется. */
