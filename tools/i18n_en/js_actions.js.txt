@@ -1,6 +1,16 @@
+=
 (separately)
+=
+=
+=
+=
+=
+=
+=
+=
 Look:
 Show a message
+Show text
 Run action group
 Action groups are nested too deeply — stopped
 The «play sound» action has no file
@@ -13,20 +23,26 @@ End the game
 Sound: "
 Description change without text — skipped
 Change the character's look
+Change an achievement
+Change a skill
 Change the character's description
 Change a parameter
 Change an item
 Image
 Character description:
+Item taken: {name}, {n} pcs.
 Parameter "
 Go to the scene
 Showing an image without a file — skipped
 Show an image
+Item received: {name}, {n} pcs.
 Item "
 Flag "
 Play a sound
 The message is empty — there is nothing to show
 Message: "
+The text is empty — there is nothing to show
+Text: “
 Set a flag
 avatar
 without an image
@@ -38,6 +54,7 @@ give "
 group "
 yes
 actions)
+=
 detail
 detail "
 appended
@@ -51,7 +68,12 @@ name
 the original
 image
 face
+=
+=
+=
 no
+=
+=
 clothing
 character description → original
 character description:
@@ -61,5 +83,10 @@ transition →
 full look
 flag
 empty
+=
 role
 message "
+=
+=
+=
+=

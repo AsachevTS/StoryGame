@@ -137,13 +137,13 @@ const optTexts = (sel) => Array.from(sel.options).map((o) => o.textContent.trim(
   ok(!!imgFit2 && optTexts(imgFit2).every((t) => !/^[a-z]+$/i.test(t)), 'и он тоже без латинских значений');
 
   /* ---------------- 1б. фон «по центру» в плеере ---------------- */
-  console.log('\n[1б] фон по центру: картинка заданной высоты и смазанные края');
+  console.log('\n[1б] фон по центру: картинка на всю высоту блока медиа и смазанные края (1.5.9)');
   const P = await openPage('player.html');
   const pw = P.w;
 
   const pBg = proj(pw, {
     assets: [{ id: 'm_bg', name: 'hall.png', kind: 'image', mime: 'image/png', data: PNG }],
-    ui: { showStats: false, showInventory: false, bgCenterHeight: 55 },
+    ui: { showStats: false, showInventory: false, bgCenterHeight: 55, mediaHeight: 420 },
     scenes: [scene('s1', 'Зал', { media: { bg: { asset: 'm_bg', fit: 'center', opacity: 1 }, images: [], videos: [] } })],
     start: 's1'
   });
@@ -153,7 +153,9 @@ const optTexts = (sel) => Array.from(sel.options).map((o) => o.textContent.trim(
   ok(!!wrap, 'фон «по центру» рисуется отдельным слоем');
   const core = wrap ? wrap.querySelector('.pg-bgcore') : null;
   ok(!!core, 'картинка по центру — отдельный элемент');
-  ok(!!core && core.style.height === '55%', 'высота взята из настроек проекта (55 %)');
+  ok(!!core && core.style.height === '100%', 'картинка занимает всю высоту блока медиа, а не старые 55 %');
+  ok(playBg.host.querySelector('.pg').dataset.mediaH === '1' && playBg.host.querySelector('.pg').style.getPropertyValue('--p-media-h') === '420px',
+    'высота блока медиа взята из настроек (420 px)');
   const blurs = wrap ? wrap.querySelectorAll('.pg-bgblur') : [];
   ok(blurs.length === 2, 'по бокам две смазанные копии');
   ok(!!blurs[0] && /\bl\b/.test(blurs[0].className), 'левая копия помечена');
@@ -163,21 +165,25 @@ const optTexts = (sel) => Array.from(sel.options).map((o) => o.textContent.trim(
   const cssP = fs.readFileSync(path.join(root, 'css/player.css'), 'utf8');
   ok(/\.pg-bgblur[^}]*filter: blur\(/.test(cssP), 'в оформлении края размыты');
   ok(/mask-image: linear-gradient/.test(cssP), 'края уходят в темноту плавно');
-  ok(/\.pg-bgcore[^}]*object-fit: contain/.test(cssP) || /\.pg-bgcore\s*\{[\s\S]{0,200}object-fit/.test(cssP), 'картинка не растягивается');
+  ok(/\.pg-bgcore\s*\{[\s\S]{0,260}height: 100%[\s\S]{0,120}width: auto[\s\S]{0,160}max-width: 100%[\s\S]{0,160}max-height: 100%[\s\S]{0,120}object-fit: contain/.test(cssP),
+    'картинка не растягивается: высота 100 %, ширина по пропорциям, не шире блока');
+  ok(!/\.pg-bgcore\s*\{[^}]*max-width:\s*94%/.test(cssP), 'ограничение ширины 94 % убрано');
 
-  const mk = (h) => {
+  const mk = (mh) => {
     const p = proj(pw, JSON.parse(JSON.stringify({
       assets: [{ id: 'm_bg', name: 'hall.png', kind: 'image', mime: 'image/png', data: PNG }],
-      ui: { bgCenterHeight: h },
+      ui: { mediaHeight: mh },
       scenes: [scene('s1', 'Зал', { media: { bg: { asset: 'm_bg', fit: 'center', opacity: 1 }, images: [], videos: [] } })],
       start: 's1'
     })));
     const pl = makePlayer(pw, p);
-    return pl.host.querySelector('.pg-bgcore').style.height;
+    const pg = pl.host.querySelector('.pg');
+    return { h: pl.host.querySelector('.pg-bgcore').style.height, prop: pg.style.getPropertyValue('--p-media-h'), on: pg.dataset.mediaH };
   };
-  ok(mk(5) === '20%', 'слишком маленькая высота поднимается до 20 %');
-  ok(mk(400) === '100%', 'слишком большая опускается до 100 %');
-  ok(mk(0) === '70%', 'без настройки берётся 70 %');
+  const mk120 = mk(120), mk560 = mk(560), mk0 = mk(0);
+  ok(mk120.h === '100%' && mk120.prop === '120px' && mk120.on === '1', 'минимальная высота 120 px — картинка всё равно на всю высоту блока');
+  ok(mk560.h === '100%' && mk560.prop === '560px', 'высота 560 px — картинка на всю высоту блока');
+  ok(mk0.h === '100%' && !mk0.on, 'режим «авто» — высота блока по окну, картинка снова на всю высоту');
 
   const pCover = proj(pw, {
     assets: [{ id: 'm_bg', name: 'hall.png', kind: 'image', mime: 'image/png', data: PNG }],
@@ -196,9 +202,10 @@ const optTexts = (sel) => Array.from(sel.options).map((o) => o.textContent.trim(
   const uAct = { rerender: function () { w.SG.views.ui(uiHost, pScene, {}, uAct); }, goTo: function () { } };
   uAct.rerender();
   await wait(90);
-  const hField = uiHost.querySelector('[data-uf="ui.bgCenterHeight"]');
-  ok(!!hField, 'во вкладке «Интерфейс» есть поле высоты фона');
-  ok(!!hField && hField.getAttribute('min') === '20' && hField.getAttribute('max') === '100', 'поле ограничено 20…100 %');
+  const hField = uiHost.querySelector('[data-uf="ui.mediaHeight"]');
+  ok(!!hField, 'во вкладке «Интерфейс» есть поле высоты картинки локации');
+  ok(!!hField && hField.getAttribute('min') === '0' && hField.getAttribute('max') === '1200', 'поле ограничено 0…1200 px');
+  ok(!uiHost.querySelector('[data-uf="ui.bgCenterHeight"]'), 'старая настройка высоты фона в процентах убрана — она больше не нужна');
 
   /* ---------------- 2. второй язык интерфейса ---------------- */
   console.log('\n[2] интерфейс конструктора на двух языках');
@@ -215,7 +222,7 @@ const optTexts = (sel) => Array.from(sel.options).map((o) => o.textContent.trim(
   const enBtn = B.doc.getElementById('uiLang').querySelector('[data-lang="en"]');
   enBtn.dispatchEvent(new B.w.MouseEvent('click', { bubbles: true }));
   await wait(320);
-  ok(/^Map\|Menu\|Groups\|Scene\|Parameters\|Items\|Media\|Interface\|AI\|Check\|Test$/.test(tabs()),
+  ok(/^Map\|Menu\|Groups\|Scene\|Parameters\|Items\|Changes\|Media\|Interface\|AI\|Check\|Test$/.test(tabs()),
     'на английском вкладки английские: ' + tabs());
   ok(w.SG.i18n.lang === 'en', 'язык интерфейса переключился');
   ok(store.getItem('sgb:ui-lang') === 'en', 'выбор языка запоминается');

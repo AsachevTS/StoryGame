@@ -37,7 +37,7 @@
     this.ended = false;
     this.current = null;
     /* очереди для проигрывателя: сообщения и звуки, которые нужно показать/сыграть */
-    this.out = { messages: [], sounds: [], images: [] };
+    this.out = { messages: [], sounds: [], images: [], dialogs: [] };
   }
   const R = Runtime.prototype;
 
@@ -329,6 +329,12 @@
       return { ok: true };
     }
     const pres = this.applyPersistent();
+    if (pres.blocked) {
+      this._pending = { rest: pres.rest, target: res.goto || null, enterScene: null, persistAfter: pres.group };
+      this.note('info', 'Показан текст: остальные действия ждут нажатия «ОК»');
+      this.emit();
+      return { ok: true };
+    }
     if (pres.end) { this.ended = true; this.emit(); return { ok: true }; }
     if (pres.goto && pres.goto !== this.state.scene) { this.enter(pres.goto, { via: 'persistent' }); return { ok: true }; }
     if (res.goto) { this.enter(res.goto, { via: 'предмет:' + id }); return { ok: true }; }
@@ -372,19 +378,36 @@
     return list;
   };
 
+  /* ---------- большой текст из действия («вывести текст») ---------- */
+  /* Окно с текстовым полем и кнопкой «ОК»: пока её не нажали, остальные действия ждут.
+     Очередь забирает проигрыватель (drainDialogs). */
+  R.dialog = function (texts) {
+    this.out.dialogs.push({ texts: texts || {}, at: Date.now() });
+  };
+  R.drainDialogs = function () {
+    const list = this.out.dialogs;
+    this.out.dialogs = [];
+    return list;
+  };
+
   /* ---------- постоянные события и триггеры ---------- */
   /* Постоянные события: срабатывают после каждого шага игрока. На входе в сцену
      их не применяем — иначе действие «−1 к параметру» считалось бы дважды за
      один переход. */
-  R.applyPersistent = function () {
-    const out = { goto: null, end: false };
-    (this.project.persistent || []).forEach(function (g) {
-      if (this.ended) return;
-      if (!g || !g.actions || !g.actions.length) return;
+  /* from — с какого события продолжать (после окна с текстом или картинкой, когда очередь встала).
+     blocked — в событии показано окно, которое ждёт нажатия: остаток очереди в res, номер события в group. */
+  R.applyPersistent = function (from) {
+    const out = { goto: null, end: false, blocked: false, rest: null, group: -1 };
+    const groups = this.project.persistent || [];
+    for (let i = from == null ? 0 : from; i < groups.length; i++) {
+      if (this.ended) break;
+      const g = groups[i];
+      if (!g || !g.actions || !g.actions.length) continue;
       const res = this.runActions(g.actions, 'постоянное событие');
-      if (res.end) { this.ended = true; out.end = true; return; }
+      if (res.end) { this.ended = true; out.end = true; break; }
+      if (res.blocked) { out.blocked = true; out.rest = res.rest; out.group = i; break; }
       if (res.goto) out.goto = res.goto;
-    }, this);
+    }
     return out;
   };
 
@@ -420,7 +443,7 @@
   };
 
   R.reset = function (userState) {
-    this.out = { messages: [], sounds: [], images: [] };
+    this.out = { messages: [], sounds: [], images: [], dialogs: [] };
     this.state = this.freshState();
     this.applyUserState(userState);
     this.history = [];
@@ -436,7 +459,7 @@
     this.ended = false;
     this.history = [];
     this.log = [];
-    this.out = { messages: [], sounds: [], images: [] };
+    this.out = { messages: [], sounds: [], images: [], dialogs: [] };
     this.note('info', 'Старт: ' + (this.sceneMap[id].title || id));
     return this.enter(id, { via: 'start' });
   };
@@ -501,9 +524,16 @@
         continue;
       }
       if (a.t === 'end') { out.end = true; this.note('info', 'Действие: завершение игры'); continue; }
+      const dialogsBefore = this.out.dialogs.length;
       SG.act.apply(a, this);
       /* картинка «отдельно»: пока её не закроют, остальные действия не идут */
       if (a.t === 'image' && a.mode === 'alone' && a.asset) {
+        out.blocked = true;
+        out.rest = arr.slice(i + 1);
+        break;
+      }
+      /* большой текст: окно с кнопкой «ОК» — остальные действия ждут нажатия */
+      if (a.t === 'text' && this.out.dialogs.length > dialogsBefore) {
         out.blocked = true;
         out.rest = arr.slice(i + 1);
         break;
@@ -512,18 +542,34 @@
     return out;
   };
 
-  /* Продолжение после закрытия блокирующей картинки */
+  /* Продолжение после закрытия блокирующего окна (картинка «отдельно» или большой текст):
+     доигрываем остаток очереди, затем — остальные постоянные события и переход. */
   R.resumePending = function () {
     const pend = this._pending;
     if (!pend) return false;
     this._pending = null;
-    const res = this.runActions(pend.rest, 'после картинки');
+    const res = this.runActions(pend.rest, 'после ожидания');
     if (res.blocked) {
-      this._pending = { rest: res.rest, target: res.goto || pend.target, enterScene: pend.enterScene };
+      this._pending = { rest: res.rest, target: res.goto || pend.target, enterScene: pend.enterScene, persistAfter: pend.persistAfter };
       return false;
     }
-    if (res.end) { this.ended = true; this.note('info', 'Игра завершена после картинки'); this.emit(); return true; }
+    if (res.end) { this.ended = true; this.note('info', 'Игра завершена после окна'); this.emit(); return true; }
     const target = res.goto || pend.target;
+    if (pend.persistAfter != null) {
+      /* окно было в постоянном событии: доигрываем события, которые шли после него */
+      const pres = this.applyPersistent(pend.persistAfter + 1);
+      if (pres.blocked) {
+        this._pending = { rest: pres.rest, target: target || null, enterScene: null, persistAfter: pres.group };
+        this.emit();
+        return false;
+      }
+      if (pres.end) { this.emit(); return true; }
+      if (pres.goto && pres.goto !== this.state.scene) { this.enter(pres.goto, { via: 'persistent' }); return true; }
+      if (target) { this.enter(target, { via: 'после ожидания' }); return true; }
+      this.tick();
+      this.emit();
+      return true;
+    }
     if (target) { this.enter(target, { via: 'после картинки' }); return true; }
     if (pend.enterScene) {
       this.tick();
@@ -584,6 +630,12 @@
     }
     /* постоянные события — после действий кнопки, но до перехода */
     const pres = this.applyPersistent();
+    if (pres.blocked) {
+      this._pending = { rest: pres.rest, target: target || null, enterScene: null, persistAfter: pres.group };
+      this.note('info', 'Показан текст: остальные действия ждут нажатия «ОК»');
+      this.emit();
+      return { ok: true };
+    }
     if (pres.end) {
       this.ended = true;
       this.emit();

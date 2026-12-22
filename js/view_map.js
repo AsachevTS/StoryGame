@@ -5,6 +5,23 @@
   const CARD_W = 210;
   const st = { zoom: 1, panX: 20, panY: 20, apply: null };
 
+  /* ---------- сетка карты ----------
+     Шаг задаётся в единицах видимого масштаба: 1 единица = 100 px при 100%,
+     поэтому 0,2 — это 20 px на экране при 100% (деление мелкое). */
+  const GRID_UNIT = 100;
+  V.GRID_STEPS = [0.1, 0.2, 0.25, 0.5];
+  V.GRID_DEFAULT = 0.2;
+  function gridCell(view) {
+    const step = Number(view && view.gridStep) || V.GRID_DEFAULT;
+    return Math.max(4, Math.round(step * GRID_UNIT));
+  }
+  V.gridCell = function (view) { return gridCell(view || (SG.store && SG.store.view) || {}); };
+  function snapVal(v, cell) { return Math.round(Math.max(0, v) / cell) * cell; }
+  /* шаг подписи: «0,2 · 20 px» */
+  function gridStepLabel(step) {
+    return String(step).replace('.', ',') + ' · ' + Math.round(step * GRID_UNIT) + ' px';
+  }
+
   V.MENU_ID = '__menu__';
 
   function collectEdges(project) {
@@ -97,7 +114,8 @@
     const wrap = document.createElement('div');
     wrap.className = 'map-wrap';
     wrap.innerHTML =
-      '<div class="map-layer"><svg class="map-svg" viewBox="0 0 6000 4000" preserveAspectRatio="none"></svg>' +
+      '<div class="map-layer"><div class="map-grid" data-grid></div>' +
+      '<svg class="map-svg" viewBox="0 0 6000 4000" preserveAspectRatio="none"></svg>' +
       '<div class="nodes"></div></div>' +
       '<div class="map-hud">' +
       '<button class="btn small" data-map="minus" title="Меньше">−</button><span class="mono" data-map="level">100%</span>' +
@@ -109,6 +127,12 @@
       '<span class="hud-sep"></span>' +
       '<button class="btn small" data-map="add">+ Сцена</button>' +
       '<label class="chk"><input type="checkbox" data-map="hl"' + (view.highlightBranch ? ' checked' : '') + '> ветка</label>' +
+      '<span class="hud-sep"></span>' +
+      '<label class="chk" title="Привязка блоков к сетке при перетаскивании; сетка видна на карте"><input type="checkbox" data-map="snap"' + (view.snapGrid ? ' checked' : '') + '> По сетке</label>' +
+      '<select data-map="gridStep" title="Шаг сетки: 1 единица = 100 px при масштабе 100%">' + V.GRID_STEPS.map(function (stp) {
+        const cur = Math.abs((Number(view.gridStep) || V.GRID_DEFAULT) - stp) < 1e-9;
+        return '<option value="' + stp + '"' + (cur ? ' selected' : '') + '>' + gridStepLabel(stp) + '</option>';
+      }).join('') + '</select>' +
       '</div>' +
       '<div class="map-hint">перетаскивание — карточка · пустая область — панорама · колесо — масштаб · двойной клик — открыть сцену · сторона выхода — «Выход на карте» у кнопки</div>';
 
@@ -122,6 +146,16 @@
     const layer = wrap.querySelector('.map-layer');
     const svg = wrap.querySelector('.map-svg');
     const nodes = wrap.querySelector('.nodes');
+    const gridEl = wrap.querySelector('[data-grid]');
+    (function applyGrid() {
+      if (!gridEl) return;
+      if (!view.snapGrid) { gridEl.style.display = 'none'; return; }
+      const cell = gridCell(view);
+      const major = cell * 5;
+      gridEl.style.display = '';
+      gridEl.style.backgroundSize = [major + 'px ' + major + 'px', major + 'px ' + major + 'px',
+        cell + 'px ' + cell + 'px', cell + 'px ' + cell + 'px'].join(', ');
+    })();
 
     function applyTransform() {
       layer.style.transform = 'translate(' + st.panX + 'px,' + st.panY + 'px) scale(' + st.zoom + ')';
@@ -277,10 +311,14 @@
       if (e.target.closest('[data-drag]')) {
         const s = M.sceneById(project, id);
         const startX = e.clientX, startY = e.clientY, ox = s.pos.x, oy = s.pos.y;
+        const cell = gridCell(view);
         SG.store.beginEdit();
         function move(ev) {
-          s.pos.x = Math.max(0, ox + (ev.clientX - startX) / st.zoom);
-          s.pos.y = Math.max(0, oy + (ev.clientY - startY) / st.zoom);
+          let nx = Math.max(0, ox + (ev.clientX - startX) / st.zoom);
+          let ny = Math.max(0, oy + (ev.clientY - startY) / st.zoom);
+          if (view.snapGrid) { nx = snapVal(nx, cell); ny = snapVal(ny, cell); }
+          s.pos.x = nx;
+          s.pos.y = ny;
           node.style.left = s.pos.x + 'px';
           node.style.top = s.pos.y + 'px';
           redrawEdges();
@@ -356,6 +394,14 @@
       if (m === 'locate') V.locateLast(host, project, view, actions);
       if (m === 'locateStart') V.locateStart(host, project, view, actions);
     });
+
+    /* «По сетке» и шаг сетки: выбор из списка и флажок приходят событием change
+       (клавиатура и подпись-обёртка тоже его дают, в отличие от click) */
+    wrap.querySelector('.map-hud').addEventListener('change', function (e) {
+      const m = e.target.getAttribute('data-map');
+      if (m === 'snap') { view.snapGrid = e.target.checked; actions.rerender(); }
+      if (m === 'gridStep') { view.gridStep = Number(e.target.value) || V.GRID_DEFAULT; actions.rerender(); }
+    });
   };
 
   /* --- где сейчас смотрит пользователь ---
@@ -370,7 +416,14 @@
   /* координаты (левый верхний угол) для новой карточки — по центру видимой области */
   V.centerSpot = function () {
     const c = V.viewCenter();
-    return { x: Math.max(0, Math.round(c.x - CARD_W / 2)), y: Math.max(0, Math.round(c.y - 48)) };
+    const spot = { x: Math.max(0, Math.round(c.x - CARD_W / 2)), y: Math.max(0, Math.round(c.y - 48)) };
+    const v = (SG.store && SG.store.view) || {};
+    if (v.snapGrid) {
+      const cell = gridCell(v);
+      spot.x = snapVal(spot.x, cell);
+      spot.y = snapVal(spot.y, cell);
+    }
+    return spot;
   };
 
   /* --- центрирование на карточке --- */

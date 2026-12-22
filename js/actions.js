@@ -14,6 +14,7 @@
     { id: 'flag', label: 'Установить признак' },
     { id: 'look', label: 'Изменить внешность персонажа' },
     { id: 'msg', label: 'Вывести сообщение' },
+    { id: 'text', label: 'Вывести текст' },
     { id: 'image', label: 'Показать картинку' },
     { id: 'desc', label: 'Изменить описание персонажа' },
     { id: 'group', label: 'Выполнить группу действий' },
@@ -55,6 +56,7 @@
     if (type === 'flag') return { t: 'flag', id: 'flag', value: true };
     if (type === 'look') return { t: 'look', slot: 'portrait', asset: null };
     if (type === 'msg') return { t: 'msg', texts: {} };
+    if (type === 'text') return { t: 'text', texts: {} };
     if (type === 'image') return { t: 'image', asset: null, mode: 'with' };
     if (type === 'desc') return { t: 'desc', op: 'append', texts: {} };
     if (type === 'sound') return { t: 'sound', asset: null, volume: 1 };
@@ -390,6 +392,14 @@
       rt.note('info', 'Сообщение: «' + txt + '»');
       return;
     }
+    /* большой текст: окно с текстовым полем и кнопкой «ОК»; остальные действия ждут нажатия */
+    if (a.t === 'text') {
+      const txt = A.textOf(a, rt.project);
+      if (!txt) { rt.note('warn', 'Текст пустой — выводить нечего'); return; }
+      rt.dialog(a.texts || {});
+      rt.note('info', 'Текст: «' + txt + '»');
+      return;
+    }
     if (a.t === 'image') {
       if (!a.asset) { rt.note('warn', 'Показ картинки без файла — пропущено'); return; }
       const as = SG.model.assetById(rt.project, a.asset);
@@ -466,6 +476,10 @@
     if (a.t === 'msg') {
       const t = A.textOf(a, project);
       return 'сообщение «' + (t || '—') + '»';
+    }
+    if (a.t === 'text') {
+      const t = A.textOf(a, project);
+      return 'текст «' + (t || '—') + '»';
     }
     if (a.t === 'image') {
       const as = a.asset ? SG.model.assetById(project, a.asset) : null;

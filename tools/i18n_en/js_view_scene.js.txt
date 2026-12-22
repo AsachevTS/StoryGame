@@ -9,6 +9,7 @@ Video
 Fit
 All texts of this scene are already translated into the selected languages.
 Text alignment
+Exit on map
 Above
 Chapter
 Volume
@@ -23,6 +24,8 @@ Upload an image
 Upload a file
 Author notes (the player never sees them)
 The sound starts when the player enters the scene. On the way to another scene it stops or is replaced by that scene's sound, while coming back does not restart the file.
+AI
+AI could not process the text:
 Images over the background
 Buttons and transitions
 No buttons — the scene has no exits.
@@ -31,10 +34,13 @@ Scene media
 Tags (comma separated)
 Author title
 Below
+Process with AI
+AI processing is unavailable: no API key is set. Tab “AI” → “Connection”.
 General
 Translate the scene text and its buttons from the main language into the others
 Translation failed:
 Model translation is unavailable: no API key set. The AI tab → Connection.
+Rewrite the text with AI using the prompt from the “AI” tab → “Text improvement & styling”. The new text replaces the current one.
 Display
 After it ends
 Preview
@@ -44,11 +50,14 @@ Opacity
 Play
 Editing language
 Fallback image
+=
 Custom colour
+First write the text to process
 Target scene
 No scene selected. Pick one in the list on the left or create a new one.
 Transition scene
 Button text
+Text processed with AI
 Scene text —
 Delete
 Condition (reference; evaluated on entry)
@@ -62,8 +71,13 @@ Scene background — sound
 Colour:
 Width, %
 Scene language:
+=
 autoplay
 muted
+=
+=
+=
+=
 always active
 ending scene
 end the game
@@ -72,7 +86,9 @@ for example: needs a key
 start scene
 disabled without conditions
 no
+processing…
 stop
+error
 translate into the other languages
 translating…
 go to the scene
@@ -89,5 +105,7 @@ no text
 actions only
 only under conditions
 delete
+=
 ← take the text from the main language
 ↑ upload a file
+✔ text replaced (

@@ -680,13 +680,14 @@
               : '<select data-role="asset">' + UI.assetOpts(project, a.asset, 'image') + '</select>' +
                 '<button class="btn small up" type="button" data-role="upload" data-i="' + i + '" title="Загрузить файл">↑</button>' +
                 '<span class="mini-thumb">' + UI.imgBox(project, a.asset, { caption: '', emptyCls: 'tiny' }) + '</span>');
-        } else if (a.t === 'msg') {
-          /* текст сообщения на каждом языке проекта */
+        } else if (a.t === 'msg' || a.t === 'text') {
+          /* текст сообщения (всплывающее) или большого текста (окно с кнопкой ОК) — на каждом языке проекта */
           const texts = a.texts || {};
+          const big = a.t === 'text';
+          const ph = big ? ' placeholder="большой текст для окна с кнопкой ОК на языке ' : ' placeholder="текст сообщения на языке ';
           fields = '<div class="act-loc">' + langs.map(function (l) {
             return '<div class="loc-row"><span class="loc-code">' + U.esc(l.code) + '</span>' +
-              '<textarea rows="2" data-role="msgtext" data-lang="' + U.esc(l.code) + '"' +
-              ' placeholder="текст сообщения на языке ' + U.esc(l.name) + '">' +
+              '<textarea rows="' + (big ? 5 : 2) + '" data-role="msgtext" data-lang="' + U.esc(l.code) + '"' + ph + U.esc(l.name) + '">' +
               U.esc(texts[l.code] == null ? '' : texts[l.code]) + '</textarea></div>';
           }).join('') + '</div>';
         } else if (a.t === 'image') {
@@ -725,7 +726,7 @@
         } else {
           fields = '<span class="hint">игра завершится</span>';
         }
-        html += '<div class="cond-row' + ((a.t === 'msg' || a.t === 'sound' || a.t === 'desc' || SG.act.isItemKind(a.t) || (a.t === 'param' && a.cond)) ? ' wide' : '') + '" data-i="' + i + '">' +
+        html += '<div class="cond-row' + ((a.t === 'msg' || a.t === 'text' || a.t === 'sound' || a.t === 'desc' || SG.act.isItemKind(a.t) || (a.t === 'param' && a.cond)) ? ' wide' : '') + '" data-i="' + i + '">' +
           '<select data-role="t">' + SG.act.types.map(function (tt) {
             return '<option value="' + tt.id + '"' + (a.t === tt.id ? ' selected' : '') + '>' + tt.label + '</option>';
           }).join('') + '</select>' + fields +

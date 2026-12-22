@@ -5,6 +5,8 @@ Action group
 Action groups
 Note (only you can see it)
 It is used in
+Expand group
+Collapse group
 Delete
 Delete the group "
 entry of

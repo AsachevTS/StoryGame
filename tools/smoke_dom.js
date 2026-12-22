@@ -356,7 +356,7 @@ async function main() {
 
     click(host.querySelector('[data-m="attributes"]'));
     await wait();
-    ok(host.querySelectorAll('.pg-attr-row').length >= 3, 'атрибуты: навыки, достижения, изменения');
+    ok(host.querySelectorAll('.pg-attr-row').length >= 2, 'атрибуты: навыки и достижения (изменения в атрибуты больше не попадают)');
 
     click(host.querySelector('.pg-overlay [data-close]'));
     click(host.querySelector('[data-m="journal"]'));

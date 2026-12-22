@@ -43,7 +43,7 @@ const ctx = {
 };
 ctx.window = ctx;
 vm.createContext(ctx);
-['util', 'richtext', 'model', 'validate', 'ai', 'translate'].forEach(function (f) {
+['util', 'richtext', 'model', 'actions', 'validate', 'ai', 'translate'].forEach(function (f) {
   vm.runInContext(fs.readFileSync(path.join(root, 'js', f + '.js'), 'utf8'), ctx, { filename: f + '.js' });
 });
 

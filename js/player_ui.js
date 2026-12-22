@@ -464,7 +464,7 @@
       back.addEventListener('click', function (e) {
         const z = e.target.closest('[data-zoom]');
         if (z) { openZoom(z.getAttribute('data-zoom'), z.getAttribute('data-zoom-label') || ''); return; }
-        if (state.blockingImage === back) return;   /* картинку «отдельно» закрывают кнопкой */
+        if (state.blockingImage === back || state.blockingText === back) return;   /* картинку «отдельно» и большой текст закрывают кнопкой */
         if (e.target === back || e.target.hasAttribute('data-close')) closeOverlay();
       });
       el.pg.appendChild(back);
@@ -1242,6 +1242,30 @@
       sync(true);
     }
 
+    /* Большой текст из действия «вывести текст»: окно с текстовым полем и кнопкой «ОК».
+       Не всплывающее сообщение: само не пропадает. Пока «ОК» не нажата, остальные действия
+       ждут — рантайм держит остаток очереди (как у картинки «отдельно»). */
+    function showActionText(entry) {
+      const text = msgText(entry && entry.texts);
+      if (!text) return;
+      const back = openOverlay(
+        '<div class="pg-bigtext" tabindex="0">' + SG.richtext.render(text) + '</div>' +
+        '<div class="pg-bigtext-foot"><button class="pg-ok" data-ok>' + U.esc(t('ok')) + '</button></div>',
+        'pg-text-dialog');
+      back.setAttribute('data-blocking', '1');
+      const okBtn = back.querySelector('[data-ok]');
+      if (okBtn) okBtn.onclick = function () { closeBlockingText(); };
+      state.blockingText = back;
+    }
+
+    function closeBlockingText() {
+      if (!state.blockingText) return;
+      state.blockingText = null;
+      closeOverlay();
+      if (rt.resumePending) rt.resumePending();
+      sync(true);
+    }
+
     /* вынимаем из рантайма всё, что накопилось за шаг */
     function flush() {
       if (rt.drainMessages) {
@@ -1249,6 +1273,9 @@
           showMessage(m && m.texts, !!(m && m.strict));
           if (m && m.kind === 'inventory-full') renderInventory();
         });
+      }
+      if (rt.drainDialogs) {
+        rt.drainDialogs().forEach(showActionText);
       }
       if (rt.drainImages) {
         rt.drainImages().forEach(showActionImage);

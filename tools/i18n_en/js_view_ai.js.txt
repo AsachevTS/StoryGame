@@ -2,6 +2,7 @@
 : untranslated
 API endpoint
 The project has a single language — there is nothing to translate into. Add languages on the Menu tab → «Game languages».
+Reset prompt to default
 All texts are translated into every project language.
 Forget the key
 Model request
@@ -11,18 +12,21 @@ The key is kept only in this browser; it never goes into the project or the game
 Model
 For example: write three versions of a grim night harbour description
 No API key set — paste one in «Connection» above.
+Describe how the model should rewrite the text...
 Answer
 Translate the missing
 Translation
 Connection
 Fetch the model list
 Test the connection
+Prompt for text improvement/styling
 Ask
 Temperature
 Menu and labels only
 Scenes and buttons only
 Items and skills only
 Delete the saved key from this browser?
+Text improvement & styling
 Scratchpad: drop any text here — invent a scene, rewrite a paragraph, check the wording.
 What to ask
 type a request
@@ -38,10 +42,12 @@ no answer
 nothing to translate
 strings translated:
 checking…
+prompt is stored in this browser
 the connection has not been tested yet
 the list is empty
 asking…
 — the list is suggested in the «Model» field
+✔ default prompt restored
 ✔ available models:
 ✔ answer received (
 ✔ the connection works,

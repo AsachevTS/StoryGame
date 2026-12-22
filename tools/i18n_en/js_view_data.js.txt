@@ -1,42 +1,61 @@
+=
+=
 + upload
++ change
 + folder
 + parameter
 + element
+-- no section --
 . A PNG with a transparent background is needed — the file was added to media but not picked as the icon.
+. Extensions preserved; files without scenes are untouched.
+: detail “
 · visible
 · freed
-· compressed to
 " is used in
 "? It is used in
 Author
 Accent
+=
 This folder is empty.
 Weight of one piece in grams
 Weight, grams
 Appearance in the interface
 All
 All images are already no larger than
+A disabled rule does not apply
 Text alignment
 Height of the centred background, %
+Location image height, px (0 — auto)
+Above
+Actions on use
 Available (the player sees them)
-Files loaded:
+If a field is not set, it does not change (stays as in “Character”). Rules apply top to bottom: a lower rule overrides an upper one.
+If unchecked, the item cannot be dropped from the inventory (a lock is shown in the game)
 Upload an icon
+Upload image
+Replace with
 Values (comma separated)
+Change
+No changes yet. Click “+ change”.
+Character changes
 Icon
 The icon is not suitable:
 Player interface
 How it looks
+Action image
 Folder
 A folder is needed to know which scene a file belongs to. A file used in several scenes lands in the «Common» folder.
 Category
-The category decides where the element appears for the player: «Items» — in the inventory, «Skills», «Achievements», «Status» — in the «Attributes» panel.
+The category defines where the item appears for the player: “Items” — in the inventory, “Skills” and “Achievements” — in the “Attributes” panel. Face, appearance, clothing and other character changes are set in the “Changes” tab.
 Buttons
+When to apply (empty condition — always)
 Layout
 Max
 Maximum
 Media library
 Game menu
 Min
+Skills and achievements cannot be dropped — you either have them or not.
 Title
 Title · by language
 Game title (in the header)
@@ -45,12 +64,15 @@ Bar direction
 Initial
 Initial count
 Could not compress:
+Below
+=
 New folder
 General
 Common
 Volume (1…10)
 Description
 Game description
+Character description (what it becomes when the condition is met)
 Upload error:
 The «Character», «Journal» and «Attributes» panels are switched on in the «Game menu» block.
 No parameters yet.
@@ -62,13 +84,16 @@ Model translation is unavailable: no API key set. The AI tab → Connection.
 Nothing to translate: the title and description of this element already exist in every language.
 Recompress every project image down to 1024 px on the long side? Files that are already smaller stay untouched.
 Recompress all images down to 1024 px on the long side
+Renamed by location, files:
 Rename the folder
 Rename the file
+Nothing to rename: files are already named by location or not used in scenes.
 Nothing matches this filter.
 Empty for now.
 Portrait in the side panel
 Player portrait
 The character portrait for the «Character» menu is set in the «Game menu» block.
+=
 Persistent elements
 Items and attributes
 Preview
@@ -83,12 +108,14 @@ Theme
 Type
 Delete
 Delete "
+Delete change “
 Delete the folder? The files stay, just without a folder.
 Delete the parameter "
 Conditional volume of one piece: 1…10. The sum of volumes is limited by the inventory setting
 File "
 No files yet. Upload images or video — they can be picked as a scene background right away.
 Files are arranged by scene folders
+Files used in scenes get the names of their locations: background — the scene name, illustrations — with a suffix. Extensions are preserved.
 Scene background (sound)
 Colour marker
 Font
@@ -102,41 +129,62 @@ visible to the player
 video
 all files
 all colours
+=
 character gallery
+action group “
 yes
 yes/no
 button action "
+=
 action on entry
+enabled
 detail "
 upload
+=
+=
 again
 sound
+sound ·
 sound in the scene
 value
 =
+change “
 icon "
 illustration
 name
 inventory
+use from the inventory at any time
+=
+image in action
+image in action ·
+=
 character face
 places — the check will report errors there.
 places. Delete it?
+can be dropped
 monospace
 game title
+change name
 settings
+do not change
 no
 no translation
 not used anywhere
 character clothing
 one scene
+=
 side panel
 translate
 translating…
 rename
+rename by location
 character full look
 bar
 player portrait
+persistent event #
+empty — description unchanged
 arrange by scenes
+=
 fallback image
 serif
 light
@@ -144,7 +192,8 @@ s
 compress to 1024 px
 compressing…
 stored
-look change in «
+appearance change ·
+appearance change in action
 save
 list
 scenes:
@@ -158,6 +207,10 @@ background
 characteristics
 number
 wide panel
+=
+=
+— do not change —
+=
 🎬 video
 📂 No folder
 🔊 sound

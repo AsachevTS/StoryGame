@@ -1,7 +1,12 @@
+=
+=
 " in
 " in the scene
 " is unreachable: no incoming transitions
+=
+Long text without translation to “
 The group has no actions — add some on the «Actions» tab.
+Credits: role not translated into language
 Video in
 Pick another file in this field or bring the file back to the media library.
 Pick an image or delete the action.
@@ -22,6 +27,8 @@ The transition action leads to a scene that does not exist (
 The action shows a deleted image (
 The action plays a deleted sound (
 The action refers to a deleted item (
+Action with a parameter: check the formula — numbers, + − × ÷, brackets, [Name] — an existing numeric parameter or an item
+=
 Add a button with a transition or mark the scene as an ending.
 Add a transition into this scene or delete it.
 Add the title translation on the «Parameters» tab.
@@ -37,6 +44,7 @@ Fill in the title in the «Items and attributes» block.
 The game will start, but the portrait frame will stay empty.
 Description change without a translation into «
 The item icon
+=
 Button without a target scene:
 Button without text in the language «
 Element title without a translation into the language
@@ -51,6 +59,7 @@ Element description without a translation into the language
 The main language is missing from the language list:
 Open «Interface» → «Player portrait» and pick an existing file, or bring the file back to the media library.
 Open «Interface» → «Player portrait» and pick an existing file: an empty frame does not block the export.
+Open «Game menu» → «Credits» and add the translation or press «translate the role into other languages».
 Open the block named in the message and pick an existing file.
 Negative item weight
 Parameter
@@ -63,7 +72,9 @@ The player portrait refers to a deleted file (
 Persistent event #
 Item
 The item was deleted: pick an existing one or create a new one.
+Check the formula: numbers, + − × ÷, brackets, [Name] — an existing numeric parameter or an item.
 Empty message — the player will see nothing (
+Empty long text — the player will see nothing (
 Empty button text (main language):
 Asset is not used:
 Asset not found:
@@ -83,6 +94,7 @@ The file is not used anywhere — you can delete it from the media library.
 The file was deleted from the media library: pick another one or upload it again.
 no exits and is not marked as an ending
 no actions
+no nickname
 without a translation into «
 no scene — it will run into nothing
 no condition — it fires immediately
@@ -100,6 +112,7 @@ ends the game — it fires after the very first step
 and others
 and other languages
 illustration in
+=
 button "
 character face
 no title in any language
@@ -116,8 +129,10 @@ empty — pasting it does nothing
 empty (no text in the main language and no media)
 fallback image in
 refers to a chapter that does not exist
+=
 refers to a deleted file (
 trigger #
+=
 trigger condition
 conditions
 conditions on entry of

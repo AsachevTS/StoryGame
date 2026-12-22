@@ -214,6 +214,18 @@
             }
           }
         }
+        if (a.t === 'text') {
+          const texts = a.texts || {};
+          const anyText = Object.keys(texts).some(function (c) { return String(texts[c] == null ? '' : texts[c]).trim(); });
+          if (!anyText) push(warnings, 'empty-text', 'Пустой большой текст — игрок ничего не увидит (' + where + ')', ref);
+          else if (langs.length > 1) {
+            const miss = langs.filter(function (c) { return c !== defLang && !String(texts[c] == null ? '' : texts[c]).trim(); });
+            if (miss.length) {
+              push(warnings, 'missing-text-translation', 'Большой текст без перевода на «' + M.langName(project, miss[0]) + '»' +
+                (miss.length > 1 ? ' и другие языки' : '') + ' (' + where + ')', ref);
+            }
+          }
+        }
       });
     }
 

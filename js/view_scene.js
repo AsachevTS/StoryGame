@@ -494,6 +494,11 @@
           copy.id = U.uid('scene');
           copy.title = sc.title + ' (копия)';
           copy.pos = { x: sc.pos.x + 40, y: sc.pos.y + 40 };
+          if (SG.store.view.snapGrid && SG.views.map && SG.views.map.gridCell) {
+            const cell = SG.views.map.gridCell();
+            copy.pos.x = Math.round(copy.pos.x / cell) * cell;
+            copy.pos.y = Math.round(copy.pos.y / cell) * cell;
+          }
           project.scenes.push(copy);
           SG.store.view.sceneId = copy.id;
         }, 'scene-copy');

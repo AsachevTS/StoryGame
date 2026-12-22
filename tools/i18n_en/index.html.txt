@@ -3,6 +3,7 @@ Groups
 Quit
 Quit: save and close the app (Ctrl+Q)
 AI
+Changes
 A tool for your game ideas (c) 2026
 Interface
 Map

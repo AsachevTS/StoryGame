@@ -94,6 +94,10 @@ byId('s_treasure').media.bg = { asset: 'm_hold', fit: 'cover', opacity: 1 };
 byId('s_harbor').notes = 'Демо-проект: параметры, предметы, условия и карта сценария.';
 project.menu.subtitle = { ru: 'Интерактивная история в трёх сценах', en: 'An interactive story in three scenes' };
 project.menu.credits = { ru: 'Инструмент для ваших игровых идей (с) 2026', en: 'A tool for your game ideas (c) 2026' };
+project.menu.team = [
+  { id: 'team_author', nick: 'Автор', url: 'https://example.com/workshop', role: { ru: 'сценарий, тексты', en: 'story, writing' } },
+  { id: 'team_artist', nick: 'Художник', role: { ru: 'иллюстрации', en: 'illustrations' } }
+];
 project.menu.labels = {
   start: { en: 'Start' },
   character: { en: 'Character' },
@@ -102,6 +106,7 @@ project.menu.labels = {
   details: { en: 'Details' },
   backToMenu: { en: 'Back to menu' },
   startOver: { en: 'Start over' },
+  creditsTitle: { en: 'Made by:' },
   noActions: { en: 'No available actions.' }
 };
 project.menu.start = { enabled: true, showContinue: true, showSettings: true, showCredits: true };

@@ -2,15 +2,20 @@
 + action
 + condition
 , weight
+, choose —
+-- no section --
 . In the game the transition only fires
-=
+placeholder="long text for the OK dialog in 
+placeholder="message text in 
 =
 · compressed to
+· already in media library:
 The browser would not play the file
 Fit
 Add anyway
 Above
 Volume, 0 to 1
+The action runs only when the condition is met; an “otherwise” value can be set
 No actions.
 Long audio
 Bold (**text**)
@@ -19,14 +24,17 @@ Upload an audio file
 Upload a file
 Close
 Fill
+Value or formula when the condition is NOT met. Empty field — the action is skipped
 AND (all)
 OR (any)
+Changes (legacy)
 As is
 How to show the image
 The image sits in the centre at the chosen height, with its blurred edges fading into the dark on both sides. The height is set by «Height of the centred background» on the Interface tab.
 Large video
 Italic (*text*)
 Better to shrink it to 800 px on the long side or lower the bitrate.
+Start typing a word — only matching items remain in the list
 Do not add
 A 1–3 second phrase in mp3 or ogg is usually enough.
 Cancel
@@ -34,15 +42,24 @@ Upload error:
 Transition off: the scene changes at once
 Transition:
 Centred, blurred edges
+Formula help
 Confirm
 Underline (__text__)
 Show again
+Item received: {name}, {n} pcs.
 Got it
 Play
+Drag to resize
 Stretch
 Message
+Message to player: {name} — item name, {n} — quantity. Clear the field to show no message.
 Delete
+Action condition:
 No conditions — the element is always available.
+File is already in the media library — existing asset used: “
+Files are already in the media library — existing ones used:
+Formula: + − × ÷, brackets; [Name] — a parameter or an item. Example: if Stamina > 0, then Health − (50 − [Stamina]); otherwise — a different value.
+Number or formula. In square brackets — a parameter name (its value) or an item (its count): 50 - [Stamina], [Flashlight] * 2
 avatar
 pick a group or create one on the Groups tab
 give
@@ -51,12 +68,18 @@ yes
 actions
 detail
 duration unknown
+achievement
+other section
 take
 the game will end
+state
 name
 flag name
+otherwise (empty — do not change)
 click the background or press Esc to close
 face
+skill
+found:
 unknown resolution
 no
 new scene
@@ -64,6 +87,8 @@ new value
 clothing
 parameter
 pixels, weight
+with condition
+search: part of name or id
 full look
 scene visit
 item
@@ -73,10 +98,13 @@ s
 the scene we leave
 no text needed — the description from «Character» comes back
 delete the group
+number or formula: 50 - [Stamina]
+element
 — no chapter —
 — no folder —
 — group —
+— found:
+— not found —
 — parameter —
-— item —
 — asset —
 — scene —

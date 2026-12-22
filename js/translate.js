@@ -45,12 +45,18 @@
           if (a && a.t === 'msg') {
             out.push(mk('message', 'Сообщение в кнопке «' + bName + '» сцены «' + sName + '»', a, 'texts'));
           }
+          if (a && a.t === 'text') {
+            out.push(mk('message', 'Большой текст в кнопке «' + bName + '» сцены «' + sName + '»', a, 'texts'));
+          }
         });
       });
       /* сообщения при входе в сцену */
       ((s.entry && s.entry.actions) || []).forEach(function (a) {
         if (a && a.t === 'msg') {
           out.push(mk('message', 'Сообщение при входе в сцену «' + sName + '»', a, 'texts'));
+        }
+        if (a && a.t === 'text') {
+          out.push(mk('message', 'Большой текст при входе в сцену «' + sName + '»', a, 'texts'));
         }
       });
     });

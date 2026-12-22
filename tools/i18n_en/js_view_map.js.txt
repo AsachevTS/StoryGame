@@ -8,8 +8,11 @@ Chapter
 To the start scene (S)
 Zoom out
 First block:
+Snap to grid
 Show all scenes
 Last edited block:
+Snap blocks to the grid when dragging; the grid is shown on the map
+Grid step: 1 unit = 100 px at 100% zoom
 branch
 button
 end

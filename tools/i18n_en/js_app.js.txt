@@ -1,3 +1,4 @@
+" draggable="true" title="Drag to reorder.
 (build
 + chapter
 + scene
@@ -26,6 +27,8 @@ Stop the previous instance
 Cancel
 Cancelled
 Password
+Drag to reorder chapters
+Drag to reorder scenes
 Search: title, id, tag
 Got it
 Fixed block, cannot be deleted
@@ -57,10 +60,11 @@ folder not linked
 folder:
 tag
 unknown
-=
+no
 stopping…
 stopped — start the new exe
 =
+empty — drag a scene here
 saved
 scenes:
 language

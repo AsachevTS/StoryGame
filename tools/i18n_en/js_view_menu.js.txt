@@ -2,6 +2,7 @@
 (game pages) and
 + author's Patreon
 + detail
++ add
 + add files
 + persistent event
 + link
@@ -41,6 +42,7 @@ Categories and items
 Link buttons on the start screen
 Language code (for example nl)
 Copyright / menu caption · translation by language
+=
 Where to go next
 Left
 Face
@@ -52,6 +54,8 @@ Label on the «No» button
 Game title
 Set up the folder…
 No
+Nickname
+The nickname is not translated; the role is translated into other languages via the model.
 New language
 Clothing
 Game description (shown on the «Start» screen)
@@ -65,11 +69,13 @@ Translation failed:
 Model translation is unavailable: no API key set. The AI tab → Connection.
 Nothing to translate
 Nothing to translate: every text in this block is already translated.
+=
 Transition between scenes
 Character
 Menu subtitle · translation by language
 The subtitle and the author credit are set in the «General» section — that is also where they are translated into other languages.
 Labels for buttons and captions
+Nobody yet — press «+ add».
 Full look
 Persistent events
 No persistent events.
@@ -77,12 +83,14 @@ Right
 Weight limit, grams
 Volume limit
 Menu preview
+=
 Warning on launch
 Translation check
 Role / class
 Custom detail
 Game menu contents
 Link
+Workshop link (optional)
 Start scene
 Start screen
 Scene to switch to
@@ -90,6 +98,8 @@ That language already exists
 Warning text
 Game theme
 Visual theme
+Credits
+=
 Trigger
 No triggers.
 Triggers
@@ -97,6 +107,7 @@ Remove the image
 Delete
 Delete the language "
 Trigger condition
+Role · translations by language
 These three images can be swapped during the game with the «Change the character's look» action — an outfit change, a new look, another face.
 This block cannot be deleted or moved: it holds the basic game settings, the languages and the game menu contents.
 Language added:
@@ -113,8 +124,10 @@ short game description
 button label
 trigger name
 for example, a scar on the shoulder
+e.g. writing, art, music
 no
 main
+translate the role into other languages
 translate into the other languages
 translate the labels into the other languages
 translating…
@@ -127,6 +140,7 @@ show the «Details» button
 show the screen with the «Start» button before the game
 portrait in the side panel
 fixed block
+permanent section
 let the player switch the theme
 expand the list
 editable

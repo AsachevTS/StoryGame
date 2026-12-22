@@ -6,7 +6,9 @@
   S.project = null;
   S.view = {
     tab: 'map', sceneId: null, search: '', chapter: '', tag: '', collapsed: {},
-    highlightBranch: true, edge: null, editLang: null, mediaGroup: '', menuSection: 'general'
+    highlightBranch: true, edge: null, editLang: null, mediaGroup: '', menuSection: 'general',
+    /* карта: привязка блоков к сетке; шаг — в единицах видимого масштаба (0,2 = 20 px при 100%) */
+    snapGrid: false, gridStep: 0.2
   };
   S.undoStack = [];
   S.redoStack = [];

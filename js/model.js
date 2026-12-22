@@ -270,6 +270,7 @@
     themeLight: 'светлая',
     language: 'Язык',
     done: 'Готово',
+    ok: 'ОК',
     saveTitle: 'Сохранить игру',
     loadTitle: 'Загрузить игру',
     slotEmpty: 'пусто'

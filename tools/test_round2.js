@@ -213,7 +213,7 @@ function ready() {
   tab('items');
   await wait(250);
   const foldHeads = qa('#content [data-sec-toggle][data-fold]');
-  ok(foldHeads.length === 4, 'четыре сворачиваемые категории: ' + foldHeads.length);
+  ok(foldHeads.length === 3, 'три сворачиваемые категории (предметы, навыки, достижения; изменения — отдельная вкладка): ' + foldHeads.length);
   ok(foldHeads.every((h) => !h.parentElement.classList.contains('collapsed')), 'по умолчанию все раскрыты');
   const skillHead = foldHeads.find((h) => h.getAttribute('data-fold') === 'skill');
   click(skillHead.querySelector('b'));

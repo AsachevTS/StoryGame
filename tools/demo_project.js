@@ -29,6 +29,10 @@ module.exports = function (SG) {
   p.chapters = [{ id: 'ch_port', name: 'Порт' }, { id: 'ch_night', name: 'Ночь' }];
   p.menu.subtitle = { ru: 'Интерактивная история в трёх сценах', en: 'An interactive story in three scenes' };
   p.menu.credits = { ru: 'Инструмент для ваших игровых идей (с) 2026', en: 'A tool for your game ideas (c) 2026' };
+  p.menu.team = [
+    { id: 'team_author', nick: 'Автор', url: 'https://example.com/workshop', role: { ru: 'сценарий, тексты', en: 'story, writing' } },
+    { id: 'team_artist', nick: 'Художник', role: { ru: 'иллюстрации', en: 'illustrations' } }
+  ];
   p.menu.labels = {
     start: { en: 'Start' },
     character: { en: 'Character' },
@@ -37,6 +41,7 @@ module.exports = function (SG) {
     details: { en: 'Details' },
     backToMenu: { en: 'Back to menu' },
     startOver: { en: 'Start over' },
+    creditsTitle: { en: 'Made by:' },
     noActions: { en: 'No available actions.' }
   };
   p.menu.panels = { character: true, journal: true, attributes: true };
